@@ -5,7 +5,7 @@ This table distinguishes **source implemented** from **hosted, physical and rele
 | Component | Current source behavior | Still outstanding |
 |---|---|---|
 | Shared companion | Material 3 dashboard, package visibility, private versioned per-domain staged intent, diagnostics | Authenticated process-crossing settings IPC (only when needed) |
-| AutoNotification | Exact package scope, no notification-modifying hooks | HTML restoration, complete editors, optional verified SystemUI adapter |
+| AutoNotification | AN-F0 exact-APK read-only HTML/build/post, listener and editor observations | HTML restoration, complete editors, optional verified SystemUI adapter |
 | AutoInput | Exact package scope, no UI/gesture hooks | Actions v2, UI query, gestures, screenshot, explicit root fallback |
 | AutoTools | Exact package scope, no JSON/secure settings behavior changes | Full 33 editors, JSON/visual Web Screen/Dialog studios, permitted secure settings |
 | Termux:Tasker TT-F0 | Verified-package read-only receiver/dispatch/result/callback timing and redacted LSPosed log; companion readiness | Physical traces, host acceptance proof, proven non-response repair |
@@ -43,3 +43,5 @@ TT-E2 regression hardening: current-original-field reentry, throwaway enhanced-o
   explicitly UNKNOWN); no startup command delay/replay or extra app component
 - Existing v0.9.0 serializer, version+signer gate, privacy and no-root/no-SystemUI
   scope unchanged; hosted/physical tests remain separately required
+
+AN-F0 current details: [AutoNotification implementation](AUTONOTIFICATION_IMPLEMENTATION.md). TT-F0/F1 includes the existing opt-in exact host timeout extension and Termux tracing; prior historical notes predate that integration. The owner reported working Termux:Tasker with added timeout; formal device acceptance remains separate.

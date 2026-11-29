@@ -1,12 +1,12 @@
 # AutoNexus preflight validation and evidence
 
-No skipped check counts as a pass. Runtime command/notification changes and root remain disabled. TT-F0 observational hooks and the TT-E1 configuration UI are explicitly scoped, signer-verified enhancements and must not be described as no hooks at all.
+No skipped check counts as a pass. AN-F0 is observation-only. Existing TT-F0/F1 exact-identity editor, read-only root diagnostics and opt-in boot timeout remain independently scoped; no command replay or notification mutation is permitted.
 
 ## Source and JVM
 
 1. `python3 tools/verify_bootstrap.py --repo .`: existing scope, Xposed, fail-closed runtime/root, Kotlin DSL and CI identity checks.
 2. `python3 -m unittest discover -s tools -p 'test_*.py' -v`: the existing bootstrap, DEX, CI, dashboard, Kotlin-DSL, Compose SDK-compatibility and Maven-429 negative tests, plus Compose weight-scope import regressions.
-3. `gradle :app:assembleDebug :app:testDebugUnitTest :app:lintDebug --no-daemon --stacktrace`: hosted/local Android, Compose compilation, JVM unit and lint gates, including `DomainSettingsTest` and `DomainSettingsStoreTest` with a deterministic, in-memory SharedPreferences double.
+3. `gradle :app:assembleDebug :app:testDebugUnitTest :app:lintDebug --no-daemon --stacktrace`: hosted Android, Compose compilation, JVM unit and lint gates, including `DomainSettingsTest` and `DomainSettingsStoreTest` with a deterministic, in-memory SharedPreferences double.
 4. `python3 tools/verify_bootstrap.py --repo . --apk app/build/outputs/apk/debug/app-debug.apk`: actual DEX class-definition safety (Xposed API not bundled; the entry class present).
 
 ## Exact PR HEAD and downloadable test APK
@@ -20,7 +20,7 @@ The existing `config/delivery-required-ci.json` pins repository `Mikeyphw/AutoNe
 1. Verify artifact SHA-256 after downloading it, ensure `source-commit.txt` equals the PR HEAD and install the debug APK as an update only after explicit operator approval. Keep original plugins untouched.
 2. Launch AutoNexus on Android 16. Confirm Material 3 dashboard renders, app/package versions distinguish reference matches from mismatches, dark/light and rotation/large-font layouts remain usable.
 3. Toggle one domain's staged request and local diagnostics; relaunch the app. Confirm that only the selected domain's values persist and **no behavior hook becomes active**. Repeat a failed-write or corrupt-schema scenario in a controlled test, not by modifying live preferences.
-4. In the LSPosed manager, enable only the four explicitly named plugin packages. Relaunch each installed plugin; check its LSPosed log for the original scoped inert marker. Absence of a marker is NOT proof the plugin is absent; inspect scope and logs. No SystemUI/system_server scopes.
+4. In the LSPosed manager, enable only the needed reviewed plugin scopes (and Tasker/Termux for the existing TT-F0/F1 adapter). Relaunch each installed plugin; check its scoped markers. Absence of a marker is NOT proof the plugin is absent; inspect scope and logs. No SystemUI/system_server scopes.
 5. Run non-destructive smoke interactions for the installed original plugins; observe crashes and permission behavior. **Do not replay unknown-state Termux:Tasker scripts** to obtain an artificial pass.
 6. Report device API/ROM, LSPosed implementation/version, installed plugin versions, screenshot evidence, crash or hook logs with sensitive content redacted, and pass/fail per step. Device qualification and release signing require separate review.
 
@@ -211,3 +211,7 @@ The source-only Python regression suite and exact scope/provider static guard
  nonmatching requests, failure restoration, late callbacks and Termux caller
  attribution. These fixtures are not an Android SDK build, LSPosed acceptance,
  native delivery, hosted CI/CI24, release, or qualification of the full milestone.
+
+## AN-F0 exact observation foundation
+
+Run `tools/test_an_f0_contract.py` through the existing full Python gate. The independent exact-APK baseline comparator and production Kotlin/JVM hook fixture are `tools/qualification/an_apk_evidence.py --apk ORIGINAL --compare docs/AN_F0_APK_BASELINE.json` and `tools/qualification/an_hook_fixture.py --apk ORIGINAL --output NEW.jar`. Hosted `AnTraceTest` covers strict schema, privacy, bounds and concurrent budget. No local Gradle or replacement APK. See [physical fixture and limits](AUTONOTIFICATION_IMPLEMENTATION.md).

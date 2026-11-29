@@ -6,7 +6,7 @@
 
 | Domain | Reference package/version | Implemented behavior |
 |---|---|---|
-| AutoNotification | `com.joaomgcd.autonotification` 4.3.14 / 182 | Package status and inert scope only; no notification changes |
+| AutoNotification | `com.joaomgcd.autonotification` 4.3.14 / 182 | **AN-F0:** exact-APK HTML/build/post, listener and editor observations; no notification changes |
 | AutoInput | `com.joaomgcd.autoinput` 3.0.12 / 104 | Package status and inert scope only; no UI/gesture changes |
 | AutoTools | `com.joaomgcd.autotools` 2.3.19 / 197 | Package status and inert scope only; no editor/JSON changes |
 | Termux:Tasker | `com.termux.tasker` 0.9.0 / 1002, exact F-Droid signing certificate | **TT-F0:** read-only IPC-stage traces and companion readiness diagnostics. **TT-E1:** in-process, signer/version-gated enhanced editor covering all eight original fields |
@@ -17,11 +17,11 @@ The AutoNexus Material 3 companion shows independent private, versioned **staged
 
 **TT-F0 trace** records only fixed receiver/dispatch/result/callback stages, local outcomes and durations in the LSPosed manager's logs. Neither the editor nor the trace logs command paths, arguments, stdin/stdout, Tasker variables or secret data. Tracing does not establish Tasker host acknowledgment.
 
-**Not implemented:** the known Tasker “plugin did not respond” reliability fix; Tasker host-side / Termux process trace; browser and exact argv studio; completed multi-screen original editor replacement; root helpers; SystemUI hooks; behavior changes for the other three domains; release signing or physical-device qualification of TT-E1. No unknown-state script is automatically retried. See [TT implementation](docs/TERMUX_TASKER_IMPLEMENTATION.md) and the [four full domain roadmaps](docs/ROADMAP_INDEX.md).
+**Not implemented:** AutoNotification modifying hooks and redesigned editor (AN-F1), AutoInput/AutoTools behavior, SystemUI integration, shared hardening and release signing. TT-F0/F1 includes host/Termux observations, a scoped opt-in boot-window timeout extension, improved editor and bounded diagnostics; it does not replay commands. See [TT implementation](docs/TERMUX_TASKER_IMPLEMENTATION.md) and the [four full domain roadmaps](docs/ROADMAP_INDEX.md).
 
 ## Build and hosted checks
 
-Current debug version: **0.5.0-tt-e2 (versionCode 5)**. Requirements: JDK 17, Android SDK 36 (`compileSdk` and `targetSdk` 36; `minSdk` 26), Gradle 8.13, Android Gradle Plugin 8.13.2, Kotlin/Compose compiler plugin 2.3.21, Compose BOM 2026.06.01 and activity-compose 1.13.0. The historical Xposed API `de.robv.android.xposed:api:82` is **compileOnly**, never shipped as framework implementation classes.
+Current debug version: **0.8.0-an-f0 (versionCode 9)**. Requirements: JDK 17, Android SDK 36 (`compileSdk` and `targetSdk` 36; `minSdk` 26), Gradle 8.13, Android Gradle Plugin 8.13.2, Kotlin/Compose compiler plugin 2.3.21, Compose BOM 2026.06.01 and activity-compose 1.13.0. The historical Xposed API `de.robv.android.xposed:api:82` is **compileOnly**, never shipped as framework implementation classes.
 
 ```sh
 python3 tools/verify_bootstrap.py --repo .
@@ -60,3 +60,7 @@ recorded independently before calling this implementation released.
 **TT-F1 path autocomplete correction:** v0.6.1 restores the original editor's
 `$PREFIX/` / `~/` completion syntax in AutoNexus without root, and permits
 bounded in-root symlink navigation. No Tasker host IPC or script execution changes.
+
+### AN-F0 and the existing Termux:Tasker baseline
+
+See [AutoNotification AN-F0](docs/AUTONOTIFICATION_IMPLEMENTATION.md). TT-F0/F1 and the test-only CI repair were merged in PR #1; the owner reported successful editor/runtime tests and resolved startup non-response with the opt-in host extension. This is user-reported device feedback, not completed formal acceptance. AN-F0 leaves all Termux:Tasker runtime source unchanged. AN-F1 behavior changes require actual formatting-boundary evidence.

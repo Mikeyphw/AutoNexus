@@ -55,6 +55,7 @@ import io.github.mikeyphw.autonexus.core.DomainSettingsContract
 import io.github.mikeyphw.autonexus.settings.DomainSettingsStore
 import kotlinx.coroutines.launch
 import io.github.mikeyphw.autonexus.termuxtasker.TermuxTaskerPanel
+import io.github.mikeyphw.autonexus.autonotification.AnPanel
 
 /** A dashboard for explicit future intent and read-only checks, not a hook switch. */
 class MainActivity : ComponentActivity() {
@@ -137,6 +138,12 @@ class MainActivity : ComponentActivity() {
                         label = { Text("Diagnostics") },
                     )
                     NavigationBarItem(
+                        selected = selectedTab == 3,
+                        onClick = { selectedTab = 3 },
+                        icon = { Text("◈") },
+                        label = { Text("Notify") },
+                    )
+                    NavigationBarItem(
                         selected = selectedTab == 2,
                         onClick = { selectedTab = 2 },
                         icon = { Text("↔") },
@@ -183,6 +190,8 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                     ValidationSteps()
+                } else if (selectedTab == 3) {
+                    AnPanel()
                 } else {
                     TermuxTaskerPanel()
                 }
@@ -240,6 +249,7 @@ class MainActivity : ComponentActivity() {
                         Text(
                             if (domain == Domain.TERMUX_TASKER)
                                 "Local package metadata; TT read-only trace is controlled separately by LSPosed scope"
+                            else if (domain == Domain.AUTO_NOTIFICATION) "Local metadata; AN read-only trace is controlled by LSPosed scope"
                             else "Package metadata only • no logging",
                             style = MaterialTheme.typography.bodySmall,
                         )
@@ -259,7 +269,7 @@ class MainActivity : ComponentActivity() {
                 }
                 Text(
                     if (DomainSettingsContract.behaviorActive(domain, settings))
-                        "Active" else "Runtime hook status: OFF (inert)",
+                        "Active" else "Behavior hook status: OFF (read-only traces separate)",
                     style = MaterialTheme.typography.labelMedium,
                 )
             }
@@ -291,8 +301,8 @@ class MainActivity : ComponentActivity() {
                 Text("Physical LSPosed acceptance", style = MaterialTheme.typography.titleLarge)
                 Text("1. Install the debug APK and confirm the AutoNexus dashboard opens.")
                 Text("2. In LSPosed, enable AutoNexus only for the four named plugin packages. Do not add SystemUI or Android system.")
-                Text("3. Relaunch each installed plugin; inspect LSPosed logs for its scoped inert load marker (no notification or Tasker contents).")
-                Text("4. Restart AutoNexus. Verify each staged preference persisted independently, and that all runtime hooks remain off.")
+                Text("3. Relaunch each installed plugin; inspect LSPosed logs for scoped load and read-only trace markers (no notification or Tasker contents).")
+                Text("4. Restart AutoNexus. Verify each staged preference persisted independently, and that general mutating hooks remain off.")
                 Text("5. Test normal plugin behavior. Record any crash or missing marker without retrying commands with side effects.")
                 HorizontalDivider()
                 Text("This screen is a checklist, not a device-test result. A successful hosted build does not prove module injection or plugin compatibility.",
