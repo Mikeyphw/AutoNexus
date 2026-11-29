@@ -1,0 +1,158 @@
+{
+  "abi": [
+    {
+      "dex": "classes2.dex",
+      "flags": 1025,
+      "method": "Lcom/android/systemui/plugins/statusbar/StatusBarStateController;->getState()I"
+    },
+    {
+      "dex": "classes2.dex",
+      "flags": 1025,
+      "method": "Lcom/android/systemui/statusbar/notification/collection/EntryAdapter;->getSbn()Landroid/service/notification/StatusBarNotification;"
+    },
+    {
+      "code_sha256": "3809e92b1b5e843f1699cda2d041c75282958d8db60e671b51d5849079a28ef6",
+      "dex": "classes2.dex",
+      "flags": 17,
+      "method": "Lcom/android/systemui/statusbar/notification/row/ActivatableNotificationView;->isBackgroundOpaque()Z"
+    },
+    {
+      "dex": "classes2.dex",
+      "field": "Lcom/android/systemui/statusbar/notification/row/ActivatableNotificationView;->mCurrentBackgroundTint:I",
+      "flags": 1
+    },
+    {
+      "dex": "classes2.dex",
+      "field": "Lcom/android/systemui/statusbar/notification/row/ExpandableNotificationRow;->mEntryAdapter:Lcom/android/systemui/statusbar/notification/collection/EntryAdapter;",
+      "flags": 1
+    },
+    {
+      "dex": "classes2.dex",
+      "field": "Lcom/android/systemui/statusbar/notification/row/ExpandableNotificationRow;->mHideSensitiveForIntrinsicHeight:Z",
+      "flags": 1
+    },
+    {
+      "dex": "classes2.dex",
+      "field": "Lcom/android/systemui/statusbar/notification/row/ExpandableNotificationRow;->mIsBundle:Z",
+      "flags": 1
+    },
+    {
+      "dex": "classes2.dex",
+      "field": "Lcom/android/systemui/statusbar/notification/row/ExpandableNotificationRow;->mIsSummaryWithChildren:Z",
+      "flags": 1
+    },
+    {
+      "dex": "classes2.dex",
+      "field": "Lcom/android/systemui/statusbar/notification/row/ExpandableNotificationRow;->mPrivateLayout:Lcom/android/systemui/statusbar/notification/row/NotificationContentView;",
+      "flags": 1
+    },
+    {
+      "dex": "classes2.dex",
+      "field": "Lcom/android/systemui/statusbar/notification/row/ExpandableNotificationRow;->mPublicLayout:Lcom/android/systemui/statusbar/notification/row/NotificationContentView;",
+      "flags": 1
+    },
+    {
+      "dex": "classes2.dex",
+      "field": "Lcom/android/systemui/statusbar/notification/row/ExpandableNotificationRow;->mSensitive:Z",
+      "flags": 1
+    },
+    {
+      "dex": "classes2.dex",
+      "field": "Lcom/android/systemui/statusbar/notification/row/ExpandableNotificationRow;->mSensitiveHiddenInGeneral:Z",
+      "flags": 1
+    },
+    {
+      "dex": "classes2.dex",
+      "field": "Lcom/android/systemui/statusbar/notification/row/ExpandableNotificationRow;->mShowNoBackground:Z",
+      "flags": 1
+    },
+    {
+      "dex": "classes2.dex",
+      "field": "Lcom/android/systemui/statusbar/notification/row/ExpandableNotificationRow;->mShowingPublic:Z",
+      "flags": 1
+    },
+    {
+      "dex": "classes2.dex",
+      "field": "Lcom/android/systemui/statusbar/notification/row/ExpandableNotificationRow;->mStatusBarStateController:Lcom/android/systemui/plugins/statusbar/StatusBarStateController;",
+      "flags": 1
+    },
+    {
+      "code_sha256": "730517bfc4f38326400acd09df38d47ff41d24962b0c3ecc66c01844e8d95b5c",
+      "dex": "classes2.dex",
+      "flags": 17,
+      "method": "Lcom/android/systemui/statusbar/notification/row/ExpandableNotificationRow;->usesTransparentBackground()Z"
+    },
+    {
+      "dex": "classes2.dex",
+      "field": "Lcom/android/systemui/statusbar/notification/row/NotificationContentView;->mContainingNotification:Lcom/android/systemui/statusbar/notification/row/ExpandableNotificationRow;",
+      "flags": 1
+    },
+    {
+      "dex": "classes2.dex",
+      "field": "Lcom/android/systemui/statusbar/notification/row/NotificationContentView;->mContractedChild:Landroid/view/View;",
+      "flags": 1
+    },
+    {
+      "dex": "classes2.dex",
+      "field": "Lcom/android/systemui/statusbar/notification/row/NotificationContentView;->mContractedWrapper:Lcom/android/systemui/statusbar/notification/row/wrapper/NotificationViewWrapper;",
+      "flags": 1
+    },
+    {
+      "dex": "classes2.dex",
+      "field": "Lcom/android/systemui/statusbar/notification/row/NotificationContentView;->mExpandedChild:Landroid/view/View;",
+      "flags": 1
+    },
+    {
+      "dex": "classes2.dex",
+      "field": "Lcom/android/systemui/statusbar/notification/row/NotificationContentView;->mExpandedWrapper:Lcom/android/systemui/statusbar/notification/row/wrapper/NotificationViewWrapper;",
+      "flags": 1
+    },
+    {
+      "dex": "classes2.dex",
+      "field": "Lcom/android/systemui/statusbar/notification/row/NotificationContentView;->mIsChildInGroup:Z",
+      "flags": 1
+    },
+    {
+      "dex": "classes2.dex",
+      "field": "Lcom/android/systemui/statusbar/notification/row/NotificationContentView;->mSbn:Landroid/service/notification/StatusBarNotification;",
+      "flags": 1
+    },
+    {
+      "code_sha256": "c20609f3ea1f93662d1c6a0618c03e9e2c8b6693958fc7ab7c52d8e0d1ee695d",
+      "dex": "classes2.dex",
+      "flags": 17,
+      "method": "Lcom/android/systemui/statusbar/notification/row/NotificationContentView;->onNotificationUpdated$1()V"
+    },
+    {
+      "dex": "classes2.dex",
+      "field": "Lcom/android/systemui/statusbar/notification/row/wrapper/NotificationBigTextTemplateViewWrapper;->mBigtext:Lcom/android/internal/widget/ImageFloatingTextView;",
+      "flags": 1
+    },
+    {
+      "dex": "classes2.dex",
+      "field": "Lcom/android/systemui/statusbar/notification/row/wrapper/NotificationTemplateViewWrapper;->mText:Landroid/widget/TextView;",
+      "flags": 1
+    },
+    {
+      "dex": "classes2.dex",
+      "field": "Lcom/android/systemui/statusbar/notification/row/wrapper/NotificationTemplateViewWrapper;->mTitle:Landroid/widget/TextView;",
+      "flags": 1
+    },
+    {
+      "dex": "classes2.dex",
+      "field": "Lcom/android/systemui/statusbar/notification/row/wrapper/NotificationViewWrapper;->mView:Landroid/view/View;",
+      "flags": 17
+    }
+  ],
+  "apk_sha256": "8e2d9452ca0e2473ff1574deefb610d40b94b1ecf7810a1efcb05745df720ee9",
+  "bytes": 42769359,
+  "certificate_sha256": "3588c2294a04b91f631895d1349bba5946b731c1daf7854d063d23d0c358e52b",
+  "limits": "Exact APK inspection; no live renderer, OS redaction or installed identity claim.",
+  "manifest": {
+    "package": "com.android.systemui",
+    "sharedUserId": "android.uid.systemui",
+    "versionCode": 36,
+    "versionName": "16"
+  },
+  "schema": "autonexus.an-html.systemui-baseline.v1"
+}

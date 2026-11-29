@@ -18,3 +18,5 @@ AN-F0 uses required Python static and full regression validation in the native
 transaction; APK-based Kotlin/JVM fixtures are independently exercised locally.
 Hosted Android, required CI/CI24, installed APK/runtime observations, physical
 acceptance and release signing remain separate evidence.
+
+AN-F1-HTML additionally requires exact SystemUI APK/ABI evidence, bounded Vector import and actual scoped restoration callback fixtures. The standard launcher applies, delivers and watches required CI with explicit remote approval; CI24 is separate only when required. No release/device claim from local tests.

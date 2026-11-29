@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <queries>
         <package android:name="com.joaomgcd.autonotification" />
+        <package android:name="com.android.systemui" />
         <package android:name="com.joaomgcd.autoinput" />
         <package android:name="com.joaomgcd.autotools" />
         <package android:name="com.termux.tasker" />
@@ -22,6 +23,12 @@
         <provider
             android:name=".termuxtasker.BootTimeoutSettingsProvider"
             android:authorities="io.github.mikeyphw.autonexus.boot_timeout"
+            android:exported="true"
+            android:grantUriPermissions="false"
+            android:directBootAware="false" />
+        <provider
+            android:name=".autonotification.AnRestoreSettingsProvider"
+            android:authorities="io.github.mikeyphw.autonexus.an_restore"
             android:exported="true"
             android:grantUriPermissions="false"
             android:directBootAware="false" />

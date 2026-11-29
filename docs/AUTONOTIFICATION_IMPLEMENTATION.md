@@ -89,9 +89,23 @@ picker action, not a clipboard operation.
    failure. Disable the AutoNotification scope and restart the target for
    original behavior. Do not automatically repeat live Tasker actions.
 
-**AN-F1 is intentionally not enabled:** no HTML mutation, replacement editor,
+**Historical AN-F0 limit (before AN-F1-HTML):** no HTML mutation, replacement editor,
 listener rebind, QS/root change or shared release is claimed. The first actual
 style-loss boundary must be established on-device before a modifying hook is
 chosen. Hosted Android/Compose/JVM/lint, physical-device, CI24 and release
 qualification are independent; JVM stubs exercise real callback code but not
 Android/LSPosed ABI or actual device rendering.
+
+## AN-F1-HTML: optional downstream restoration and Vector archive import
+
+Owner-provided evidence: 67 unique closed AN_TRACE events; 67 duplicate records in Vector log copies; spans survived HTML conversion, notification construction and posting. Owner reported all displayed text was plain. The exact downstream loss stage was not established by AN-F0. This source adds a post-bind observer to the exact supplied SystemUI ABI (`NotificationContentView.onNotificationUpdated$1`), and an opt-in restoration candidate. It does not modify AutoNotification's parser or hooks, Android framework notification construction, notification extras, public/lockscreen views, unrelated apps, custom or grouped templates, or heads-up rendering. The ABI and APK baseline are recorded in `AN_HTML_SYSTEMUI_BASELINE.json`.
+
+- The candidate compares closed span masks at delivered extras (`SYSTEM_RECEIVED`) and existing text (`SHADE_BEFORE`). If opt-in is enabled and the same characters already appear on a verified private shade row, missing reviewed style, underline, strike and foreground-color spans are recreated (`SHADE_AFTER`). Color is restored only with a known opaque background and at least 4.5:1 contrast; an unsafe original color can be adjusted. Already present span families are untouched. A plain source, changed characters, unverified identity, privacy guard or unsupported template is not repaired; no original text is synthesized. `SHADE_SKIPPED` means no eligible change, not evidence of a successful restoration.
+- Exact APK/build attestation and settings IPC occur off the rendering thread. The new provider is read-only, boolean-only, versioned and caller-gated; settings default off. Worker lease expiry and three-fault circuit breaker refuse changes. No default SystemUI scope or framework/server scope.
+- Notify import accepts an explicitly selected Vector ZIP or existing LSPosed text. It streams only named verbose/modules log entries and never extracts files, retains only valid closed events, deduplicates identical archive records, rejects conflicts, and bounds compressed/expanded data, entries, selected log size, lines and event count. Archive limits: 24 MiB compressed, 96 MiB expanded, 256 entries, 8 MiB per selected log, 250000 selected lines; record caps remain. No raw notification content or archive metadata is exported.
+
+### Device procedure
+
+Install the exact CI-bound APK, retain the existing working scopes, and verify AutoNotification identity in Notify; enabling the optional switch verifies SystemUI. The default scope list does not include SystemUI. First add SystemUI manually to AutoNexus's scope with restoration **OFF**, then reboot or restart the target through the owner's normal recovery-safe mechanism. Post the same disposable HTML test; export Vector ZIP. `SYSTEM_RECEIVED` and `SHADE_BEFORE` show whether delivered extras still contain reviewed spans. If the extras are styled and visible characters match but the view is plain, turn on **Optional AxionOS HTML restoration** in Notify, allow the worker policy refresh, and post a new disposable notification. Check collapsed/expanded views and unrelated notifications. Compare `SHADE_AFTER` to visual rendering; verify lockscreen/redacted behavior remains original. If source extras are plain, this candidate cannot reconstruct lost spans; provide the new trace to choose a framework-side repair. To revert, disable the switch, remove SystemUI scope and restart SystemUI; keep other scopes. No automatic restarts or permission changes.
+
+This is the HTML restoration/Vector import portion of AN-F1, not complete AN-F1: full editor redesign, listener reliability, query/channel enhancements and other roadmap items remain outstanding. JVM callback fixtures are not Android/Vector runtime acceptance.

@@ -11,7 +11,8 @@ object AnTrace {
     const val MAX_TEXT = 4096
     const val MAX_LINE = 1024
     enum class Stage { READY, INCOMPATIBLE, UNAVAILABLE, LIMIT, HTML, BUILDER_INPUT, BUILD, POST, LISTENER_CONNECTED,
-        LISTENER_DISCONNECTED, LISTENER_POSTED, LISTENER_REMOVED, EDITOR_SERIALIZE, EDITOR_RESULT }
+        LISTENER_DISCONNECTED, LISTENER_POSTED, LISTENER_REMOVED, EDITOR_SERIALIZE, EDITOR_RESULT,
+        SHADE_READY, SHADE_UNAVAILABLE, SYSTEM_RECEIVED, SHADE_BEFORE, SHADE_AFTER, SHADE_SKIPPED }
     enum class Outcome { OBSERVED, RETURNED, THREW, UNKNOWN }
     enum class Field { NONE, HTML, TITLE, TEXT, BIG_TITLE, BIG_TEXT, SUBTEXT, INFO }
     enum class Shape { NONE, ABSENT, EMPTY, PLAIN, SPANNED, OVERSIZE, UNKNOWN }
@@ -28,14 +29,14 @@ object AnTrace {
                 group !in 0..MAX_EVENTS*2 || mask !in 0..STYLE_MASK ||
                 (shape != Shape.SPANNED && mask != 0) || (stage == Stage.LIMIT) != (seq == MAX_EVENTS+1)) return false
             if (when (stage) {
-                Stage.READY, Stage.BUILDER_INPUT -> outcome != Outcome.OBSERVED
-                Stage.INCOMPATIBLE, Stage.UNAVAILABLE, Stage.LIMIT -> outcome != Outcome.UNKNOWN
+                Stage.READY, Stage.BUILDER_INPUT, Stage.SHADE_READY, Stage.SYSTEM_RECEIVED, Stage.SHADE_BEFORE -> outcome != Outcome.OBSERVED
+                Stage.INCOMPATIBLE, Stage.UNAVAILABLE, Stage.SHADE_UNAVAILABLE, Stage.SHADE_SKIPPED, Stage.LIMIT -> outcome != Outcome.UNKNOWN
                 Stage.POST -> outcome == Outcome.UNKNOWN
                 else -> outcome !in setOf(Outcome.RETURNED, Outcome.THREW)
             }) return false
             return when (stage) {
                 Stage.HTML -> group > 0 && field == Field.HTML && input != Input.NONE && shape != Shape.NONE
-                Stage.BUILDER_INPUT, Stage.BUILD, Stage.POST -> group > 0 && field !in setOf(Field.NONE, Field.HTML) &&
+                Stage.BUILDER_INPUT, Stage.BUILD, Stage.POST, Stage.SYSTEM_RECEIVED, Stage.SHADE_BEFORE, Stage.SHADE_AFTER, Stage.SHADE_SKIPPED -> group > 0 && field !in setOf(Field.NONE, Field.HTML) &&
                     input == Input.NONE && shape != Shape.NONE
                 else -> group == 0 && field == Field.NONE && input == Input.NONE && shape == Shape.NONE && mask == 0
             }
@@ -53,33 +54,42 @@ object AnTrace {
             Stage.valueOf(g[6]), Outcome.valueOf(g[7]), Field.valueOf(g[8]), Shape.valueOf(g[9]),
             g[10].toInt(), Input.valueOf(g[11])).takeIf { it.valid() } } catch (_: IllegalArgumentException) { null }
     }
-    data class Review(val events: List<Event>, val rejected: Int, val incomplete: Boolean) {
+    data class Review(val events: List<Event>, val rejected: Int, val incomplete: Boolean, val duplicates: Int = 0) {
         fun report(): String = buildString {
-            appendLine("AutoNexus AN-F0 redacted evidence; accepted=${events.size} rejected=$rejected incomplete=$incomplete")
+            appendLine("AutoNexus AN redacted evidence; accepted=${events.size} rejected=$rejected duplicates=$duplicates incomplete=$incomplete")
             events.forEach { appendLine(it.line()) }
             appendLine("Group IDs are local to a synchronous build/post call and process instance. No conversion-to-field mapping is inferred.")
             appendLine("Listener posted/removed callbacks are sampled (64 per process); absence is not proof of failed delivery.")
             appendLine("Rendered shade, delivery, original editor bundle equality and styling-loss causation require independent device observation.")
         }
     }
-    fun review(lines: Sequence<String>, clipped: Boolean = false): Review {
+    fun review(lines: Sequence<String>, clipped: Boolean = false, allowExactDuplicates: Boolean = false): Review {
         val events = ArrayList<Event>()
         var rejected = 0
         var inspected = 0
         var incomplete = clipped
-        val seen = HashSet<Triple<Int, Long, Int>>()
+        val seen = HashMap<Triple<Int, Long, Int>, Event>()
+        var duplicates = 0
         for (line in lines) {
-            if (++inspected > MAX_LINES || events.size >= MAX_EVENTS*4) { incomplete = true; break }
+            if (++inspected > MAX_LINES) { incomplete = true; break }
             if (!line.contains(PREFIX)) continue
             val e = parse(line)
-            if (e == null || !seen.add(Triple(e.pid, e.instance, e.seq))) { rejected++; continue }
+            if (e == null) { rejected++; continue }
+            val key = Triple(e.pid, e.instance, e.seq)
+            val prior = seen[key]
+            if (prior != null) {
+                if (allowExactDuplicates && prior == e) duplicates++ else rejected++
+                continue
+            }
+            if (events.size >= MAX_EVENTS * 4) { incomplete = true; break }
+            seen[key] = e
             if (e.stage == Stage.LIMIT) incomplete = true
             events += e
         }
         if (rejected > 0 || events.isEmpty() || events.groupBy { it.pid to it.instance }.values.any { rows ->
                 rows.map { it.seq }.sorted() != (1..rows.size).toList()
             }) incomplete = true
-        return Review(events.toList(), rejected, incomplete)
+        return Review(events.toList(), rejected, incomplete, duplicates)
     }
     class Budget(private val maximum: Int) {
         private val count = AtomicInteger(0)

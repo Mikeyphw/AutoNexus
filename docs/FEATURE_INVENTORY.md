@@ -5,7 +5,7 @@ This table distinguishes **source implemented** from **hosted, physical and rele
 | Component | Current source behavior | Still outstanding |
 |---|---|---|
 | Shared companion | Material 3 dashboard, package visibility, private versioned per-domain staged intent, diagnostics | Authenticated process-crossing settings IPC (only when needed) |
-| AutoNotification | AN-F0 exact-APK read-only HTML/build/post, listener and editor observations | HTML restoration, complete editors, optional verified SystemUI adapter |
+| AutoNotification | AN-F0 observations; AN-F1-HTML exact pinned optional downstream restoration and streaming Vector ZIP review | Physical rendering verification, complete editors, listener and other AN-F1 enhancements |
 | AutoInput | Exact package scope, no UI/gesture hooks | Actions v2, UI query, gestures, screenshot, explicit root fallback |
 | AutoTools | Exact package scope, no JSON/secure settings behavior changes | Full 33 editors, JSON/visual Web Screen/Dialog studios, permitted secure settings |
 | Termux:Tasker TT-F0 | Verified-package read-only receiver/dispatch/result/callback timing and redacted LSPosed log; companion readiness | Physical traces, host acceptance proof, proven non-response repair |
