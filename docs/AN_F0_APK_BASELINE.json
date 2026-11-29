@@ -1,0 +1,2814 @@
+{
+  "apk_sha256": "bc72e994c8783498555a8601604b8c2aacfe51d544298ed2914dd98f12ee0783",
+  "certificate_sha256": "f98e7d194889fdf561efc63db3db22996d0411ec198e1406315602378454c226",
+  "default_configuration_preferences": {
+    "config_cancel_notification": {
+      "archive_path": "res/hb.xml",
+      "keys": [
+        {
+          "depth": 3,
+          "key": "notificaitionid",
+          "key_resource": "0x7f100192",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 2,
+          "key": "category_cancel_others",
+          "key_resource": "0x7f100083",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "CancelAll",
+          "key_resource": "0x7f1000c6",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "CancelPersistent",
+          "key_resource": "0x7f1000c8",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "InterceptApps",
+          "key_resource": "0x7f1000f3",
+          "widget": "MultiSelectListPreference"
+        },
+        {
+          "depth": 4,
+          "key": "App",
+          "key_resource": "0x7f1000b5",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "ExactApp",
+          "key_resource": "0x7f1000da",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "CaseinsensitiveApp",
+          "key_resource": "0x7f1000ca",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "RegexApp",
+          "key_resource": "0x7f100135",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "InvertApp",
+          "key_resource": "0x7f1000f8",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "PackageName",
+          "key_resource": "0x7f100126",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "ExactPackage",
+          "key_resource": "0x7f1000dd",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "CaseinsensitivePackage",
+          "key_resource": "0x7f1000cd",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "RegexPackage",
+          "key_resource": "0x7f100138",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "InvertPackage",
+          "key_resource": "0x7f1000fb",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "Title",
+          "key_resource": "0x7f100155",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "ExactTitle",
+          "key_resource": "0x7f1000df",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "CaseinsensitiveTitle",
+          "key_resource": "0x7f1000cf",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "RegexTitle",
+          "key_resource": "0x7f10013a",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "InvertTitle",
+          "key_resource": "0x7f1000fd",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "Text",
+          "key_resource": "0x7f10014a",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "ExactText",
+          "key_resource": "0x7f1000de",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "CaseinsensitiveText",
+          "key_resource": "0x7f1000ce",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "RegexText",
+          "key_resource": "0x7f100139",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "InvertText",
+          "key_resource": "0x7f1000fc",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "OtherId",
+          "key_resource": "0x7f100123",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "OtherPackage",
+          "key_resource": "0x7f100124",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "OtherTag",
+          "key_resource": "0x7f100125",
+          "widget": "EditTextPreference"
+        }
+      ],
+      "sha256": "5235719c89d2475e57ca80a3262a7dcff1095e7e517c18b144ac1515f5abf0de"
+    },
+    "config_condition_tasker": {
+      "archive_path": "res/XM.xml",
+      "keys": [
+        {
+          "depth": 3,
+          "key": "config_notification_command",
+          "key_resource": "0x7f100177",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "config_notificationclear",
+          "key_resource": "0x7f100176",
+          "widget": "Preference"
+        },
+        {
+          "depth": 3,
+          "key": "message_single_case_insensitive",
+          "key_resource": "0x7f100178",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "message_single_exact",
+          "key_resource": "0x7f100179",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "message_single_regex",
+          "key_resource": "0x7f10017a",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 2,
+          "key": "advanced",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 4,
+          "key": "message_var",
+          "key_resource": "0x7f10017b",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "command_params_var",
+          "key_resource": "0x7f100166",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "command_var",
+          "key_resource": "0x7f100167",
+          "widget": "EditTextPreference"
+        }
+      ],
+      "sha256": "c6059df4753fe311f4c2970af501a935cc059b91c7c0a5971b36c826ce18bbea"
+    },
+    "config_dynamic": {
+      "archive_path": "res/5y.xml",
+      "keys": [
+        {
+          "depth": 2,
+          "key": "config_InputFields",
+          "key_resource": "0x7f1000f1",
+          "widget": "PreferenceCategory"
+        }
+      ],
+      "sha256": "247255930f3e4800d45a5bd08fcc5f4e0d699de3d69990def2dbe140e7bce531"
+    },
+    "config_intercept_notification": {
+      "archive_path": "res/Hb.xml",
+      "keys": [
+        {
+          "depth": 2,
+          "key": "InterceptEventBehaviour",
+          "key_resource": "0x7f1000f4",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 2,
+          "key": "config_fill_from_last",
+          "key_resource": "0x7f10016e",
+          "widget": "Preference"
+        },
+        {
+          "depth": 2,
+          "key": "Type",
+          "key_resource": "0x7f100158",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 2,
+          "key": "InterceptPersistent",
+          "key_resource": "0x7f1000f5",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 2,
+          "key": "HasReplyAction",
+          "key_resource": "0x7f1000ea",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 2,
+          "key": "HasMediaSession",
+          "key_resource": "0x7f1000e9",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 2,
+          "key": "Id",
+          "key_resource": "0x7f1000ec",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 2,
+          "key": "InterceptApps",
+          "key_resource": "0x7f1000f3",
+          "widget": "MultiSelectListPreference"
+        },
+        {
+          "depth": 3,
+          "key": "App",
+          "key_resource": "0x7f1000b5",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "ExactApp",
+          "key_resource": "0x7f1000da",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "CaseinsensitiveApp",
+          "key_resource": "0x7f1000ca",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "RegexApp",
+          "key_resource": "0x7f100135",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "InvertApp",
+          "key_resource": "0x7f1000f8",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "PackageName",
+          "key_resource": "0x7f100126",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "ExactPackage",
+          "key_resource": "0x7f1000dd",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "CaseinsensitivePackage",
+          "key_resource": "0x7f1000cd",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "RegexPackage",
+          "key_resource": "0x7f100138",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "InvertPackage",
+          "key_resource": "0x7f1000fb",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "Title",
+          "key_resource": "0x7f100155",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "ExactTitle",
+          "key_resource": "0x7f1000df",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "CaseinsensitiveTitle",
+          "key_resource": "0x7f1000cf",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "RegexTitle",
+          "key_resource": "0x7f10013a",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "InvertTitle",
+          "key_resource": "0x7f1000fd",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "Text",
+          "key_resource": "0x7f10014a",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "ExactText",
+          "key_resource": "0x7f1000de",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "CaseinsensitiveText",
+          "key_resource": "0x7f1000ce",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "RegexText",
+          "key_resource": "0x7f100139",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "InvertText",
+          "key_resource": "0x7f1000fc",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "CategoryName",
+          "key_resource": "0x7f1000d1",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "ExactCategoryName",
+          "key_resource": "0x7f1000dc",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "CaseinsensitiveCategoryName",
+          "key_resource": "0x7f1000cc",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "RegexCategoryName",
+          "key_resource": "0x7f100137",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "InvertCategoryName",
+          "key_resource": "0x7f1000fa",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 2,
+          "key": "setings_interception",
+          "key_resource": "0x7f1002e0",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "Osetings_open_system_prefs",
+          "key_resource": "0x7f1002e6",
+          "widget": "Preference"
+        },
+        {
+          "depth": 3,
+          "key": "AllFields",
+          "key_resource": "0x7f1000b4",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "TextNames",
+          "key_resource": "0x7f10014e",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "BigTextNames",
+          "key_resource": "0x7f1000bb",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "ImageNames",
+          "key_resource": "0x7f1000ef",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "BigImageNames",
+          "key_resource": "0x7f1000ba",
+          "widget": "EditTextPreference"
+        }
+      ],
+      "sha256": "6472188e71edebf47f7fae07b2423a98dd2640f9727c99ec458739d0928af6ea"
+    },
+    "config_intercept_notification_event": {
+      "archive_path": "res/xZ.xml",
+      "keys": [
+        {
+          "depth": 2,
+          "key": "config_fill_from_last",
+          "key_resource": "0x7f10016e",
+          "widget": "Preference"
+        },
+        {
+          "depth": 2,
+          "key": "Type",
+          "key_resource": "0x7f100158",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 2,
+          "key": "CancelReason",
+          "key_resource": "0x7f1000c9",
+          "widget": "MultiSelectListPreference"
+        },
+        {
+          "depth": 2,
+          "key": "InterceptPersistent",
+          "key_resource": "0x7f1000f5",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 2,
+          "key": "HasReplyAction",
+          "key_resource": "0x7f1000ea",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 2,
+          "key": "HasMediaSession",
+          "key_resource": "0x7f1000e9",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 2,
+          "key": "IgnoreGroupSummary",
+          "key_resource": "0x7f1000ee",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 2,
+          "key": "CategoryImportance",
+          "key_resource": "0x7f1000d0",
+          "widget": "MultiSelectListPreference"
+        },
+        {
+          "depth": 2,
+          "key": "Id",
+          "key_resource": "0x7f1000ec",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 2,
+          "key": "InterceptApps",
+          "key_resource": "0x7f1000f3",
+          "widget": "MultiSelectListPreference"
+        },
+        {
+          "depth": 4,
+          "key": "App",
+          "key_resource": "0x7f1000b5",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "ExactApp",
+          "key_resource": "0x7f1000da",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "CaseinsensitiveApp",
+          "key_resource": "0x7f1000ca",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "RegexApp",
+          "key_resource": "0x7f100135",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "InvertApp",
+          "key_resource": "0x7f1000f8",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "PackageName",
+          "key_resource": "0x7f100126",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "ExactPackage",
+          "key_resource": "0x7f1000dd",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "CaseinsensitivePackage",
+          "key_resource": "0x7f1000cd",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "RegexPackage",
+          "key_resource": "0x7f100138",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "InvertPackage",
+          "key_resource": "0x7f1000fb",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "Title",
+          "key_resource": "0x7f100155",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "ExactTitle",
+          "key_resource": "0x7f1000df",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "CaseinsensitiveTitle",
+          "key_resource": "0x7f1000cf",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "RegexTitle",
+          "key_resource": "0x7f10013a",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "InvertTitle",
+          "key_resource": "0x7f1000fd",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "Text",
+          "key_resource": "0x7f10014a",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "ExactText",
+          "key_resource": "0x7f1000de",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "CaseinsensitiveText",
+          "key_resource": "0x7f1000ce",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "RegexText",
+          "key_resource": "0x7f100139",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "InvertText",
+          "key_resource": "0x7f1000fc",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "CategoryName",
+          "key_resource": "0x7f1000d1",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "ExactCategoryName",
+          "key_resource": "0x7f1000dc",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "CaseinsensitiveCategoryName",
+          "key_resource": "0x7f1000cc",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "RegexCategoryName",
+          "key_resource": "0x7f100137",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "InvertCategoryName",
+          "key_resource": "0x7f1000fa",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 2,
+          "key": "setings_interception",
+          "key_resource": "0x7f1002e0",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "Osetings_open_system_prefs",
+          "key_resource": "0x7f1002e6",
+          "widget": "Preference"
+        },
+        {
+          "depth": 3,
+          "key": "AllFields",
+          "key_resource": "0x7f1000b4",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "TextNames",
+          "key_resource": "0x7f10014e",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "BigTextNames",
+          "key_resource": "0x7f1000bb",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "ImageNames",
+          "key_resource": "0x7f1000ef",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "BigImageNames",
+          "key_resource": "0x7f1000ba",
+          "widget": "EditTextPreference"
+        }
+      ],
+      "sha256": "f0ed14e57ef6fbd19868ffe1671dc5f891a83c3be0b236a0d71c18ffb000002c"
+    },
+    "config_intercept_toast_event": {
+      "archive_path": "res/Gk.xml",
+      "keys": [
+        {
+          "depth": 2,
+          "key": "InterceptApps",
+          "key_resource": "0x7f1000f3",
+          "widget": "MultiSelectListPreference"
+        },
+        {
+          "depth": 3,
+          "key": "App",
+          "key_resource": "0x7f1000b5",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "ExactApp",
+          "key_resource": "0x7f1000da",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "CaseinsensitiveApp",
+          "key_resource": "0x7f1000ca",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "RegexApp",
+          "key_resource": "0x7f100135",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "InvertApp",
+          "key_resource": "0x7f1000f8",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "PackageName",
+          "key_resource": "0x7f100126",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "ExactPackage",
+          "key_resource": "0x7f1000dd",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "CaseinsensitivePackage",
+          "key_resource": "0x7f1000cd",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "RegexPackage",
+          "key_resource": "0x7f100138",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "InvertPackage",
+          "key_resource": "0x7f1000fb",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "Text",
+          "key_resource": "0x7f10014a",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "ExactText",
+          "key_resource": "0x7f1000de",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "CaseinsensitiveText",
+          "key_resource": "0x7f1000ce",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "RegexText",
+          "key_resource": "0x7f100139",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "InvertText",
+          "key_resource": "0x7f1000fc",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "Osetings_open_system_prefs",
+          "key_resource": "0x7f1002e6",
+          "widget": "Preference"
+        }
+      ],
+      "sha256": "ea950f386fcb23ecbe23f1a378389319d0b8475d6ed4af074a312bbef01fa074"
+    },
+    "config_notification_intercept_actions": {
+      "archive_path": "res/Ac.xml",
+      "keys": [
+        {
+          "depth": 3,
+          "key": "InterceptApps",
+          "key_resource": "0x7f1000f3",
+          "widget": "MultiSelectListPreference"
+        },
+        {
+          "depth": 4,
+          "key": "ButtonText",
+          "key_resource": "0x7f1000c5",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "ExactButtonText",
+          "key_resource": "0x7f1000db",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "CaseinsensitiveButtonText",
+          "key_resource": "0x7f1000cb",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "RegexButtonText",
+          "key_resource": "0x7f100136",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "InvertButtonText",
+          "key_resource": "0x7f1000f9",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "App",
+          "key_resource": "0x7f1000b5",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "ExactApp",
+          "key_resource": "0x7f1000da",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "CaseinsensitiveApp",
+          "key_resource": "0x7f1000ca",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "RegexApp",
+          "key_resource": "0x7f100135",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "InvertApp",
+          "key_resource": "0x7f1000f8",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "PackageName",
+          "key_resource": "0x7f100126",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "ExactPackage",
+          "key_resource": "0x7f1000dd",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "CaseinsensitivePackage",
+          "key_resource": "0x7f1000cd",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "RegexPackage",
+          "key_resource": "0x7f100138",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "InvertPackage",
+          "key_resource": "0x7f1000fb",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "Title",
+          "key_resource": "0x7f100155",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "ExactTitle",
+          "key_resource": "0x7f1000df",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "CaseinsensitiveTitle",
+          "key_resource": "0x7f1000cf",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "RegexTitle",
+          "key_resource": "0x7f10013a",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "InvertTitle",
+          "key_resource": "0x7f1000fd",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "Text",
+          "key_resource": "0x7f10014a",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "ExactText",
+          "key_resource": "0x7f1000de",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "CaseinsensitiveText",
+          "key_resource": "0x7f1000ce",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "RegexText",
+          "key_resource": "0x7f100139",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "InvertText",
+          "key_resource": "0x7f1000fc",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "InterceptActionId",
+          "key_resource": "0x7f1000f2",
+          "widget": "EditTextPreference"
+        }
+      ],
+      "sha256": "6c7fac03776d70f534e5e361460e70a9b0d0ff31a74ba1230d67b766aea6f646"
+    },
+    "config_notification_intercept_reply": {
+      "archive_path": "res/Po.xml",
+      "keys": [
+        {
+          "depth": 3,
+          "key": "ReplyText",
+          "key_resource": "0x7f10013f",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "InterceptApps",
+          "key_resource": "0x7f1000f3",
+          "widget": "MultiSelectListPreference"
+        },
+        {
+          "depth": 4,
+          "key": "App",
+          "key_resource": "0x7f1000b5",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "ExactApp",
+          "key_resource": "0x7f1000da",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "CaseinsensitiveApp",
+          "key_resource": "0x7f1000ca",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "RegexApp",
+          "key_resource": "0x7f100135",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "InvertApp",
+          "key_resource": "0x7f1000f8",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "PackageName",
+          "key_resource": "0x7f100126",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "ExactPackage",
+          "key_resource": "0x7f1000dd",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "CaseinsensitivePackage",
+          "key_resource": "0x7f1000cd",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "RegexPackage",
+          "key_resource": "0x7f100138",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "InvertPackage",
+          "key_resource": "0x7f1000fb",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "Title",
+          "key_resource": "0x7f100155",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "ExactTitle",
+          "key_resource": "0x7f1000df",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "CaseinsensitiveTitle",
+          "key_resource": "0x7f1000cf",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "RegexTitle",
+          "key_resource": "0x7f10013a",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "InvertTitle",
+          "key_resource": "0x7f1000fd",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "Text",
+          "key_resource": "0x7f10014a",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "ExactText",
+          "key_resource": "0x7f1000de",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "CaseinsensitiveText",
+          "key_resource": "0x7f1000ce",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "RegexText",
+          "key_resource": "0x7f100139",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "InvertText",
+          "key_resource": "0x7f1000fc",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "InterceptActionId",
+          "key_resource": "0x7f1000f2",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "CancelBeforeReplying",
+          "key_resource": "0x7f1000c7",
+          "widget": "CheckBoxPreference"
+        }
+      ],
+      "sha256": "c546ce02641adcf50a60c064330585c13fc472173f83fd1f128be1578b70b61c"
+    },
+    "config_notification_query": {
+      "archive_path": "res/l4.xml",
+      "keys": [
+        {
+          "depth": 3,
+          "key": "InterceptPersistent",
+          "key_resource": "0x7f1000f5",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 3,
+          "key": "InterceptApps",
+          "key_resource": "0x7f1000f3",
+          "widget": "MultiSelectListPreference"
+        },
+        {
+          "depth": 3,
+          "key": "QueryAppName",
+          "key_resource": "0x7f100131",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "QueryAppPackage",
+          "key_resource": "0x7f100132",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "QueryTitle",
+          "key_resource": "0x7f100134",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "QueryText",
+          "key_resource": "0x7f100133",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "QueryAnyMatch",
+          "key_resource": "0x7f100130",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "UseRegex",
+          "key_resource": "0x7f10015e",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "HasReplyAction",
+          "key_resource": "0x7f1000ea",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "HasMediaSession",
+          "key_resource": "0x7f1000e9",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "SnoozedNotifications",
+          "key_resource": "0x7f100143",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "AllFields",
+          "key_resource": "0x7f1000b4",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "TextNames",
+          "key_resource": "0x7f10014e",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "BigTextNames",
+          "key_resource": "0x7f1000bb",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "ImageNames",
+          "key_resource": "0x7f1000ef",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "BigImageNames",
+          "key_resource": "0x7f1000ba",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "InternalActionsSmall",
+          "key_resource": "0x7f1000f7",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "InternalActionsBig",
+          "key_resource": "0x7f1000f6",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "GetAsJson",
+          "key_resource": "0x7f1000e4",
+          "widget": "CheckBoxPreference"
+        }
+      ],
+      "sha256": "46b1d0aa6ffeae32a760de90abeaa63d915b1333738ee1b6c796b30f17e0a6d5"
+    },
+    "config_notify": {
+      "archive_path": "res/Zf.xml",
+      "keys": [
+        {
+          "depth": 4,
+          "key": "notificaitionid",
+          "key_resource": "0x7f100192",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "config_notification_persistent",
+          "key_resource": "0x7f100199",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "PersistentVariable",
+          "key_resource": "0x7f10012b",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "Timeout",
+          "key_resource": "0x7f100153",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "UpdateNotification",
+          "key_resource": "0x7f10015a",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "AppendTexts",
+          "key_resource": "0x7f1000b7",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "config_notification_priority",
+          "key_resource": "0x7f10019b",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 4,
+          "key": "PriorityVariable",
+          "key_resource": "0x7f10012d",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "Visibility",
+          "key_resource": "0x7f100163",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 4,
+          "key": "PublicVersion",
+          "key_resource": "0x7f10012e",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "PublicVersionclear",
+          "key_resource": "0x7f10012f",
+          "widget": "Preference"
+        },
+        {
+          "depth": 4,
+          "key": "UseHTML",
+          "key_resource": "0x7f10015c",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "config_notification_title",
+          "key_resource": "0x7f1001a2",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "TitleExpanded",
+          "key_resource": "0x7f100156",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "config_notification_text",
+          "key_resource": "0x7f1001a0",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "TextExpanded",
+          "key_resource": "0x7f10014c",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "config_notification_subtext",
+          "key_resource": "0x7f10019f",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "config_notification_number",
+          "key_resource": "0x7f100198",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "config_notification_content_info",
+          "key_resource": "0x7f10018e",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "config_notification_ticker",
+          "key_resource": "0x7f1001a1",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "ExtraInfo",
+          "key_resource": "0x7f1000e0",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "config_notification_icon",
+          "key_resource": "0x7f100190",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "preferenceScreen",
+          "key_resource": "0x7f10019e",
+          "widget": "com.joaomgcd.systemicons.SystemIconPreference"
+        },
+        {
+          "depth": 4,
+          "key": "StatusBarIconString",
+          "key_resource": "0x7f100147",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "StatusBarTextSize",
+          "key_resource": "0x7f100149",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "BackgroundColor",
+          "key_resource": "0x7f1000b8",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "Colorize",
+          "key_resource": "0x7f1000d3",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "BadgeType",
+          "key_resource": "0x7f1000b9",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 4,
+          "key": "config_notification_picture",
+          "key_resource": "0x7f10019a",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "SkipPictureCache",
+          "key_resource": "0x7f100142",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "IconExpanded",
+          "key_resource": "0x7f1000eb",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "MediaLayout",
+          "key_resource": "0x7f100107",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 5,
+          "key": "MediaTrack",
+          "key_resource": "0x7f10010e",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "MediaAlbum",
+          "key_resource": "0x7f100103",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "MediaArtist",
+          "key_resource": "0x7f100104",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "MediaIcon",
+          "key_resource": "0x7f100106",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "MediaPlaybackState",
+          "key_resource": "0x7f10010b",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "MediaPosition",
+          "key_resource": "0x7f10010c",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "MediaDuration",
+          "key_resource": "0x7f100105",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "MediaPlayCommand",
+          "key_resource": "0x7f10010a",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "MediaPauseCommand",
+          "key_resource": "0x7f100109",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "MediaPreviousCommand",
+          "key_resource": "0x7f10010d",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "MediaNextCommand",
+          "key_resource": "0x7f100108",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "config_notification_url",
+          "key_resource": "0x7f1001a4",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "config_notification_command",
+          "key_resource": "0x7f100177",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "config_notification_action",
+          "key_resource": "0x7f10017c",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "config_notification_action_on_dismiss",
+          "key_resource": "0x7f10018c",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "config_notification_dismiss_on_touch",
+          "key_resource": "0x7f10018f",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "DismissOnTouchVariable",
+          "key_resource": "0x7f1000d9",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "config_notification_action_share",
+          "key_resource": "0x7f10018d",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "ShareButtonsVariable",
+          "key_resource": "0x7f100140",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "b1",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 5,
+          "key": "config_notification_action_button1",
+          "key_resource": "0x7f100182",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "config_notification_action_label1",
+          "key_resource": "0x7f100187",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "config_action_1_icon",
+          "key_resource": "0x7f10017d",
+          "widget": "com.joaomgcd.systemicons.SystemIconPreference"
+        },
+        {
+          "depth": 5,
+          "key": "ActionIconString1",
+          "key_resource": "0x7f1000ac",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "Button1UnlockScreen",
+          "key_resource": "0x7f1000bc",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "b2",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 5,
+          "key": "config_notification_action_button2",
+          "key_resource": "0x7f100183",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "config_notification_action_label2",
+          "key_resource": "0x7f100188",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "config_action_2_icon",
+          "key_resource": "0x7f10017e",
+          "widget": "com.joaomgcd.systemicons.SystemIconPreference"
+        },
+        {
+          "depth": 5,
+          "key": "ActionIconString2",
+          "key_resource": "0x7f1000ad",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "Button2UnlockScreen",
+          "key_resource": "0x7f1000bd",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "b3",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 5,
+          "key": "config_notification_action_button3",
+          "key_resource": "0x7f100184",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "config_notification_action_label3",
+          "key_resource": "0x7f100189",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "config_action_3_icon",
+          "key_resource": "0x7f10017f",
+          "widget": "com.joaomgcd.systemicons.SystemIconPreference"
+        },
+        {
+          "depth": 5,
+          "key": "ActionIconString3",
+          "key_resource": "0x7f1000ae",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "Button3UnlockScreen",
+          "key_resource": "0x7f1000be",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "b4",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 5,
+          "key": "config_notification_action_button4",
+          "key_resource": "0x7f100185",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "config_notification_action_label4",
+          "key_resource": "0x7f10018a",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "config_action_4_icon",
+          "key_resource": "0x7f100180",
+          "widget": "com.joaomgcd.systemicons.SystemIconPreference"
+        },
+        {
+          "depth": 5,
+          "key": "ActionIconString4",
+          "key_resource": "0x7f1000af",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "Button4UnlockScreen",
+          "key_resource": "0x7f1000bf",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "b5",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 5,
+          "key": "config_notification_action_button5",
+          "key_resource": "0x7f100186",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "config_notification_action_label5",
+          "key_resource": "0x7f10018b",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "config_action_5_icon",
+          "key_resource": "0x7f100181",
+          "widget": "com.joaomgcd.systemicons.SystemIconPreference"
+        },
+        {
+          "depth": 5,
+          "key": "ActionIconString5",
+          "key_resource": "0x7f1000b0",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "Button5UnlockScreen",
+          "key_resource": "0x7f1000c0",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "Time",
+          "key_resource": "0x7f100151",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "TimeFormat",
+          "key_resource": "0x7f100152",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "UseChronometer",
+          "key_resource": "0x7f10015b",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "ChronometerCountDown",
+          "key_resource": "0x7f1000d2",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "NotificationChannelId",
+          "key_resource": "0x7f10011c",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "NotificationChannelName",
+          "key_resource": "0x7f10011e",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "NotificationChannelDescription",
+          "key_resource": "0x7f10011b",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "NotificationChannelImportance",
+          "key_resource": "0x7f10011d",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 5,
+          "key": "NotificationChannelBypassDnd",
+          "key_resource": "0x7f10011a",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 5,
+          "key": "NotificationChannelShowBadge",
+          "key_resource": "0x7f10011f",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 5,
+          "key": "configure_notification_channel",
+          "widget": "Preference"
+        },
+        {
+          "depth": 3,
+          "key": "ra",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 4,
+          "key": "ReplyAction",
+          "key_resource": "0x7f10013b",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "ReplyLabel",
+          "key_resource": "0x7f10013e",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "ReplyChoices",
+          "key_resource": "0x7f10013c",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "messaging",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 5,
+          "key": "MessagingPersonNames",
+          "key_resource": "0x7f100115",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "MessagingPersonIcons",
+          "key_resource": "0x7f100113",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "MessagingPersonBot",
+          "key_resource": "0x7f100112",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "MessagingPersonImportant",
+          "key_resource": "0x7f100114",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "MessagingPersonUri",
+          "key_resource": "0x7f100116",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "MessagingTexts",
+          "key_resource": "0x7f100118",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "MessagingImages",
+          "key_resource": "0x7f10010f",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "MessagingOwnName",
+          "key_resource": "0x7f100111",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "MessagingOwnIcon",
+          "key_resource": "0x7f100110",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "MessagingSeparator",
+          "key_resource": "0x7f100117",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "GroupKey",
+          "key_resource": "0x7f1000e8",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "IsGroupSummary",
+          "key_resource": "0x7f1000fe",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "IsGroupVariable",
+          "key_resource": "0x7f1000ff",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "GroupAlertBehaviour",
+          "key_resource": "0x7f1000e7",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 3,
+          "key": "config_led",
+          "key_resource": "0x7f100174",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 4,
+          "key": "config_notification_led_color",
+          "key_resource": "0x7f100194",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 4,
+          "key": "config_notification_led_on",
+          "key_resource": "0x7f100196",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "config_notification_led_off",
+          "key_resource": "0x7f100195",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "progress",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 4,
+          "key": "config_notification_max_progress",
+          "key_resource": "0x7f100197",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "config_notification_progress",
+          "key_resource": "0x7f10019c",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "config_notification_indeterminate_progress",
+          "key_resource": "0x7f100193",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "sound",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 4,
+          "key": "notificaitionsound",
+          "key_resource": "0x7f10019d",
+          "widget": "RingtonePreference"
+        },
+        {
+          "depth": 4,
+          "key": "SoundPath",
+          "key_resource": "0x7f100144",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "config_notification_vibration",
+          "key_resource": "0x7f1001a5",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "PhoneOnly",
+          "key_resource": "0x7f10012c",
+          "widget": "CheckBoxPreference"
+        }
+      ],
+      "sha256": "c63579ae0d495611173fd3f0a55dc7499fd31f123371842c59c51bab4b594305"
+    },
+    "config_notify_buttons": {
+      "archive_path": "res/sc.xml",
+      "keys": [
+        {
+          "depth": 3,
+          "key": "preferenceScreen",
+          "key_resource": "0x7f10019e",
+          "widget": "com.joaomgcd.systemicons.SystemIconPreference"
+        },
+        {
+          "depth": 3,
+          "key": "StatusBarIconString",
+          "key_resource": "0x7f100147",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "StatusBarTextSize",
+          "key_resource": "0x7f100149",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "Images",
+          "key_resource": "0x7f1000f0",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "Align",
+          "key_resource": "0x7f1000b3",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 3,
+          "key": "ColumnCount",
+          "key_resource": "0x7f1000d4",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "SingleRowCollapsed",
+          "key_resource": "0x7f100141",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "ButtonSize",
+          "key_resource": "0x7f1000c4",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "ButtonBackground",
+          "key_resource": "0x7f1000c1",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "TintImages",
+          "key_resource": "0x7f100154",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "ButtonPadding",
+          "key_resource": "0x7f1000c3",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "ButtonEnabled",
+          "key_resource": "0x7f1000c2",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "Texts",
+          "key_resource": "0x7f100150",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "TextColor",
+          "key_resource": "0x7f10014b",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "TextSize",
+          "key_resource": "0x7f10014f",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "Actions",
+          "key_resource": "0x7f1000b2",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "ActionPrefix",
+          "key_resource": "0x7f1000b1",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "config_notification_action_on_dismiss",
+          "key_resource": "0x7f10018c",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "GroupKey",
+          "key_resource": "0x7f1000e8",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "IsGroupVariable",
+          "key_resource": "0x7f1000ff",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "GroupAlertBehaviour",
+          "key_resource": "0x7f1000e7",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 3,
+          "key": "notificaitionid",
+          "key_resource": "0x7f100192",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "NotificationChannelId",
+          "key_resource": "0x7f10011c",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "config_notification_persistent",
+          "key_resource": "0x7f100199",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "config_notification_priority",
+          "key_resource": "0x7f10019b",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 3,
+          "key": "notificaitionsound",
+          "key_resource": "0x7f10019d",
+          "widget": "RingtonePreference"
+        },
+        {
+          "depth": 3,
+          "key": "config_notification_vibration",
+          "key_resource": "0x7f1001a5",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "BackgroundColor",
+          "key_resource": "0x7f1000b8",
+          "widget": "EditTextPreference"
+        }
+      ],
+      "sha256": "19f2bbef8abce252d56450e6f0c4e5fafdfd76ebed420093f534873cd75aca55"
+    },
+    "config_select_values_to_fill": {
+      "archive_path": "res/x7.xml",
+      "keys": [
+        {
+          "depth": 3,
+          "key": "FillCurrentNotifications",
+          "key_resource": "0x7f1000e2",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 3,
+          "key": "TypeFill",
+          "key_resource": "0x7f100159",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "IdFill",
+          "key_resource": "0x7f1000ed",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "AppFill",
+          "key_resource": "0x7f1000b6",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "PackageNameFill",
+          "key_resource": "0x7f100127",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "TitleFill",
+          "key_resource": "0x7f100157",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "TextFill",
+          "key_resource": "0x7f10014d",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "PerBiBtentFill",
+          "key_resource": "0x7f100129",
+          "widget": "CheckBoxPreference"
+        }
+      ],
+      "sha256": "d19541acaf99c92106a7eb959785acd39670df65f08dd506938f79015b107a4a"
+    },
+    "pref_data_sync": {
+      "archive_path": "res/RC.xml",
+      "keys": [
+        {
+          "depth": 2,
+          "key": "sync_frequency",
+          "widget": "ListPreference"
+        }
+      ],
+      "sha256": "e9412bb566a5dd7dfc4ad5346a18558184331183449b36ecd3710b2afa366bc2"
+    },
+    "pref_general": {
+      "archive_path": "res/I9.xml",
+      "keys": [
+        {
+          "depth": 2,
+          "key": "example_switch",
+          "widget": "SwitchPreference"
+        },
+        {
+          "depth": 2,
+          "key": "example_text",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 2,
+          "key": "example_list",
+          "widget": "ListPreference"
+        }
+      ],
+      "sha256": "2984792a34718b1fd58268666bd2fca269a95cda1862b492ab14509b21eb39e5"
+    },
+    "pref_headers": {
+      "archive_path": "res/Pt.xml",
+      "keys": [],
+      "sha256": "0ba45767aeb8fd9d2fdbe5d77140fd202151673a7eea3815e32d07976284bb13"
+    },
+    "pref_notification": {
+      "archive_path": "res/2q.xml",
+      "keys": [
+        {
+          "depth": 2,
+          "key": "notifications_new_message",
+          "widget": "SwitchPreference"
+        },
+        {
+          "depth": 2,
+          "key": "notifications_new_message_ringtone",
+          "widget": "RingtonePreference"
+        },
+        {
+          "depth": 2,
+          "key": "notifications_new_message_vibrate",
+          "widget": "SwitchPreference"
+        }
+      ],
+      "sha256": "780ae523cd4b8cb3cda1ea389a28af22cd717323988310095f2cbdba3f95edba"
+    },
+    "pref_purchases": {
+      "archive_path": "res/h5.xml",
+      "keys": [
+        {
+          "depth": 2,
+          "key": "trial",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "settings_start_trial",
+          "key_resource": "0x7f1002ff",
+          "widget": "Preference"
+        },
+        {
+          "depth": 2,
+          "key": "settings_category_unlock",
+          "key_resource": "0x7f1002ef",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 2,
+          "key": "settings_category_support",
+          "key_resource": "0x7f1002ee",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 2,
+          "key": "ads",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "settings_show_ads",
+          "key_resource": "0x7f1002fe",
+          "widget": "SwitchPreference"
+        },
+        {
+          "depth": 3,
+          "key": "config_cookies",
+          "key_resource": "0x7f100169",
+          "widget": "Preference"
+        }
+      ],
+      "sha256": "03879252eb7bfa77976a1d237683d4cdc48b3d9550267fb793810b2256a906a2"
+    },
+    "pref_support": {
+      "archive_path": "res/xc.xml",
+      "keys": [
+        {
+          "depth": 1,
+          "key": "fullroot",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 2,
+          "key": "getstarted",
+          "widget": "Preference"
+        },
+        {
+          "depth": 2,
+          "key": "changelog",
+          "widget": "Preference"
+        },
+        {
+          "depth": 2,
+          "key": "faq",
+          "widget": "Preference"
+        },
+        {
+          "depth": 2,
+          "key": "googleplus",
+          "widget": "Preference"
+        },
+        {
+          "depth": 2,
+          "key": "email",
+          "widget": "Preference"
+        },
+        {
+          "depth": 2,
+          "key": "featuressuggestions",
+          "widget": "Preference"
+        },
+        {
+          "depth": 2,
+          "key": "prefabout",
+          "widget": "Preference"
+        }
+      ],
+      "sha256": "6f90dc5ca3c525885fcb03e48d9d7c65d8539711faa172d61347fdcd2a5f9929"
+    },
+    "preferences": {
+      "archive_path": "res/DZ.xml",
+      "keys": [
+        {
+          "depth": 1,
+          "key": "sett",
+          "key_resource": "0x7f1002c9",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 2,
+          "key": "liteversioncateogry",
+          "key_resource": "0x7f10022e",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "getfull",
+          "key_resource": "0x7f1002d1",
+          "widget": "Preference"
+        },
+        {
+          "depth": 3,
+          "key": "setings_unlock_day",
+          "key_resource": "0x7f1002ea",
+          "widget": "Preference"
+        },
+        {
+          "depth": 3,
+          "key": "setings_start_trial",
+          "key_resource": "0x7f1002e8",
+          "widget": "Preference"
+        },
+        {
+          "depth": 2,
+          "key": "directversioncategory",
+          "key_resource": "0x7f1001bd",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "setings_direct_purchase_insert_key",
+          "key_resource": "0x7f1002ce",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "setings_direct_purchase_release_key",
+          "key_resource": "0x7f1002cf",
+          "widget": "Preference"
+        },
+        {
+          "depth": 3,
+          "key": "manage_blocks",
+          "widget": "Preference"
+        },
+        {
+          "depth": 3,
+          "key": "manage_channels",
+          "widget": "Preference"
+        },
+        {
+          "depth": 4,
+          "key": "feature_restricted",
+          "key_resource": "0x7f1001de",
+          "widget": "Preference"
+        },
+        {
+          "depth": 4,
+          "key": "setings_gmail_mark_as_read",
+          "key_resource": "0x7f1002d2",
+          "widget": "Preference"
+        },
+        {
+          "depth": 4,
+          "key": "setings_gmail_mark_as_read_remove",
+          "key_resource": "0x7f1002d5",
+          "widget": "Preference"
+        },
+        {
+          "depth": 4,
+          "key": "setings_gmail_mark_as_read_remove_original",
+          "key_resource": "0x7f1002d6",
+          "widget": "SwitchPreference"
+        },
+        {
+          "depth": 4,
+          "key": "setings_gmail_mark_as_read_group_accounts",
+          "key_resource": "0x7f1002d4",
+          "widget": "SwitchPreference"
+        },
+        {
+          "depth": 5,
+          "key": "setings_gmail_mark_as_read_sounds",
+          "key_resource": "0x7f1002d7",
+          "widget": "Preference"
+        },
+        {
+          "depth": 5,
+          "key": "setings_gmail_mark_as_read_buttons",
+          "key_resource": "0x7f1002d3",
+          "widget": "Preference"
+        },
+        {
+          "depth": 5,
+          "key": "setings_gmail_test",
+          "key_resource": "0x7f1002d8",
+          "widget": "Preference"
+        },
+        {
+          "depth": 4,
+          "key": "setings_android_14_persistent_notifications",
+          "key_resource": "0x7f1002cc",
+          "widget": "SwitchPreference"
+        },
+        {
+          "depth": 4,
+          "key": "setings_only_clone_for_apps",
+          "key_resource": "0x7f1002e2",
+          "widget": "MultiSelectListPreference"
+        },
+        {
+          "depth": 3,
+          "key": "setings_interception",
+          "key_resource": "0x7f1002e0",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 4,
+          "key": "Osetings_open_system_prefs",
+          "key_resource": "0x7f1002e6",
+          "widget": "Preference"
+        },
+        {
+          "depth": 5,
+          "key": "setings_ignore_apps",
+          "key_resource": "0x7f1002de",
+          "widget": "MultiSelectListPreference"
+        },
+        {
+          "depth": 5,
+          "key": "setings_ignore_all_apps",
+          "key_resource": "0x7f1002dd",
+          "widget": "Preference"
+        },
+        {
+          "depth": 5,
+          "key": "setings_ignore_none_apps",
+          "key_resource": "0x7f1002df",
+          "widget": "Preference"
+        },
+        {
+          "depth": 4,
+          "key": "config_intercept_all",
+          "key_resource": "0x7f100172",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "config_intercept_tasker",
+          "key_resource": "0x7f100173",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "setings_delay_for_apps",
+          "key_resource": "0x7f1002cd",
+          "widget": "MultiSelectListPreference"
+        },
+        {
+          "depth": 3,
+          "key": "setings_tiles",
+          "key_resource": "0x7f1002e9",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 4,
+          "key": "setings_hide_tiles",
+          "key_resource": "0x7f1002da",
+          "widget": "MultiSelectListPreference"
+        },
+        {
+          "depth": 4,
+          "key": "setings_hide_tiles_hide_all",
+          "key_resource": "0x7f1002db",
+          "widget": "Preference"
+        },
+        {
+          "depth": 4,
+          "key": "setings_hide_tiles_show_all",
+          "key_resource": "0x7f1002dc",
+          "widget": "Preference"
+        },
+        {
+          "depth": 4,
+          "key": "setings_accessibility_Foreground",
+          "key_resource": "0x7f1002cb",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 2,
+          "key": "preferences",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 3,
+          "key": "setings_open_getting_started",
+          "key_resource": "0x7f1002e4",
+          "widget": "Preference"
+        },
+        {
+          "depth": 3,
+          "key": "setings_open_faq",
+          "key_resource": "0x7f1002e3",
+          "widget": "Preference"
+        },
+        {
+          "depth": 3,
+          "key": "setings_open_google_plus_community",
+          "key_resource": "0x7f1002e5",
+          "widget": "Preference"
+        },
+        {
+          "depth": 3,
+          "key": "setings_example_projects_tutorials",
+          "key_resource": "0x7f1002d0",
+          "widget": "Preference"
+        },
+        {
+          "depth": 3,
+          "key": "settings_ads_consent",
+          "key_resource": "0x7f1002eb",
+          "widget": "Preference"
+        },
+        {
+          "depth": 3,
+          "key": "prefabout",
+          "widget": "Preference"
+        },
+        {
+          "depth": 2,
+          "key": "preferences",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 3,
+          "key": "logs",
+          "key_resource": "0x7f100175",
+          "widget": "Preference"
+        },
+        {
+          "depth": 3,
+          "key": "config_system_logs",
+          "key_resource": "0x7f1001a7",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "config_notify_action_errors",
+          "key_resource": "0x7f1001a6",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "config_google_analytics_enable",
+          "key_resource": "0x7f100170",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 2,
+          "key": "Advanced",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 3,
+          "key": "config_discard_notification_actions",
+          "key_resource": "0x7f10016a",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "numberOfNotificationActionsToKeep",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "setings_keep_actions_for_apps",
+          "key_resource": "0x7f1002e1",
+          "widget": "MultiSelectListPreference"
+        },
+        {
+          "depth": 3,
+          "key": "config_enable_share_target",
+          "key_resource": "0x7f10016d",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "config_enable_intercept_icons",
+          "key_resource": "0x7f10016c",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 2,
+          "key": "preferences",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "opentasker",
+          "key_resource": "0x7f1002e7",
+          "widget": "Preference"
+        }
+      ],
+      "sha256": "98088b190cabbd215e10a36846224d8dc7134697037b452253d0cfe2624a5aa5"
+    }
+  },
+  "limits": "Static default resource keys only. No saved values or runtime bundle equality established.",
+  "methods": [
+    {
+      "code_sha256": "c08f9a44899a3924a35c2803edccdc6e26fc67460022cefbac7085c662b9de24",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/service/ServiceNotificationIntercept;->onListenerConnected()V"
+    },
+    {
+      "code_sha256": "b9daf17b0c27eff3686703b3c2ef3d6bc1a4333a0b546529acc474acb47c18ff",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/service/ServiceNotificationIntercept;->onListenerDisconnected()V"
+    },
+    {
+      "code_sha256": "dbc7042d25c90b9e5be483aa93fed7d9ebba51091599c4d92d1cc3c78a99a214",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/service/ServiceNotificationIntercept;->onNotificationPosted(Landroid/service/notification/StatusBarNotification;)V"
+    },
+    {
+      "code_sha256": "84f0e769afdc125c5abe9a867b9bf48e28863d54553803e7a08c5d47335bd29c",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/service/ServiceNotificationIntercept;->onNotificationRemoved(Landroid/service/notification/StatusBarNotification;)V"
+    },
+    {
+      "code_sha256": "14ffad74381a8ca8aeafa0f72c1cab65299e3a75595ed197040493612c7e2cc4",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/service/ServiceNotificationIntercept;->onNotificationRemoved(Landroid/service/notification/StatusBarNotification;Landroid/service/notification/NotificationListenerService$RankingMap;I)V"
+    },
+    {
+      "code_sha256": "ba191b324b5f97b5a0e5ac242731c7849b4dfc1d8eeb507b5e50dafe550e509e",
+      "dex": "classes.dex",
+      "flags": 4,
+      "method": "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;->getTaskerIntentFromValues()Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;"
+    },
+    {
+      "code_sha256": "37ee2c5a00e034a5b2709aad76edb731d2d2301105b6e574040fdbfd8aff6f73",
+      "dex": "classes.dex",
+      "flags": 2,
+      "method": "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;->setResultOkAndFinish(Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;)V"
+    },
+    {
+      "code_sha256": "beb1b316c1a44f4835fa2156f8020e88e1351573f78a05fd60f61d3fc7ded819",
+      "dex": "classes2.dex",
+      "flags": 2,
+      "method": "Lcom/joaomgcd/common8/NotificationInfo;->K(ILandroid/app/Notification;Z)Landroid/app/Notification;"
+    },
+    {
+      "code_sha256": "04b85681f4e4ff45d5ea630d2aecc346fa4f5e0f50dcaf10543a45e84cbfe9e7",
+      "dex": "classes2.dex",
+      "flags": 2,
+      "method": "Lcom/joaomgcd/common8/NotificationInfo;->Q(Z)Landroid/app/Notification;"
+    },
+    {
+      "code_sha256": "987c8e86ff6dee4358cfbeee0c646437b745e44065407d8aec01241518772a86",
+      "dex": "classes2.dex",
+      "flags": 4,
+      "method": "Lcom/joaomgcd/common8/NotificationInfo;->getNotificationBuilderAction(Landroid/graphics/Bitmap;)Landroid/app/Notification$Builder;"
+    },
+    {
+      "code_sha256": "7494b57f99eb5f27ef71ca778ebd972e3e42416b3c30a976f2d1bd1adc8e9ff4",
+      "dex": "classes2.dex",
+      "flags": 0,
+      "method": "Lcom/joaomgcd/common8/NotificationInfo;->html(Ljava/lang/String;)Ljava/lang/CharSequence;"
+    },
+    {
+      "code_sha256": "199e2bafdd0601632aa213a1cc8697d8ea563c0ec84c89f6c2ea93d8b1dc5a90",
+      "dex": "classes2.dex",
+      "flags": 8,
+      "method": "Lcom/joaomgcd/common8/NotificationInfo;->html(ZLjava/lang/String;)Ljava/lang/CharSequence;"
+    }
+  ],
+  "package": "com.joaomgcd.autonotification",
+  "schema": "autonexus.an-f0.apk-baseline.v1",
+  "version": "4.3.14",
+  "version_code": 182
+}

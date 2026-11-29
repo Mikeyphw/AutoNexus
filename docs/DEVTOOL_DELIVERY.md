@@ -1,18 +1,20 @@
-# AutoNexus TT-F0/F1 — native delivery
+# AutoNexus — standard native Devtool delivery
 
-The former standalone TT-F1 launchers are historical evidence, not current
-execution authorities. The consolidated cumulative Ordenator must be qualified
-against the current pinned Showcase and the exact source and Devtool native
-contract. Preserve the original source, historical artifacts, receipts and
-registry identities; never replay a historical helper to apply this candidate.
+Use the normal verified Devtool Launcher v3.2+ source-bound package (or the
+explicitly reviewed native M5 ZIP route when required by compatibility). No
+Ordenator, Showcase-derived wrapper or extra installed operator. Historical
+artifacts and sessions remain immutable and may be inspected, not replayed.
 
-Use only the invocation documented by the independently qualified cumulative
-operator. The operator must reconcile its exact source, branch, tree, native
-session and required CI/CI24 before authorized operations. No local Gradle,
-manual Git patch application, automatic retries or automatic remote writes.
-A committed native apply must resume by durable session ID, not reapply.
+The current builder is `python3 -B -m devtool.launcher_contract_v3 build` from
+verified compatible current Devtool main. Prepare a clean separate named
+feature worktree from the exact source commit and tree; verify canonical origin,
+immutable payload/launcher SHA-256 and runtime source pins. Native required
+validation, atomic commit, durable session, explicit approved remote delivery
+and CI are Devtool-owned. Do not reset, rebase, force-push, run Gradle locally,
+copy logs automatically, or replay a committed apply. Use the exact package's
+status/report/resume/deliver/ci routes for the recorded session.
 
-Local JVM fixture compilation is not hosted Android/LSPosed qualification.
-The exact supported Tasker, Termux and plugin binaries, provider authorization,
-startup timing and the unchanged saved Tasker bundle still need physical-device
-acceptance. Unsupported identities retain original timeout and behavior.
+AN-F0 uses required Python static and full regression validation in the native
+transaction; APK-based Kotlin/JVM fixtures are independently exercised locally.
+Hosted Android, required CI/CI24, installed APK/runtime observations, physical
+acceptance and release signing remain separate evidence.
