@@ -41,7 +41,7 @@ data class EditorDraft(
             return null
         }
 
-        const val RESTORE_SCHEMA = 1
+        const val RESTORE_SCHEMA = 2
         // Keys matched against the published v0.9.0 PluginBundleManager and
         // TaskerPlugin.Setting source. Unknown fields are NEVER dropped by the
         // enhanced editor; it refuses and leaves the original path available.

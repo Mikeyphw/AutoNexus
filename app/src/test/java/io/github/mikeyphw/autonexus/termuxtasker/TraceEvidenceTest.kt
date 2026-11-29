@@ -80,4 +80,13 @@ class TraceEvidenceTest {
         assertTrue(report.truncated)
         assertTrue(report.sanitizedReport().contains("PROCESS_LOCAL_ONLY"))
     }
+    @Test fun collectorDeadlineRetainsIdentityAndRejectsExtraColumns() {
+        val row = listOf("LOGCAT", "EPOCH", "1795920000.000", "1234", "HOST", "HOST_DEADLINE", "EXTENDED", "1", "0", "PROCESS_LOCAL_ONLY", "2", "1234", "230000", "1795920000000", "220000", "7", "10", "70", "unknown", "unknown", "unknown", "unknown").joinToString("\t")
+        val report = TraceEvidence.analyze(sequenceOf(row, row+"\tsecret", row.replace("\t70\t", "\tunknown\t")))
+        assertEquals(1, report.acceptedEvents)
+        assertEquals(2, report.rejectedTraceLines)
+        assertEquals(7, report.timedEvents.single().hostId)
+        assertEquals(TraceProtocol.Timeout(10, 70), report.timedEvents.single().timeout)
+        assertFalse(report.sanitizedReport().contains("secret"))
+    }
 }

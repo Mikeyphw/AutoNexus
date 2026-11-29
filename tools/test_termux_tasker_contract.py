@@ -65,7 +65,11 @@ class TermuxTaskerContractTests(unittest.TestCase):
         root=ET.parse(ROOT/'app/src/main/AndroidManifest.xml').getroot()
         app=root.find('application')
         self.assertFalse(root.findall('uses-permission'))
-        self.assertFalse(app.findall('provider'))
+        self.assertEqual([{'{http://schemas.android.com/apk/res/android}name': '.termuxtasker.BootTimeoutSettingsProvider',
+            '{http://schemas.android.com/apk/res/android}authorities': 'io.github.mikeyphw.autonexus.boot_timeout',
+            '{http://schemas.android.com/apk/res/android}exported': 'true',
+            '{http://schemas.android.com/apk/res/android}grantUriPermissions': 'false',
+            '{http://schemas.android.com/apk/res/android}directBootAware': 'false'}], [p.attrib for p in app.findall('provider')])
         self.assertFalse(app.findall('receiver'))
         self.assertFalse(app.findall('service'))
         queries=[e.get('{http://schemas.android.com/apk/res/android}name') for e in root.find('queries')]
@@ -74,7 +78,7 @@ class TermuxTaskerContractTests(unittest.TestCase):
         scope=ET.parse(ROOT/'app/src/main/res/values/arrays.xml').getroot()
         items=[i.text for i in scope.find("string-array[@name='xposed_scope']").findall('item')]
         self.assertEqual(['com.joaomgcd.autonotification','com.joaomgcd.autoinput',
-                          'com.joaomgcd.autotools','com.termux.tasker'],items)
+                          'com.joaomgcd.autotools','com.termux.tasker','net.dinglisch.android.taskerm','com.termux'],items)
 
     def test_no_other_domain_hook_enabled(self):
         s=read(JAVA+'core/RuntimeGate.kt')

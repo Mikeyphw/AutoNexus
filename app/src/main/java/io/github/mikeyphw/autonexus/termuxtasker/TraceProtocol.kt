@@ -10,16 +10,22 @@ object TraceProtocol {
     const val CERTIFICATE_SHA256 = "228fb2cfe90831c1499ec3ccaf61e96e8e1ce70766b9474672ce427334d41c42"
     const val MAX_EVENTS_PER_PROCESS = 160
 
-    enum class Process { EDITOR, BACKGROUND }
+    enum class Process { EDITOR, BACKGROUND, HOST, TERMUX }
     enum class Phase {
         ATTACHED, RECEIVER_ENTER, RECEIVER_RETURN, DISPATCH_ENTER, DISPATCH_RETURN,
         RESULT_SERVICE_ENTER, RESULT_SERVICE_RETURN,
         RESULT_HELPER_ENTER, RESULT_HELPER_RETURN, CALLBACK_ENTER, CALLBACK_RETURN,
-        INCOMPATIBLE, HOOK_UNAVAILABLE
+        INCOMPATIBLE, HOOK_UNAVAILABLE,
+        HOST_REQUEST, HOST_DEADLINE, HOST_SUBMIT, HOST_SUBMIT_RETURN, HOST_TIMEOUT,
+        HOST_CALLBACK_ENTER, HOST_CALLBACK_RETURN, HOST_RESULT_ENTER, HOST_RESULT_RETURN,
+        TERMUX_START_ENTER, TERMUX_START_RETURN, TERMUX_EXEC_ENTER, TERMUX_EXEC_RETURN,
+        TERMUX_RESULT_ENTER, TERMUX_RESULT_RETURN, SETTINGS_UNAVAILABLE, RESULT_LENGTHS,
+        ATTESTATION_BEGIN, ATTESTATION_END, HOOKS_READY
     }
     enum class Outcome { OBSERVED, RETURNED, THROW_SECURITY, THROW_ARGUMENT, THROW_RUNTIME,
         THROW_OTHER, RESULT_PENDING, RESULT_FAILED, RESULT_OK, RESULT_OTHER,
-        CALLBACK_SENT_LOCAL, CALLBACK_FALSE, UNAVAILABLE }
+        CALLBACK_SENT_LOCAL, CALLBACK_FALSE, UNAVAILABLE, EXTENDED, UNCHANGED, WAIT_REGISTERED,
+        WAIT_NOT_REGISTERED, DEADLINE_EXPIRED, LATE_CALLBACK, NO_MATCHING_HANDLER }
 
     fun isTrustedIdentity(packageName: String?, versionName: String?, versionCode: Long,
                           certificateSha256: String?): Boolean =
@@ -43,10 +49,33 @@ object TraceProtocol {
         else -> Outcome.THROW_OTHER
     }
 
+    /** Event time is distinct from method duration. Instance identifies only this boot-local process. */
+    data class Clock(val pid: Int, val uptimeMs: Long, val epochMs: Long, val instanceMs: Long) {
+        fun valid() = pid > 0 && instanceMs >= 0 && uptimeMs >= instanceMs && epochMs > 0 && epochMs >= uptimeMs
+    }
+
+    data class Timeout(val originalSeconds: Int, val effectiveSeconds: Int) {
+        fun valid() = originalSeconds in 1..3599 &&
+            effectiveSeconds in originalSeconds..3599
+    }
+
     /** All strings are closed enums/constants; no untrusted messages or user input are formatted. */
     fun event(process: Process, phase: Phase, result: Outcome, sequence: Long,
-              elapsedMs: Long): String =
-        "AutoNexus TT_TRACE schema=$SCHEMA_VERSION process=${process.name} " +
+              elapsedMs: Long, clock: Clock? = null, hostId: Int? = null, timeout: Timeout? = null, lengths: ResultLengthObservation.Lengths? = null): String {
+        val id = hostId?.takeIf { it >= 0 && it != Int.MAX_VALUE }
+        val validLengths = lengths?.takeIf { it.valid() && phase == Phase.RESULT_LENGTHS && process in setOf(Process.EDITOR, Process.HOST) && id != null }
+        val schema = if (id != null || process == Process.HOST || process == Process.TERMUX) 2 else SCHEMA_VERSION
+        return "AutoNexus TT_TRACE schema=$schema process=${process.name} " +
             "phase=${phase.name} outcome=${result.name} seq=${sequence.coerceAtLeast(0)} " +
-            "elapsedMs=${elapsedMs.coerceAtLeast(0)} correlation=PROCESS_LOCAL_ONLY"
+            "elapsedMs=${elapsedMs.coerceAtLeast(0)} correlation=" +
+            (if (id != null) "HOST_ID_OBSERVED" else "PROCESS_LOCAL_ONLY") +
+            (clock?.takeIf { it.valid() }?.let {
+                " pid=${it.pid} uptimeMs=${it.uptimeMs} epochMs=${it.epochMs} instanceMs=${it.instanceMs}"
+            } ?: "") + (id?.let { " hostId=$it" } ?: "") +
+            (timeout?.takeIf { it.valid() && process == Process.HOST && phase == Phase.HOST_DEADLINE && id != null }?.let {
+                " originalTimeoutSec=${it.originalSeconds} effectiveTimeoutSec=${it.effectiveSeconds}"
+            } ?: "") + (validLengths?.let {
+                " stdoutChars=${it.stdout} stdoutOriginalChars=${it.stdoutOriginal} stderrChars=${it.stderr} stderrOriginalChars=${it.stderrOriginal}"
+            } ?: "")
+    }
 }

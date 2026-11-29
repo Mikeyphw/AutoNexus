@@ -35,7 +35,8 @@ class EditorE2ContractTests(unittest.TestCase):
         self.assertIn('if (inspected >= MAX_INSPECTED) { more = true; break }', explorer)
         self.assertIn('inspected++', explorer)
         self.assertIn('if (Files.isSymbolicLink(segment))',explorer)
-        self.assertIn('Files.isSymbolicLink(entry)',explorer)
+        self.assertIn('if (!resolved.startsWith(canonicalRoot.toPath()))',explorer)
+        self.assertIn('entry.toFile().canonicalFile',explorer)
         self.assertIn('Files.newDirectoryStream',explorer)
         self.assertIn('if (!inside(canonicalRoot, canonicalFolder))',explorer)
         for forbidden in ('su -c', 'chmod', 'FileInputStream', 'readBytes(', 'readText(',
@@ -55,8 +56,8 @@ class EditorE2ContractTests(unittest.TestCase):
         self.assertNotIn('state.draft =',s)
     def test_switching_modes_does_not_erase_hidden_controls(self):
         s=read(P+'EnhancedEditorHooks.kt')
-        self.assertIn('action.first.visibility',s)
-        self.assertIn('level.first.visibility',s)
+        self.assertIn('actionCard.visibility',s)
+        self.assertIn('levelCard.visibility',s)
         self.assertIn('terminal.setOnClickListener { updateModeVisibility() }',s)
         self.assertNotIn('action.second.setText("")',s)
         self.assertNotIn('level.second.setText("")',s)
@@ -75,8 +76,8 @@ class EditorE2ContractTests(unittest.TestCase):
                       read('app/src/main/java/io/github/mikeyphw/autonexus/core/RuntimeGate.kt'))
         self.assertIn('const val ROOT_ENABLED = false',
                       read('app/src/main/java/io/github/mikeyphw/autonexus/core/RuntimeGate.kt'))
-        self.assertIn('versionCode = 6',read('app/build.gradle.kts'))
-        self.assertIn('versionName = "0.6.0-tt-f1-ui"',read('app/build.gradle.kts'))
+        self.assertIn('versionCode = 8',read('app/build.gradle.kts'))
+        self.assertIn('versionName = "0.7.0-tt-f0-f1"',read('app/build.gradle.kts'))
     def test_jvm_tests_use_android_supported_file_writes(self):
         source = read('app/src/test/java/io/github/mikeyphw/autonexus/termuxtasker/ScriptExplorerTest.kt')
         self.assertNotIn('Files.writeString(', source)

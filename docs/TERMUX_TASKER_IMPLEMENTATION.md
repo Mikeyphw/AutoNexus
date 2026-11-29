@@ -129,3 +129,72 @@ optional host/Termux adapter remain separately gated by evidence and tests.
   path chooser on both accessible and inaccessible UIDs, section persistence,
   validation/footer visibility, dark/light, accessibility font scale,
   orientation/Back/Home, exact original Locale Bundle and failed boot handling.
+
+
+### TT-F1 autocomplete/device correction (v0.6.1-tt-f1-paths)
+
+The previous injected editor captured original adapter contents before the user typed;
+the original v0.9.0 app dynamically expanded `$PREFIX/` and `~/`, whereas injected
+`EditorPathSuggestions` treated those prefixes literally under `~/.termux/tasker`.
+The updated enhanced editor resolves only these explicit original Termux aliases,
+scans a bounded number of names on a background thread, and invokes its own
+`AutoCompleteTextView.showDropDown()` after updating matches. It also supports
+absolute paths confined to known Termux home/prefix roots and relative script
+paths within the approved Tasker script root. It never evaluates arbitrary shell
+variables or Tasker `%variables`. It never runs commands or requests root.
+
+The explicit script chooser can follow **only** symlinks whose fully resolved
+target stays inside the approved canonical scripts root. External aliases remain
+blocked. If the plugin UID cannot access a target directory, no fictional
+completions are shown; the original app/manual entry remain available. The
+Tasker host and original plugin retain exclusive control over path validation,
+command dispatch, callback processing and serialization.
+
+**Device acceptance required:** Confirm `$PREFIX/bin/py`, `~/`, a relative script
+name and directory suggestions appear while typing; verify dropdown selection
+stages a path without silently saving; check internal/external symlink negatives;
+ensure stock editor is unaffected on Original/Discard and no root is requested.
+No physical access or IPC boot fix is claimed by this editor correction.
+
+### TT-F0/F1 host deadline and service observation candidate
+
+The exact supplied Tasker 6.7.9 (5455), Termux 0.119.0-beta.3 (1022)
+ and Termux:Tasker 0.9.0 (1002) APKs were independently inspected for
+ signing-block signatures, chunked content digests, manifests and DEX methods.
+The runtime adapter pins package, version, version code, signer, APK length,
+ SHA-256, single-base-APK layout and reflected method types. Unknown/split/updated
+ APKs retain stock behavior; this is not a compatibility claim for all 6.7.9 builds.
+
+The separate opt-in settings default to disabled, +60 seconds and a 300-second
+ elapsed-since-boot window. Allowed extra seconds are 0–600; boot windows are
+ 1–1800. Tasker settings are read through one authenticated, read-only provider
+ after credential-protected storage is available. Binder UID, exact calling
+ package, sole package ownership and signer/version must match. The worker's
+ settings cache expires after five seconds; no disk or Binder reads occur on the
+ Tasker deadline registration thread. Missing settings or attestation leave
+ original timing intact. Initial requests may precede asynchronous attestation.
+
+`ExecuteService.e4(c,ln,Bundle)` identifies a frame. The existing `oo$c.c` hint
+ and exact FireReceiver component must match. Only the synchronous matching
+ `E0(String,int)` wait registration can extend the existing hint and original
+ finite seconds. Its existing `Plugin<ID>` key, untouched milliseconds hint,
+ same instance and nonexisting wait are required. 0, negative values, 3600
+ (special host sentinel), Int.MAX_VALUE, ambiguous IDs, stale settings and
+ overflow are excluded. If registration fails, the old hint is restored;
+ original host exception semantics are preserved. No action, result or callback
+ is synthesized, replayed or modified. No persisted Tasker action is rewritten.
+
+Host traces include submission/return, registered deadline, expiry/removal,
+ callback entry/return and matched result-handler observation. The deadline
+ event records bounded original/effective seconds. Termux traces accept only
+ the exact plugin creator package/UID for result-bearing PendingIntent requests,
+ and correlate service/result processing locally. Existing plugin completion
+ IDs may link host/plugin events if unique and clock compatible; Termux sequence
+ remains local. Legacy schema-1 plugin records are still emitted for old tools;
+ schema-2 carries optional existing host ID and deadline metadata. Old collector
+ versions may ignore schema-2; the companion imports explicitly selected LSPosed
+ text and sanitized ten-column legacy or twenty-two-column extended tt_trace.tsv
+ exports. A schema-2-capable collector is required to preserve new fields. A matched handler return is not proof of command
+ success. No direct system_server instrumentation or Thanox configuration
+ changes are made. OS queue deferral remains an inference until independently
+ observed. No physical Android acceptance or complete TT-F1 claim is made.

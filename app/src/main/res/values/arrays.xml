@@ -5,5 +5,7 @@
         <item>com.joaomgcd.autoinput</item>
         <item>com.joaomgcd.autotools</item>
         <item>com.termux.tasker</item>
+        <item>net.dinglisch.android.taskerm</item>
+        <item>com.termux</item>
     </string-array>
 </resources>

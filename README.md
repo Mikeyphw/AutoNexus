@@ -55,3 +55,8 @@ unlock failures remain evidence-gated; the Startup section provides an opt-in
 Tasker Wait setup, **not** a script replay or host-ready guarantee. Native
 Devtool delivery, hosted CI and actual Android/LSPosed acceptance must be
 recorded independently before calling this implementation released.
+
+
+**TT-F1 path autocomplete correction:** v0.6.1 restores the original editor's
+`$PREFIX/` / `~/` completion syntax in AutoNexus without root, and permits
+bounded in-root symlink navigation. No Tasker host IPC or script execution changes.

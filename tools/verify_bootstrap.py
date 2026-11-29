@@ -7,6 +7,8 @@ PACKAGES = (
     'com.joaomgcd.autoinput',
     'com.joaomgcd.autotools',
     'com.termux.tasker',
+    'net.dinglisch.android.taskerm',
+    'com.termux',
 )
 ANDROID = '{http://schemas.android.com/apk/res/android}'
 
@@ -137,6 +139,12 @@ def check(root: pathlib.Path, apk: pathlib.Path | None) -> None:
     manifest = ET.parse(root/'app/src/main/AndroidManifest.xml').getroot()
     app = manifest.find('application')
     assert app is not None
+    assert [p.attrib for p in app.findall('provider')] == [{'{http://schemas.android.com/apk/res/android}name': '.termuxtasker.BootTimeoutSettingsProvider',
+            '{http://schemas.android.com/apk/res/android}authorities': 'io.github.mikeyphw.autonexus.boot_timeout',
+            '{http://schemas.android.com/apk/res/android}exported': 'true',
+            '{http://schemas.android.com/apk/res/android}grantUriPermissions': 'false',
+            '{http://schemas.android.com/apk/res/android}directBootAware': 'false'}]
+    assert not app.findall('service') and not app.findall('receiver')
     assert not any(x.tag == 'uses-permission' for x in manifest), 'no privilege requests at bootstrap'
     meta = {n.attrib.get(ANDROID+'name'): n for n in app.findall('meta-data')}
     assert meta['xposedmodule'].get(ANDROID+'value') == 'true'

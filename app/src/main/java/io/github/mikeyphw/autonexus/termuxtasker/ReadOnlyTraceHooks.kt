@@ -20,12 +20,16 @@ import java.util.concurrent.atomic.AtomicLong
  * Absence of a hook event is not proof that Tasker failed to dispatch an action.
  */
 object ReadOnlyTraceHooks {
+    private val processInstanceMs = SystemClock.elapsedRealtime()
     private val armed = AtomicBoolean(false)
     private val installed = AtomicBoolean(false)
     private val count = AtomicInteger(0)
+    private val linkedCount = AtomicInteger(0)
     private val sequence = AtomicLong(0)
     private const val START = "an_tt_start"
     private const val SEQUENCE = "an_tt_seq"
+    private const val ATTACH_START = "an_tt_attach_start"
+    private const val HOST_ID = "an_tt_host_id"
 
     fun arm(load: XC_LoadPackage.LoadPackageParam) {
         if (load.packageName != TraceProtocol.PLUGIN || !armed.compareAndSet(false, true)) return
@@ -38,14 +42,20 @@ object ReadOnlyTraceHooks {
             XposedHelpers.findAndHookMethod(
                 Application::class.java, "attach", Context::class.java,
                 object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        param.setObjectExtra(ATTACH_START, SystemClock.elapsedRealtime())
+                    }
                     override fun afterHookedMethod(param: MethodHookParam) {
+                        val attachEnd = SystemClock.elapsedRealtime()
                         val context = param.args.getOrNull(0) as? Context ?: return
                         if (!TrustedTarget.inspect(context).supported) {
                             emit(process, TraceProtocol.Phase.INCOMPATIBLE, TraceProtocol.Outcome.UNAVAILABLE)
                             return
                         }
                         if (!installed.compareAndSet(false, true)) return
-                        emit(process, TraceProtocol.Phase.ATTACHED, TraceProtocol.Outcome.OBSERVED)
+                        val attachStart = param.getObjectExtra(ATTACH_START) as? Long
+                        val attachDuration = attachStart?.let { attachEnd - it } ?: 0L
+                        emit(process, TraceProtocol.Phase.ATTACHED, TraceProtocol.Outcome.OBSERVED, elapsed = attachDuration)
                         installPinnedHooks(load.classLoader, process)
                     }
                 },
@@ -135,19 +145,46 @@ object ReadOnlyTraceHooks {
             val number = sequence.incrementAndGet()
             param.setObjectExtra(START, SystemClock.elapsedRealtime())
             param.setObjectExtra(SEQUENCE, number)
-            emit(process, before, TraceProtocol.Outcome.OBSERVED, number)
+            val hostId = when (before) {
+                TraceProtocol.Phase.RECEIVER_ENTER, TraceProtocol.Phase.CALLBACK_ENTER ->
+                    ExistingHostId.fromFire(param.args.getOrNull(1) as? Intent)
+                TraceProtocol.Phase.DISPATCH_ENTER -> ExistingHostId.fromFire(param.args.getOrNull(2) as? Intent)
+                TraceProtocol.Phase.RESULT_SERVICE_ENTER -> ExistingHostId.fromResult(param.args.getOrNull(0) as? Intent)
+                TraceProtocol.Phase.RESULT_HELPER_ENTER -> ExistingHostId.fromResult(param.args.getOrNull(1) as? Intent)
+                else -> null
+            }
+            param.setObjectExtra(HOST_ID, hostId)
+            emit(process, before, TraceProtocol.Outcome.OBSERVED, number, hostId = hostId)
+            // The pinned signalFinish argument is the original outgoing variables Bundle.
+            if (before == TraceProtocol.Phase.CALLBACK_ENTER && hostId != null) {
+                val variables = param.args.getOrNull(3) as? Bundle
+                @Suppress("DEPRECATION") val lengths = ResultLengthObservation.inspect { key -> variables?.get(key) }
+                if (lengths != null && linkedCount.incrementAndGet() <= TraceProtocol.MAX_EVENTS_PER_PROCESS) try {
+                    XposedBridge.log(TraceProtocol.event(process, TraceProtocol.Phase.RESULT_LENGTHS,
+                        TraceProtocol.Outcome.OBSERVED, number, 0, TraceProtocol.Clock(android.os.Process.myPid(),
+                            SystemClock.elapsedRealtime(), System.currentTimeMillis(), processInstanceMs), hostId, lengths = lengths))
+                } catch (_: Throwable) { }
+            }
         }
 
         override fun afterHookedMethod(param: MethodHookParam) {
             val number = (param.getObjectExtra(SEQUENCE) as? Long) ?: 0L
             val start = (param.getObjectExtra(START) as? Long) ?: SystemClock.elapsedRealtime()
-            emit(process, after, result(param), number, SystemClock.elapsedRealtime() - start)
+            emit(process, after, result(param), number, SystemClock.elapsedRealtime() - start,
+                param.getObjectExtra(HOST_ID) as? Int)
         }
     }
 
     private fun emit(process: TraceProtocol.Process, phase: TraceProtocol.Phase,
-                     outcome: TraceProtocol.Outcome, id: Long = 0, elapsed: Long = 0) {
+                     outcome: TraceProtocol.Outcome, id: Long = 0, elapsed: Long = 0, hostId: Int? = null) {
         if (count.incrementAndGet() > TraceProtocol.MAX_EVENTS_PER_PROCESS) return
-        XposedBridge.log(TraceProtocol.event(process, phase, outcome, id, elapsed))
+        val clock = TraceProtocol.Clock(android.os.Process.myPid(), SystemClock.elapsedRealtime(),
+            System.currentTimeMillis(), processInstanceMs)
+        try {
+            XposedBridge.log(TraceProtocol.event(process, phase, outcome, id, elapsed, clock))
+            // Preserve original v1 collector compatibility; linked v2 is separately bounded.
+            if (hostId != null && linkedCount.incrementAndGet() <= TraceProtocol.MAX_EVENTS_PER_PROCESS)
+                XposedBridge.log(TraceProtocol.event(process, phase, outcome, id, elapsed, clock, hostId))
+        } catch (_: Throwable) { }
     }
 }

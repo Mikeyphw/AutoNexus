@@ -188,3 +188,26 @@ once. Never attempt to reapply TT-E2 itself or rewrite the existing commit.
   readiness guarantee; no user action shall be silently replayed. Hosted build
   green alone does not qualify original suggestion adapter behavior or
   Android 16 LSPosed device acceptance. No existing CI gates removed.
+
+
+### TT-F1 current path suggestions regression
+
+Validate `$PREFIX/` / `$PREFIX/bin/py` and `~/` expansion against the original
+0.9.0 editor, bounded read-only scanning, symlink escapes and the immediate
+post-update dropdown. Current tests: `EditorPathSuggestionsTest`,
+`ScriptExplorerTest`, `tools/test_termux_tasker_f1.py` and all existing
+`tools/test_*.py`. CI must compile `:app:assembleDebug`, execute
+`:app:testDebugUnitTest` and lint; local test stubs do not constitute hosted
+or device acceptance.
+
+### Additional host timeout candidate checks (private local qualification)
+
+The source-only Python regression suite and exact scope/provider static guard
+ include the newly authorized Termux:Tasker host and service scopes. Native
+ Kotlin policy/correlation checks run without Gradle. Android/Xposed fixture
+ tests execute actual adapter callbacks with simulated OS package/Binder and
+ method dispatch, including exact supplied APK bytes, incorrect caller identity,
+ immutable provider operations, paired hint/deadline arithmetic, rejection of
+ nonmatching requests, failure restoration, late callbacks and Termux caller
+ attribution. These fixtures are not an Android SDK build, LSPosed acceptance,
+ native delivery, hosted CI/CI24, release, or qualification of the full milestone.

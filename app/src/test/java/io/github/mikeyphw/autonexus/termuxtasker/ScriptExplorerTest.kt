@@ -57,15 +57,15 @@ class ScriptExplorerTest {
             assertTrue(list.truncated)
         } finally { root.toFile().deleteRecursively() }
     }
-    @Test fun symlinkWithinRootStillCannotBeTraversed() {
+    @Test fun symlinkWithinRootCanBeBrowsedWithoutEscaping() {
         val root = Files.createTempDirectory("tt-e2-internal-link-")
         try {
             val child = Files.createDirectory(root.resolve("real"))
             Files.write(child.resolve("safe.sh"), "not executed".toByteArray(Charsets.UTF_8))
             val link = Files.createSymbolicLink(root.resolve("alias"), child)
             val listing = ScriptExplorer.browse(root.toFile(), link.toFile())
-            assertFalse(listing.available)
-            assertTrue(listing.message.contains("Symlink"))
+            assertTrue(listing.available)
+            assertEquals(listOf("safe.sh"), listing.entries.map { it.label })
         } finally { root.toFile().deleteRecursively() }
     }
     @Test fun skippedSymlinksCannotBypassTotalInspectionBound() {

@@ -27,7 +27,8 @@ object BootReadinessPolicy {
         "or replay a timed-out action: it may already have executed."
 
     const val taskerInstructions = "In your existing Tasker boot/unlock profile: " +
-        "(1) Put a Wait action of about 3 minutes before the Termux:Tasker action. " +
+        "(1) Prefer an independent readiness check; enable the boot timeout extension only for the verified Tasker build if needed. " +
+        "A Wait action before dispatch remains an optional diagnostic workaround, not required policy. " +
         "(2) Prefer background execution when a terminal is not required. " +
         "(3) If you need stronger readiness, gate the profile on an independent " +
         "non-executing Termux availability check. Do not use the actual command as the probe. " +

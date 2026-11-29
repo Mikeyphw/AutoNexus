@@ -56,7 +56,14 @@ object EnhancedEditorHooks {
         var terminal: CheckBox? = null
         var waitForResult: CheckBox? = null
         var validation: TextView? = null
+        var selectedTab = 0
+        var pendingBrowse = false
+        var pendingDirectoryOnly = false
+        var pendingFolder: String? = null
+        var pendingRoot: String? = null
+        val recentPaths = linkedMapOf<String, Boolean>()
         val browseGeneration = AtomicInteger(0)
+        val preflightGeneration = AtomicInteger(0)
         fun current(): EditorDraft {
             val v = inputs ?: return draft
             return EditorDraft(
@@ -67,6 +74,7 @@ object EnhancedEditorHooks {
         }
         fun dismiss() {
             browseGeneration.incrementAndGet()
+            preflightGeneration.incrementAndGet()
             try { dialog?.dismiss() } catch (_: Throwable) { }
             dialog = null; inputs = null
         }
@@ -82,10 +90,17 @@ object EnhancedEditorHooks {
                     if (!state.enhanced) return
                     try {
                         val draft = state.current()
+                        val baseline = stockDraft(activity) ?: return
+                        if (baseline.validationProblems(Int.MIN_VALUE..Int.MAX_VALUE, Int.MIN_VALUE..Int.MAX_VALUE).any { it.contains("too large") }) return
                         // No unbounded Android saved-state data, no Tasker result extras.
                         if (draft.validationProblems(Int.MIN_VALUE..Int.MAX_VALUE,
                                 Int.MIN_VALUE..Int.MAX_VALUE).any { it.contains("too large") }) return
-                        (param.args[0] as? Bundle)?.putBundle(STATE, toBundle(draft, state.stdinWasNull))
+                        (param.args[0] as? Bundle)?.putBundle(STATE, toBundle(draft, state.stdinWasNull).apply {
+                            putBundle("baseline", toBundle(baseline, stockStdinWasNull(activity)))
+                            putInt("tab", state.selectedTab); putBoolean("browse", state.pendingBrowse)
+                            putBoolean("directory", state.pendingDirectoryOnly)
+                            putString("folder", state.pendingFolder); putString("root", state.pendingRoot)
+                        })
                     } catch (_: Throwable) { /* No changes to stock save semantics. */ }
                 }
             })
@@ -155,23 +170,33 @@ object EnhancedEditorHooks {
         val original = stockDraft(activity) ?: return
         // When the original activity recreated, its onCreate(saved != null)
         // skipped loading parts of the action. Restore OUR independent draft.
-        val restored = try { fromBundle(saved?.getBundle(STATE)) } catch (_: Throwable) { null }
+        val savedState = try { saved?.getBundle(STATE) } catch (_: Throwable) { null }
+        val baselineBundle = try { savedState?.getBundle("baseline") } catch (_: Throwable) { null }
+        val baseline = try { fromBundle(baselineBundle) } catch (_: Throwable) { null }
+        val restored = if (baseline != null) try { fromBundle(savedState) } catch (_: Throwable) { null } else null
         val active = restored ?: original
         val unknown = try {
             val old = activity.intent?.getBundleExtra("com.twofortyfouram.locale.intent.extra.BUNDLE")
             old != null && EditorDraft.hasUnknownKeys(old.keySet())
         } catch (_: Throwable) { true }
         val stdinWasNull = if (restored != null) try {
-            saved?.getBundle(STATE)?.getBoolean("n") == true
+            baselineBundle?.getBoolean("n") == true
         } catch (_: Throwable) { false } else try {
             XposedHelpers.getObjectField(activity, "mStdin") == null
         } catch (_: Throwable) { false }
         val state = Session(activity, active, unknown, stdinWasNull)
+        if (restored != null) saved?.getBundle(STATE)?.let { b ->
+            state.selectedTab = b.getInt("tab", 0).coerceIn(0, 4)
+            state.pendingBrowse = b.getBoolean("browse")
+            state.pendingDirectoryOnly = b.getBoolean("directory")
+            state.pendingFolder = b.getString("folder")?.takeIf { it.length <= 4096 }
+            state.pendingRoot = b.getString("root")?.takeIf { it in approvedBrowseRoots() }
+        }
         synchronized(sessions) { sessions[activity] = state }
         if (restored != null) {
             // Restoration must only happen for the exact injected schema.
             // Never serialize a new Locale result during Activity recreation.
-            try { writeStock(activity, restored, stdinWasNull) } catch (_: Throwable) {
+            try { writeStock(activity, baseline ?: return, stdinWasNull) } catch (_: Throwable) {
                 synchronized(sessions) { sessions.remove(activity) }
                 return
             }
@@ -197,7 +222,12 @@ object EnhancedEditorHooks {
             }
         }
         root.addView(entry, 0, ViewGroup.LayoutParams(-1, -2))
-        entry.post { if (!activity.isFinishing && !activity.isDestroyed) show(state) }
+        entry.post { if (!activity.isFinishing && !activity.isDestroyed) {
+            show(state)
+            val folder = state.pendingFolder; val rootPath = state.pendingRoot
+            if (state.pendingBrowse && folder != null && rootPath != null)
+                browseScripts(state, File(folder), state.pendingDirectoryOnly, File(rootPath))
+        } }
     }
 
     private fun toBundle(draft: EditorDraft, stdinWasNull: Boolean) = Bundle().apply {
@@ -261,20 +291,26 @@ object EnhancedEditorHooks {
                 val serial = request.incrementAndGet()
                 val root = File(ScriptExplorer.TERMUX_SCRIPTS)
                 scheduled?.let { debounce.removeCallbacks(it) }
-                val folder = EditorPathSuggestions.folderForQuery(root, query) ?: return
+                // Resolve approved Termux path shortcuts on the worker thread.
+                // Unlike the original F1 version, $PREFIX/ and ~/ are NOT literal
+                // children of ~/.termux/tasker. The original editor supports them.
                 val directoryOnly = stockName == "working_directory_path"
                 val job = Runnable {
                     if (serial != request.get()) return@Runnable
                     Thread {
-                        val result = ScriptExplorer.browse(root, folder)
-                        val updated = EditorPathSuggestions.displayOptions(root, folder, query, result, directoryOnly)
+                        val completed = EditorPathSuggestions.complete(root, query, directoryOnly)
+                        val updated = if (completed.isNotEmpty()) completed else initial
+                            .filter { it.startsWith(query, ignoreCase = true) }
+                            .take(EditorPathSuggestions.MAX_OPTIONS)
                         activity.runOnUiThread {
                             if (serial != request.get() || activity.isFinishing || activity.isDestroyed ||
-                                !view.isAttachedToWindow || updated.isEmpty()) return@runOnUiThread
+                                !view.isAttachedToWindow || view.text.toString() != query) return@runOnUiThread
                             // Never clear the stock app's adapter or change its fields.
                             adapter.clear()
                             adapter.addAll(updated)
                             adapter.notifyDataSetChanged()
+                            if (view.hasFocus() && updated.isNotEmpty()) view.showDropDown()
+                            else if (updated.isEmpty()) view.dismissDropDown()
                         }
                     }.apply { isDaemon = true; start() }
                 }
@@ -312,6 +348,9 @@ object EnhancedEditorHooks {
 
     /** A path chooser must ALWAYS provide a working manual fallback: the
      * original plugin process may be denied Termux private-files access. */
+    private fun approvedBrowseRoots() = listOf(ScriptExplorer.TERMUX_SCRIPTS,
+        "/data/data/com.termux/files/home", "/data/data/com.termux/files/usr")
+
     private fun choosePath(state: Session, directoryOnly: Boolean, current: EditText) {
         val activity = state.activity
         val kind = if (directoryOnly) "Working directory" else "Executable"
@@ -321,7 +360,19 @@ object EnhancedEditorHooks {
         AlertDialog.Builder(activity)
             .setTitle("Choose $kind")
             .setMessage("$suggestion. Browsing needs the original plugin's filesystem access; no root is used.")
-            .setPositiveButton("Browse scripts") { _, _ -> browseScripts(state, root, directoryOnly) }
+            .setPositiveButton("Browse paths") { _, _ ->
+                val roots = approvedBrowseRoots()
+                AlertDialog.Builder(activity).setTitle("Choose accessible root")
+                    .setItems(arrayOf("~/.termux/tasker", "~/", "$" + "PREFIX/", "Recent staged paths")) { _, i ->
+                        if (i == 3) {
+                            val recent = state.recentPaths.filterValues { it == directoryOnly }.keys.take(10)
+                            AlertDialog.Builder(activity).setTitle("Recent paths in this editor")
+                                .setItems(recent.toTypedArray()) { _, n -> current.setText(recent[n]) }
+                                .setNegativeButton("Cancel", null).show()
+                        } else if (i == 0) browseScripts(state, root, directoryOnly)
+                        else browseScripts(state, File(roots[i]), directoryOnly, File(roots[i]))
+                    }.setNegativeButton("Cancel", null).show()
+            }
             .setNeutralButton("Enter path") { _, _ -> manualPath(state, directoryOnly, current) }
             .setNegativeButton("Cancel", null)
             .show()
@@ -355,6 +406,15 @@ object EnhancedEditorHooks {
     }
 
     private fun show(state: Session) {
+        try { showInternal(state) } catch (_: Throwable) {
+            state.dismiss()
+            val stock = stockDraft(state.activity)
+            if (stock != null) state.mode.returnToOriginal(stock)
+            else synchronized(sessions) { sessions.remove(state.activity) }
+        }
+    }
+
+    private fun showInternal(state: Session) {
         val activity = state.activity
         if (activity.isFinishing || activity.isDestroyed) return
         if (state.dialog?.isShowing == true) return
@@ -403,6 +463,32 @@ object EnhancedEditorHooks {
                 choosePath(state, true, pairs[2].second)
             })
             addView(pairs[3].first)
+            pairs[3].second.typeface = android.graphics.Typeface.MONOSPACE
+            val size = kit.secondary("")
+            fun meter() { size.text = "stdin ${pairs[3].second.text.length} / ${EditorDraft.MAX_STDIN_CHARS} characters · estimated total " +
+                (pairs.sumOf { it.second.text.length.toLong() * 4 } + draft.sessionAction.length * 4L + draft.logLevel.length * 4L) + " bytes" }
+            pairs.forEach { (_, input) -> input.addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { meter() }
+                override fun afterTextChanged(s: Editable?) {}
+            }) }
+            meter(); addView(size)
+            addView(kit.action("Find in stdin", primary = false) {
+                val query = EditText(activity).apply { setSingleLine(true); contentDescription = "Find literal text in stdin" }
+                AlertDialog.Builder(activity).setTitle("Find literal text in stdin").setView(query)
+                    .setPositiveButton("Find") { _, _ ->
+                        val term = query.text.toString(); val text = pairs[3].second.text.toString()
+                        val at = if (term.isEmpty()) -1 else text.indexOf(term, pairs[3].second.selectionEnd.coerceIn(0, text.length))
+                            .takeIf { it >= 0 } ?: text.indexOf(term)
+                        if (at >= 0) { pairs[3].second.requestFocus(); pairs[3].second.setSelection(at, at + term.length) }
+                        else size.text = "Text not found. No stdin change."
+                    }.setNegativeButton("Cancel", null).show()
+            })
+            addView(kit.action("Restore original stdin", primary = false) {
+                AlertDialog.Builder(activity).setTitle("Restore stdin from Original?")
+                    .setPositiveButton("Restore") { _, _ -> stockDraft(activity)?.let { pairs[3].second.setText(it.stdin) } }
+                    .setNegativeButton("Cancel", null).show()
+            })
         })
         // Keep exact original tokenizer and opt-in preview, never normalize raw argv.
         val tokenFeedback = kit.secondary("Argument token preview hidden. Original tokenizer; no execution.")
@@ -417,20 +503,32 @@ object EnhancedEditorHooks {
                 tokenFeedback.text = preview.display()
             })
             addView(tokenFeedback)
+            addView(kit.secondary("Examples: --flag value; \"two words\"; %variable. Preview is not a shell command line."))
         })
         val execution = section("Execution", "Background is usually preferable for boot-time tasks.")
         val terminal = CheckBox(activity).apply { text = "Execute in terminal session"; isChecked = draft.inTerminal }
         val action = field(activity, "Terminal session action · raw value", draft.sessionAction, kit)
         val level = field(activity, "Background log level · raw value", draft.logLevel, kit)
+        val actionCard = kit.card().apply {
+            addView(action.first)
+            addView(kit.action("Choose session action", primary = false) {
+                numericOptions(state, action.second, listOf("Switch to new session and open Termux", "Keep current session and open Termux", "Switch without opening Termux", "Keep current session without opening Termux"))
+            })
+        }
+        val levelCard = kit.card().apply {
+            addView(level.first)
+            addView(kit.action("Choose log level", primary = false) {
+                numericOptions(state, level.second, listOf("Off", "Normal", "Debug", "Verbose"))
+            })
+        }
         execution.addView(kit.card().apply {
             addView(terminal)
-            addView(action.first)
-            addView(level.first)
             addView(kit.secondary("Hidden values remain staged and unchanged. Android may restrict terminal launches in the background."))
         })
+        execution.addView(actionCard); execution.addView(levelCard)
         fun updateModeVisibility() {
-            action.first.visibility = if (terminal.isChecked) View.VISIBLE else View.GONE
-            level.first.visibility = if (terminal.isChecked) View.GONE else View.VISIBLE
+            actionCard.visibility = if (terminal.isChecked) View.VISIBLE else View.GONE
+            levelCard.visibility = if (terminal.isChecked) View.GONE else View.VISIBLE
         }
         terminal.setOnClickListener { updateModeVisibility() }
         updateModeVisibility()
@@ -473,7 +571,32 @@ object EnhancedEditorHooks {
             else "No new Bundle keys, permission changes, root calls, or script execution.")
         diagnostic.addView(kit.card().apply {
             addView(feedback)
-            addView(kit.secondary("LSPosed TT_TRACE is process-local. Consult TT-F0 boot evidence before behavior changes."))
+            val preflight = kit.secondary("No local preflight performed. Tasker variables remain deferred.")
+            addView(kit.action("Validate without executing", primary = false) {
+                val draftNow = state.current()
+                val generation = state.preflightGeneration.incrementAndGet()
+                preflight.text = "Inspecting accessible paths and permissions…"
+                Thread({
+                    val result = EditorPreflight.inspect(draftNow)
+                    val grant = try {
+                        when (activity.packageManager.checkPermission("com.termux.permission.RUN_COMMAND", "net.dinglisch.android.taskerm")) {
+                            android.content.pm.PackageManager.PERMISSION_GRANTED -> "Granted"
+                            else -> "Not granted or package unavailable"
+                        }
+                    } catch (_: Exception) { "Unknown" }
+                    activity.runOnUiThread {
+                        if (!activity.isDestroyed && !activity.isFinishing && state.enhanced &&
+                            state.preflightGeneration.get() == generation && state.current() == draftNow) {
+                            preflight.text = "Executable: ${result.executable.state} · shebang: ${result.executable.shebang}\n" +
+                                "Workdir: ${result.workingDirectory.state} · estimated Bundle payload: ${result.estimatedBytes} bytes\n" +
+                                "Tasker RUN_COMMAND: $grant\n" +
+                                "External-app policy and Termux service readiness may be unknown. These are advisory checks; original Save remains authoritative."
+                        } else if (state.preflightGeneration.get() == generation) preflight.text = "Draft changed; validate again."
+                    }
+                }, "AutoNexus-editor-preflight").apply { isDaemon = true; start() }
+            })
+            addView(preflight)
+            addView(kit.secondary("Import TT_TRACE in AutoNexus to examine linked host stages. Never replay a possibly executed request."))
         })
         val footer = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -504,6 +627,7 @@ object EnhancedEditorHooks {
         shell.addView(footer)
         lateinit var activateTab: (Int) -> Unit
         activateTab = { i ->
+            state.selectedTab = i
             sections.forEachIndexed { index, container -> container.visibility = if (i == index) View.VISIBLE else View.GONE }
             nav.removeAllViews()
             tabs.forEachIndexed { index, name ->
@@ -513,7 +637,7 @@ object EnhancedEditorHooks {
             }
             scroll.scrollTo(0, 0)
         }
-        activateTab(0)
+        activateTab(state.selectedTab.coerceIn(0, tabs.lastIndex))
         dialog.setContentView(shell)
         state.dialog = dialog
         dialog.show()
@@ -530,17 +654,21 @@ object EnhancedEditorHooks {
      * scripts tree. Missing Android UID permissions are shown, never bypassed.
      * Results are returned only while this editor is still alive and active.
      */
-    private fun browseScripts(state: Session, folder: File, directoryOnly: Boolean) {
+    private fun browseScripts(state: Session, folder: File, directoryOnly: Boolean, approvedRoot: File = File(ScriptExplorer.TERMUX_SCRIPTS), filter: String = "") {
         val activity = state.activity
         if (!state.enhanced || state.dialog?.isShowing != true) return
+        if (approvedRoot.absolutePath !in approvedBrowseRoots()) return
+        state.pendingBrowse = true; state.pendingDirectoryOnly = directoryOnly
+        state.pendingRoot = approvedRoot.absolutePath; state.pendingFolder = folder.absolutePath
         val generation = state.browseGeneration.incrementAndGet()
         state.validation?.text = "Inspecting scripts with existing app permissions; no root or execution."
         Thread {
-            val listing = ScriptExplorer.browse(File(ScriptExplorer.TERMUX_SCRIPTS), folder)
+            val listing = ScriptExplorer.browse(approvedRoot, folder, filter)
             activity.runOnUiThread {
                 if (activity.isFinishing || activity.isDestroyed || !state.enhanced ||
                     state.dialog?.isShowing != true || generation != state.browseGeneration.get()) return@runOnUiThread
                 if (!listing.available) {
+                    state.pendingBrowse = false
                     state.validation?.text = listing.message
                     val targetInput = state.inputs?.getOrNull(if (directoryOnly) 2 else 0)
                     if (targetInput != null) {
@@ -555,8 +683,8 @@ object EnhancedEditorHooks {
                 }
                 val names = ArrayList<String>()
                 val choices = ArrayList<ScriptExplorer.Entry?>()
-                val root = File(ScriptExplorer.TERMUX_SCRIPTS).canonicalFile
-                val current = folder.canonicalFile
+                val root = approvedRoot.absoluteFile
+                val current = folder.absoluteFile
                 if (current != root) {
                     names.add("↑ Parent directory")
                     choices.add(ScriptExplorer.Entry("..", current.parentFile.absolutePath,
@@ -567,8 +695,9 @@ object EnhancedEditorHooks {
                     choices.add(null)
                 }
                 listing.entries.forEach { item ->
+                    if (directoryOnly && item.kind != ScriptExplorer.Kind.DIRECTORY) return@forEach
                     names.add(if (item.kind == ScriptExplorer.Kind.DIRECTORY)
-                        "📁 ${item.label}" else "📄 ${item.label}")
+                        "📁 ${item.label}" else "📄 ${item.label} · ${if (item.executable) "executable" else "not executable"}")
                     choices.add(item)
                 }
                 val title = if (listing.truncated) "Browse scripts · first 60 entries" else "Browse scripts · read-only"
@@ -576,37 +705,47 @@ object EnhancedEditorHooks {
                     .setItems(names.toTypedArray()) { _, index ->
                         val selected = choices[index]
                         if (selected == null && directoryOnly) {
+                            state.pendingBrowse = false
+                            rememberPath(state, current.absolutePath, true)
                             state.inputs?.getOrNull(2)?.setText(current.absolutePath)
                             state.validation?.text = "Working directory staged; Save is still required."
                         } else if (selected?.kind == ScriptExplorer.Kind.DIRECTORY) {
-                            browseScripts(state, File(selected.path), directoryOnly)
+                            browseScripts(state, File(selected.path), directoryOnly, approvedRoot)
                         } else if (selected?.kind == ScriptExplorer.Kind.REGULAR_FILE && !directoryOnly) {
+                            state.pendingBrowse = false
+                            rememberPath(state, selected.path, false)
                             state.inputs?.getOrNull(0)?.setText(selected.path)
                             state.validation?.text = "Executable path staged; Save is still required."
                         }
                     }
-                    .setNeutralButton("Enter path") { _, _ ->
-                        state.inputs?.getOrNull(if (directoryOnly) 2 else 0)?.let {
-                            manualPath(state, directoryOnly, it)
-                        }
+                    .setNeutralButton("Search folder") { _, _ ->
+                        val search = EditText(activity).apply { setSingleLine(true); setText(filter); contentDescription = "Filter names" }
+                        AlertDialog.Builder(activity).setTitle("Search current folder").setView(search)
+                            .setPositiveButton("Search") { _, _ -> browseScripts(state, folder, directoryOnly, approvedRoot, search.text.toString().take(128)) }
+                            .setNegativeButton("Cancel") { _, _ -> state.pendingBrowse = false }.show()
                     }
-                    .setNegativeButton("Cancel", null).show()
+                    .setNegativeButton("Cancel") { _, _ -> state.pendingBrowse = false }.show()
             }
         }.apply { isDaemon = true; start() }
     }
 
-    private fun ranges(state: Session): Pair<IntRange?, IntRange?> {
-        val loader = state.activity.classLoader
-        return try {
-            val service = Class.forName(
-                "com.termux.shared.termux.TermuxConstants\$TERMUX_APP\$TERMUX_SERVICE", false, loader)
-            val logger = Class.forName("com.termux.shared.logger.Logger", false, loader)
-            val session = XposedHelpers.getStaticIntField(service, "MIN_VALUE_EXTRA_SESSION_ACTION")..
-                XposedHelpers.getStaticIntField(service, "MAX_VALUE_EXTRA_SESSION_ACTION")
-            val log = XposedHelpers.getStaticIntField(logger, "LOG_LEVEL_OFF")..
-                XposedHelpers.getStaticIntField(logger, "MAX_LOG_LEVEL")
-            session to log
-        } catch (_: Throwable) { null to null }
+    // These constants were inlined in the reviewed APKs. Reflection of the
+    // original source names fails. The reviewed Termux handleSessionAction
+    // branch table is 0..3; Logger.getLogLevelLabel maps 0..3 as below.
+    private fun rememberPath(state: Session, path: String, directory: Boolean) {
+        state.recentPaths.remove(path); state.recentPaths[path] = directory
+        while (state.recentPaths.size > 10) state.recentPaths.remove(state.recentPaths.keys.first())
+    }
+
+    private fun ranges(state: Session): Pair<IntRange?, IntRange?> =
+        if (TrustedTarget.inspect(state.activity).supported) 0..3 to 0..3 else null to null
+
+    private fun numericOptions(state: Session, edit: EditText, labels: List<String>) {
+        val choices = listOf("Default (empty)") + labels.mapIndexed { index, label -> "$index · $label" }
+        AlertDialog.Builder(state.activity).setTitle("Select reviewed value")
+            .setItems(choices.toTypedArray()) { _, index ->
+                edit.setText(if (index == 0) "" else (index - 1).toString())
+            }.setNegativeButton("Keep raw value", null).show()
     }
 
     private fun writeStock(activity: Activity, draft: EditorDraft, preserveNullStdin: Boolean = false) {
@@ -661,6 +800,7 @@ object EnhancedEditorHooks {
         fun openOriginal() {
             // Discard staged-only values and keep the current stock widgets untouched.
             state.mode.returnToOriginal(currentStock)
+            state.pendingBrowse = false
             state.stdinWasNull = stockStdinWasNull(state.activity)
             state.dismiss()
         }

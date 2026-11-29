@@ -23,7 +23,7 @@ def verified_plugin_build(root_gradle, app_gradle):
     assert 'androidx.activity:activity-compose:1.13.0' in app_gradle
     assert 'jvmTarget.set(JvmTarget.JVM_17)' in app_gradle
     assert 'kotlinOptions' not in app_gradle
-    assert re.search(r'versionCode\s*=\s*6\b', app_gradle)
+    assert re.search(r'versionCode\s*=\s*8\b', app_gradle)
 
 
 def settings_are_private(source):
@@ -129,18 +129,22 @@ class AndroidStageContractTests(unittest.TestCase):
         self.assertNotIn('findAndHookMethod(', ui)
         self.assertNotIn('ProcessBuilder(', ui)
 
-    def test_exact_scope_without_exported_provider(self):
+    def test_exact_scope_with_only_reviewed_read_only_provider(self):
         root = ET.parse(ROOT/'app/src/main/AndroidManifest.xml').getroot()
         app = root.find('application')
         self.assertEqual([], list(root.findall('uses-permission')))
-        self.assertEqual([], list(app.findall('provider')))
+        self.assertEqual([{'{http://schemas.android.com/apk/res/android}name': '.termuxtasker.BootTimeoutSettingsProvider',
+            '{http://schemas.android.com/apk/res/android}authorities': 'io.github.mikeyphw.autonexus.boot_timeout',
+            '{http://schemas.android.com/apk/res/android}exported': 'true',
+            '{http://schemas.android.com/apk/res/android}grantUriPermissions': 'false',
+            '{http://schemas.android.com/apk/res/android}directBootAware': 'false'}], [p.attrib for p in app.findall('provider')])
         self.assertEqual([], list(app.findall('service')))
         self.assertEqual([], list(app.findall('receiver')))
         self.assertEqual(1, len(list(app.findall('activity'))))
         scope_xml = ET.parse(ROOT/'app/src/main/res/values/arrays.xml').getroot()
         scopes = [i.text for i in scope_xml.find("string-array[@name='xposed_scope']").findall('item')]
         self.assertEqual(['com.joaomgcd.autonotification', 'com.joaomgcd.autoinput',
-                          'com.joaomgcd.autotools', 'com.termux.tasker'], scopes)
+                          'com.joaomgcd.autotools', 'com.termux.tasker', 'net.dinglisch.android.taskerm', 'com.termux'], scopes)
 
     def test_exact_sha_ci_source_and_debug_artifact(self):
         workflow_is_exact_source_and_bounded(read('.github/workflows/android-ci.yml'))

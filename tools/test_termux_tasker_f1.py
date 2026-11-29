@@ -20,10 +20,10 @@ class TermuxTaskerF1Tests(unittest.TestCase):
                        'stockName = "executable_path"', 'stockName = "working_directory_path"'):
             self.assertIn(marker, self.editor)
         self.assertIn('showDropDown()', self.editor)
-        self.assertIn('ScriptExplorer.browse(root, folder)', self.editor)
+        self.assertIn('EditorPathSuggestions.complete(root, query, directoryOnly)', self.editor)
         self.assertIn('debounce.postDelayed(job, 180L)', self.editor)
         self.assertIn('debounce.removeCallbacks(it)', self.editor)
-        self.assertIn('EditorPathSuggestions.displayOptions(root, folder, query, result, directoryOnly)', self.editor)
+        self.assertIn('view.hasFocus() && updated.isNotEmpty()', self.editor)
         self.assertIn('adapter = ArrayAdapter(activity, android.R.layout.simple_dropdown_item_1line, values)', self.editor)
         self.assertIn('InputType.TYPE_CLASS_TEXT else', self.editor)
 
@@ -31,7 +31,7 @@ class TermuxTaskerF1Tests(unittest.TestCase):
         for marker in ('Select executable', 'Select working directory',
                        'choosePath(state, false, pairs[0].second)',
                        'choosePath(state, true, pairs[2].second)',
-                       '.setPositiveButton("Browse scripts")', '.setNeutralButton("Enter path")',
+                       '.setPositiveButton("Browse paths")', '.setNeutralButton("Enter path")',
                        'manualPath(state, directoryOnly, targetInput)',
                        'state.validation = feedbackTop',
                        'browseScripts(state, root, directoryOnly)'):
@@ -59,6 +59,19 @@ class TermuxTaskerF1Tests(unittest.TestCase):
         for forbidden in ('Thread.sleep(', 'startService(', 'sendBroadcast(', 'PendingIntent',
                           'su -c', 'chmod 777', 'ProcessBuilder(', 'Runtime.getRuntime('):
             self.assertNotIn(forbidden,self.editor+self.readiness)
+
+    def test_prefix_and_home_typeahead_contract_and_no_root(self):
+        paths = read('EditorPathSuggestions.kt')
+        for marker in ('query.startsWith("$" + "PREFIX/")', 'query.startsWith("~/")',
+                       'MAX_INSPECTED = 4096', 'Files.newDirectoryStream(folderCanonical)',
+                       'resolvedChild.startsWith(allowedCanonical)', 'return emptyList()',
+                       'if (directoryOnly && !isDirectory) continue'):
+            self.assertIn(marker,paths)
+        for forbidden in ('Runtime.getRuntime', 'ProcessBuilder', 'su -c', 'Files.write(', 'chmod'):
+            self.assertNotIn(forbidden,paths + self.editor)
+        self.assertIn('view.text.toString() != query', self.editor)
+        self.assertIn('view.showDropDown()', self.editor)
+        self.assertIn('view.dismissDropDown()', self.editor)
 
     def test_original_tasker_serializer_still_exclusive(self):
         self.assertIn('state.activity.finish()', self.editor)

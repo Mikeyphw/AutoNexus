@@ -2,29 +2,29 @@ package io.github.mikeyphw.autonexus.termuxtasker
 
 import java.io.File
 import java.nio.file.Files
-import java.nio.file.LinkOption
 
 /**
  * Read-only, explicit-user-request local explorer. It never escalates access,
- * traverses symlinks, reads file bodies, or scans automatically.
+ * follows symlinks outside the approved root, reads file bodies, or scans automatically.
  * A different Android UID may not be able to open Termux private files.
  */
 object ScriptExplorer {
     const val TERMUX_SCRIPTS = "/data/data/com.termux/files/home/.termux/tasker"
     const val MAX_ENTRIES = 60
-    // Bound *inspected* entries too, including skipped symlinks and odd files.
+    // Bound *inspected* entries too, including rejected symlinks and odd files.
     const val MAX_INSPECTED = 256
     const val MAX_DEPTH = 5
     enum class Kind { DIRECTORY, REGULAR_FILE }
-    data class Entry(val label: String, val path: String, val kind: Kind)
+    data class Entry(val label: String, val path: String, val kind: Kind, val executable: Boolean = false)
     data class Listing(val available: Boolean, val entries: List<Entry>,
                        val truncated: Boolean, val message: String)
 
     private fun inside(root: File, candidate: File): Boolean =
         candidate.path == root.path || candidate.path.startsWith(root.path + File.separator)
 
-    fun browse(root: File, folder: File): Listing {
+    fun browse(root: File, folder: File, filter: String = ""): Listing {
         fun unavailable(message: String) = Listing(false, emptyList(), false, message)
+        if (filter.length > 128 || filter.contains('\u0000')) return unavailable("Invalid search filter.")
         val canonicalRoot: File
         val canonicalFolder: File
         try {
@@ -33,8 +33,9 @@ object ScriptExplorer {
         } catch (_: Exception) { return unavailable("Cannot resolve folder safely; use Original editor.") }
         if (!inside(canonicalRoot, canonicalFolder))
             return unavailable("Folder is outside the approved script directory.")
-        // Canonical containment alone permits a symlink which points back inside
-        // the root; reject such intermediate components instead of following them.
+        // Permit symlinks resolving INSIDE the approved canonical scripts root.
+        // This matches legitimate Termux script aliases while keeping a hard
+        // containment boundary: symlinks escaping the root are refused.
         try {
             val rootPath = root.toPath().toAbsolutePath().normalize()
             val folderPath = folder.toPath().toAbsolutePath().normalize()
@@ -43,8 +44,15 @@ object ScriptExplorer {
             var segment = rootPath
             for (part in rootPath.relativize(folderPath)) {
                 segment = segment.resolve(part)
-                if (Files.isSymbolicLink(segment))
-                    return unavailable("Symlink traversal is not supported; enter the path manually.")
+                // A symlink is only accepted if its resolved target remains
+                // under canonicalRoot. Never enumerate an external target.
+                if (Files.isSymbolicLink(segment)) {
+                    val resolved = try { segment.toRealPath() } catch (_: Exception) {
+                        return unavailable("Cannot resolve script alias safely; enter the path manually.")
+                    }
+                    if (!resolved.startsWith(canonicalRoot.toPath()))
+                        return unavailable("Script alias exits the approved directory.")
+                }
             }
         } catch (_: Exception) { return unavailable("Cannot inspect folder path safely.") }
         val relative = canonicalFolder.path.removePrefix(canonicalRoot.path).trimStart(File.separatorChar)
@@ -60,16 +68,18 @@ object ScriptExplorer {
                 for (entry in stream) {
                     if (inspected >= MAX_INSPECTED) { more = true; break }
                     inspected++
-                    if (Files.isSymbolicLink(entry)) continue
+                    // Preserve the alias label and raw path; read neither file body
+                    // nor external symlink target. Realpath must stay inside root.
                     val child = try { entry.toFile().canonicalFile } catch (_: Exception) { continue }
                     if (!inside(canonicalRoot, child) || child.name == "." || child.name == "..") continue
+                    if (!entry.fileName.toString().contains(filter, ignoreCase = true)) continue
                     val kind = when {
-                        Files.isDirectory(entry, LinkOption.NOFOLLOW_LINKS) && child.canRead() -> Kind.DIRECTORY
-                        Files.isRegularFile(entry, LinkOption.NOFOLLOW_LINKS) && child.canRead() -> Kind.REGULAR_FILE
+                        Files.isDirectory(entry) && child.canRead() -> Kind.DIRECTORY
+                        Files.isRegularFile(entry) && child.canRead() -> Kind.REGULAR_FILE
                         else -> continue
                     }
                     if (items.size >= MAX_ENTRIES) { more = true; break }
-                    items.add(Entry(child.name, child.absolutePath, kind))
+                    items.add(Entry(entry.fileName.toString(), File(folder, entry.fileName.toString()).absolutePath, kind, kind == Kind.REGULAR_FILE && child.canExecute()))
                 }
             }
         } catch (_: Exception) { return unavailable("The directory could not be enumerated with current app permissions.") }

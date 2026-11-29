@@ -117,7 +117,7 @@ class MainActivity : ComponentActivity() {
                 TopAppBar(title = {
                     Column {
                         Text("AutoNexus", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                        Text("LSPosed companion • Safe-off", style = MaterialTheme.typography.labelMedium)
+                        Text("LSPosed companion • Safe-off defaults", style = MaterialTheme.typography.labelMedium)
                     }
                 })
             },
@@ -195,9 +195,9 @@ class MainActivity : ComponentActivity() {
     private fun SafetyCard() {
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("SAFE-OFF · No behavior-changing hooks", style = MaterialTheme.typography.titleMedium)
-                Text("No root execution, SystemUI injection, Tasker IPC rewriting, or permission bypass.")
-                Text("All four original plugins remain unchanged. LSPosed scope activation must be verified in its manager.",
+                Text("SAFE-OFF · Explicit opt-in only", style = MaterialTheme.typography.titleMedium)
+                Text("No general root execution, SystemUI injection or permission bypass. Fixed read-only root observations require separate confirmation. The separate Termux:Tasker boot timeout may extend only verified host waits after explicit opt-in.")
+                Text("Original APKs and saved action bundles remain unchanged. LSPosed scope activation must be verified in its manager.",
                     style = MaterialTheme.typography.bodySmall)
             }
         }
@@ -272,7 +272,8 @@ class MainActivity : ComponentActivity() {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Read-only device facts", style = MaterialTheme.typography.titleLarge)
                 Text("Android API ${Build.VERSION.SDK_INT} • Android ${Build.VERSION.RELEASE}")
-                Text("Behavior hooks: OFF • SystemUI: OFF • system_server: OFF • root: OFF")
+                Text("General domain hooks: OFF • SystemUI: OFF • system_server: OFF • general root: OFF")
+                Text("Termux:Tasker exact host adapter: see the separate timeout settings. Runtime activation is UNKNOWN.")
                 Text("LSPosed enabled/scope status: UNKNOWN from this app. Verify in the LSPosed manager.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text("Refresh number: $refreshNonce", style = MaterialTheme.typography.labelSmall)

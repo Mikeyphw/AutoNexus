@@ -55,9 +55,12 @@ class EditorBridgeTests(unittest.TestCase):
         self.assertIn('Enhanced Save is disabled',self.bridge)
         self.assertIn('"net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS"',self.draft)
     def test_restore_schema_is_versioned_and_private(self):
-        self.assertIn('const val RESTORE_SCHEMA = 1',self.draft)
-        self.assertIn('putBundle(STATE, toBundle(draft, state.stdinWasNull))',self.bridge)
+        self.assertIn('const val RESTORE_SCHEMA = 2',self.draft)
+        self.assertIn('putBundle(STATE, toBundle(draft, state.stdinWasNull).apply',self.bridge)
         self.assertIn('bundle?.getInt("schema", -1)',self.bridge)
+        self.assertIn('putBundle("baseline", toBundle(baseline, stockStdinWasNull(activity)))', self.bridge)
+        self.assertIn('writeStock(activity, baseline ?: return, stdinWasNull)', self.bridge)
+        self.assertNotIn('writeStock(activity, restored, stdinWasNull)', self.bridge)
         self.assertNotIn('MODE_WORLD_READABLE',self.bridge)
     def test_validation_defers_tasker_variables(self):
         self.assertIn("value.contains('%')",self.draft)
