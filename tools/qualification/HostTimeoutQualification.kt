@@ -65,8 +65,12 @@ fun main() {
     expect(deadlines.timedEvents.single().timeout==TraceProtocol.Timeout(10,70))
     expect(deadlines.sanitizedReport().contains("originalTimeoutSec=10 effectiveTimeoutSec=70"))
     val tsv = listOf("LOGCAT", "EPOCH", "1795920100.000", "123", "HOST", "HOST_DEADLINE", "EXTENDED", "7", "0", "HOST_ID_OBSERVED", "2", "123", "100000", (boot+100000).toString(), "1000", "7", "10", "70", "unknown", "unknown", "unknown", "unknown").joinToString("\t")
-    val tsvReport = TraceEvidence.analyze(sequenceOf(tsv, tsv+"\tsecret", tsv.replace("\t70\t", "\t3600\t"), tsv.replace("\t100000\t", "\tunknown\t")))
-    expect(tsvReport.acceptedEvents == 1 && tsvReport.rejectedTraceLines == 3)
+    val tsvReport = TraceEvidence.analyze(sequenceOf(tsv, tsv+"\tsecret", tsv.replace("\t70\t", "\t3600\t"),
+        tsv.replace("\t100000\t", "\tunknown\t"), tsv.replace("\t70\t", "\tunknown\t"),
+        tsv.replace("HOST_ID_OBSERVED", "PROCESS_LOCAL_ONLY"),
+        tsv.replace("\t7\t10\t70\t", "\tunknown\t10\t70\t")))
+    expect(tsvReport.acceptedEvents == 1 && tsvReport.rejectedTraceLines == 6)
+    expect(tsvReport.timedEvents.single().hostId == 7 && tsvReport.hostEvents == 1)
     expect(tsvReport.timedEvents.single().timeout == TraceProtocol.Timeout(10,70))
     expect(TraceEvidence.analyze(sequenceOf("LSPOSED_FILE\tUNBOUND\tunknown\tunknown\tBACKGROUND\tRECEIVER_ENTER\tOBSERVED\t1\t0\tPROCESS_LOCAL_ONLY")).acceptedEvents == 1)
     expect(!tsvReport.sanitizedReport().contains("secret"))

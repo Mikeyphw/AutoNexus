@@ -81,10 +81,15 @@ class TraceEvidenceTest {
         assertTrue(report.sanitizedReport().contains("PROCESS_LOCAL_ONLY"))
     }
     @Test fun collectorDeadlineRetainsIdentityAndRejectsExtraColumns() {
-        val row = listOf("LOGCAT", "EPOCH", "1795920000.000", "1234", "HOST", "HOST_DEADLINE", "EXTENDED", "1", "0", "PROCESS_LOCAL_ONLY", "2", "1234", "230000", "1795920000000", "220000", "7", "10", "70", "unknown", "unknown", "unknown", "unknown").joinToString("\t")
-        val report = TraceEvidence.analyze(sequenceOf(row, row+"\tsecret", row.replace("\t70\t", "\tunknown\t")))
+        val row = listOf("LOGCAT", "EPOCH", "1795920000.000", "1234", "HOST", "HOST_DEADLINE", "EXTENDED", "1", "0", "HOST_ID_OBSERVED", "2", "1234", "230000", "1795920000000", "220000", "7", "10", "70", "unknown", "unknown", "unknown", "unknown").joinToString("\t")
+        // A host deadline must carry both the observed correlation marker and host ID.
+        val malformed = listOf(row+"\tsecret", row.replace("\t70\t", "\tunknown\t"),
+            row.replace("HOST_ID_OBSERVED", "PROCESS_LOCAL_ONLY"),
+            row.replace("\t7\t10\t70\t", "\tunknown\t10\t70\t"))
+        val report = TraceEvidence.analyze(sequenceOf(row) + malformed.asSequence())
         assertEquals(1, report.acceptedEvents)
-        assertEquals(2, report.rejectedTraceLines)
+        assertEquals(malformed.size, report.rejectedTraceLines)
+        assertEquals(1, report.hostEvents)
         assertEquals(7, report.timedEvents.single().hostId)
         assertEquals(TraceProtocol.Timeout(10, 70), report.timedEvents.single().timeout)
         assertFalse(report.sanitizedReport().contains("secret"))
