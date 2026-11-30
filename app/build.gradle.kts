@@ -13,8 +13,8 @@ android {
         applicationId = "io.github.mikeyphw.autonexus"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.8.0-an-f0"
+        versionCode = 10
+        versionName = "0.9.0-an-html"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {

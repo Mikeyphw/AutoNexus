@@ -1,10 +1,10 @@
 # Security and privacy invariants
 
 1. Original Tasker plugin APKs, their licenses, preferences and task bundles are never modified, re-signed or bypassed.
-2. Default **behavior OFF, root OFF, SystemUI OFF and system_server OFF** remain compile-time invariants. A staged UI request cannot override them.
-3. Only the four plugin scopes and the exact existing Termux:Tasker host/Termux scopes exist in `xposedscope`. No SystemUI/Android system scope or permission escalation.
+2. Default **behavior OFF, root OFF, SystemUI OFF and system_server OFF** remain default invariants. A staged domain UI request cannot override them; AN-F1-HTML uses a separate explicitly authorized policy.
+3. Only the four plugin scopes and the exact existing Termux:Tasker host/Termux scopes exist in `xposedscope`. No default SystemUI/Android system scope or permission escalation. An optional manual SystemUI scope activates only the exact AN-F1-HTML observer.
 4. Two per-domain preferences are module-app-private (`MODE_PRIVATE`), schema-versioned and committed atomically. Unknown/newer/malformed data disables controls; never overwrite incompatible data to force a state.
-5. No generic exported settings provider, cross-process preference share, external settings file, network telemetry or background service. The existing separate Termux:Tasker boot-timeout provider authenticates the exact Tasker identity; staged domain preferences do not activate hooks.
+5. No generic exported settings provider, cross-process preference share, external settings file, network telemetry or background service. The existing separate Termux:Tasker boot-timeout provider authenticates the exact Tasker identity; the AN-F1-HTML provider returns only a schema-pinned boolean to the authenticated exact SystemUI caller. Staged domain preferences do not activate hooks.
 6. Local diagnostics include only package visibility, installed version and basic OS API/release. LSPosed activation is explicitly UNKNOWN in the companion app; don't misstate a requested switch as an effective hook.
 7. No logging or sharing notification contents, accessibility trees, Tasker variables, script arguments, tokens or other sensitive payloads. Device screenshots and LSPosed logs must be reviewed/redacted before sharing.
 8. No default clipboard copying or synthetic/log-masking native terminal UI. Devtool uses native plain/Rich stdout and `--no-clipboard`, respects NO_COLOR, CLICOLOR=0 and TERM=dumb.
@@ -40,3 +40,7 @@ TT-E2 hardening: script navigation bounds total inspection to 256 entries, inclu
 ## AN-F0 boundary
 
 Exact pinned normal-process observations only; six scoped Android builder/style observations are gated by the original build/post call stack. No argument/result/notification mutation, no third-party listener payload access, no editor bundle inspection, no new permissions or exported components. Closed bounded AN_TRACE records and explicit sanitized import/export; see [AN-F0](AUTONOTIFICATION_IMPLEMENTATION.md).
+
+## AN-F1-HTML boundary
+
+Exact SystemUI base APK, signer, version, build identity and reflected ABI are required. No default SystemUI scope or system_server route. Private, unredacted, same-user, non-group notification row only; exact AutoNotification package and UID; shade state only; stale rows and unreviewed templates refuse. Only matching already-visible text gets reviewed missing spans, with contrast-safe opaque colors. No notification content, extras, action or visibility mutation, no raw log persistence. Provider reads fail closed, worker-only attestation and bounded policy cache, three-fault circuit breaker. Explicitly disable the setting, remove SystemUI scope and restart SystemUI to revert; no automatic system process restart.

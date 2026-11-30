@@ -6,7 +6,7 @@
 
 | Domain | Reference package/version | Implemented behavior |
 |---|---|---|
-| AutoNotification | `com.joaomgcd.autonotification` 4.3.14 / 182 | **AN-F0:** exact-APK HTML/build/post, listener and editor observations; no notification changes |
+| AutoNotification | `com.joaomgcd.autonotification` 4.3.14 / 182 | **AN-F0 + AN-F1-HTML:** exact-APK observations; optional pinned SystemUI span restoration and Vector ZIP import |
 | AutoInput | `com.joaomgcd.autoinput` 3.0.12 / 104 | Package status and inert scope only; no UI/gesture changes |
 | AutoTools | `com.joaomgcd.autotools` 2.3.19 / 197 | Package status and inert scope only; no editor/JSON changes |
 | Termux:Tasker | `com.termux.tasker` 0.9.0 / 1002, exact F-Droid signing certificate | **TT-F0:** read-only IPC-stage traces and companion readiness diagnostics. **TT-E1:** in-process, signer/version-gated enhanced editor covering all eight original fields |
@@ -17,7 +17,7 @@ The AutoNexus Material 3 companion shows independent private, versioned **staged
 
 **TT-F0 trace** records only fixed receiver/dispatch/result/callback stages, local outcomes and durations in the LSPosed manager's logs. Neither the editor nor the trace logs command paths, arguments, stdin/stdout, Tasker variables or secret data. Tracing does not establish Tasker host acknowledgment.
 
-**Not implemented:** AutoNotification modifying hooks and redesigned editor (AN-F1), AutoInput/AutoTools behavior, SystemUI integration, shared hardening and release signing. TT-F0/F1 includes host/Termux observations, a scoped opt-in boot-window timeout extension, improved editor and bounded diagnostics; it does not replay commands. See [TT implementation](docs/TERMUX_TASKER_IMPLEMENTATION.md) and the [four full domain roadmaps](docs/ROADMAP_INDEX.md).
+**Not implemented:** the rest of AutoNotification AN-F1 (redesigned editors, listener and other enhancements), AutoInput/AutoTools behavior, shared hardening and release signing. AN-F1-HTML is a bounded optional SystemUI rendering repair candidate, not full AN-F1 acceptance. TT-F0/F1 includes host/Termux observations, a scoped opt-in boot-window timeout extension, improved editor and bounded diagnostics; it does not replay commands. See [TT implementation](docs/TERMUX_TASKER_IMPLEMENTATION.md) and the [four full domain roadmaps](docs/ROADMAP_INDEX.md).
 
 ## Build and hosted checks
 
@@ -36,7 +36,7 @@ The GitHub Actions `AutoNexus Android source gate` checks out the **exact PR HEA
 
 All repository changes must use the latest verified compatible native **Mikeyphw/devtool Launcher v3.1+** from current `main` (no Devtool commit pin): verify the named target feature branch, origin, immutable target HEAD/tree, every modified preimage blob, and the runtime launcher HEAD/tree/schema and payload identities dynamically; native validation, atomic commit, durable session, authorized push and PR/CI observation. Never replace native application with manual file copying, force-push, rebase, reset or discarded receipts. After `LAUNCHER_V3_COMMITTED`, resume the session rather than reapplying the package. See [Devtool delivery](docs/DEVTOOL_DELIVERY.md) and [validation](docs/VALIDATION.md).
 
-No new exported components, root operations, permission grants, SystemUI/system_server scopes, Tasker bundle keys or automatic command replays are introduced. Runtime command/notification modification gates remain off for all domains. Termux:Tasker TT-E1 is a separately scoped **UI-only** enhancement, not an IPC or shell behavior change. See [security](docs/SECURITY.md).
+No root operations, permission grants, default SystemUI/system_server scope, Tasker bundle keys or automatic command replays are introduced. AN-F1-HTML adds one authenticated read-only boolean settings provider; explicit SystemUI scope and opt-in are both required, with default mutation OFF. Termux:Tasker TT-E1 is a separately scoped **UI-only** enhancement, not an IPC or shell behavior change. See [security](docs/SECURITY.md).
 
 ## Termux:Tasker TT-E2 — argument, script and result studios
 
@@ -63,4 +63,4 @@ bounded in-root symlink navigation. No Tasker host IPC or script execution chang
 
 ### AN-F0 and the existing Termux:Tasker baseline
 
-See [AutoNotification AN-F0](docs/AUTONOTIFICATION_IMPLEMENTATION.md). TT-F0/F1 and the test-only CI repair were merged in PR #1; the owner reported successful editor/runtime tests and resolved startup non-response with the opt-in host extension. This is user-reported device feedback, not completed formal acceptance. AN-F0 leaves all Termux:Tasker runtime source unchanged. AN-F1 behavior changes require actual formatting-boundary evidence.
+See [AutoNotification AN-F0](docs/AUTONOTIFICATION_IMPLEMENTATION.md). TT-F0/F1 and the test-only CI repair were merged in PR #1; the owner reported successful editor/runtime tests and resolved startup non-response with the opt-in host extension. This is user-reported device feedback, not completed formal acceptance. AN-F0 leaves all Termux:Tasker runtime source unchanged. Owner Vector export preserved spans through posting, but visual rendering was plain. AN-F1-HTML tests delivered extras vs bound text and restores only missing reviewed spans onto exactly matching private shade text.

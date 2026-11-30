@@ -215,3 +215,7 @@ The source-only Python regression suite and exact scope/provider static guard
 ## AN-F0 exact observation foundation
 
 Run `tools/test_an_f0_contract.py` through the existing full Python gate. The independent exact-APK baseline comparator and production Kotlin/JVM hook fixture are `tools/qualification/an_apk_evidence.py --apk ORIGINAL --compare docs/AN_F0_APK_BASELINE.json` and `tools/qualification/an_hook_fixture.py --apk ORIGINAL --output NEW.jar`. Hosted `AnTraceTest` covers strict schema, privacy, bounds and concurrent budget. No local Gradle or replacement APK. See [physical fixture and limits](AUTONOTIFICATION_IMPLEMENTATION.md).
+
+## AN-F1-HTML
+
+`tools/qualification/an_shade_apk_evidence.py --apk ORIGINAL --compare docs/AN_HTML_SYSTEMUI_BASELINE.json` verifies the exact signed APK and 23 fields / five methods. `tools/qualification/an_shade_fixture.py --systemui ORIGINAL --apk AN_ORIGINAL --vector OWNER_EXPORT --output NEW.jar` exercises actual callback/model code under isolated Android/LSPosed stubs with the supplied APK identities and private archive. No raw archive is shipped. The original AN-F0 and Termux:Tasker tests remain required. Hosted Android build/JUnit/lint and actual shade/privacy behavior remain independent gates.

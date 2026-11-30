@@ -143,6 +143,10 @@ def check(root: pathlib.Path, apk: pathlib.Path | None) -> None:
             '{http://schemas.android.com/apk/res/android}authorities': 'io.github.mikeyphw.autonexus.boot_timeout',
             '{http://schemas.android.com/apk/res/android}exported': 'true',
             '{http://schemas.android.com/apk/res/android}grantUriPermissions': 'false',
+            '{http://schemas.android.com/apk/res/android}directBootAware': 'false'}, {'{http://schemas.android.com/apk/res/android}name': '.autonotification.AnRestoreSettingsProvider',
+            '{http://schemas.android.com/apk/res/android}authorities': 'io.github.mikeyphw.autonexus.an_restore',
+            '{http://schemas.android.com/apk/res/android}exported': 'true',
+            '{http://schemas.android.com/apk/res/android}grantUriPermissions': 'false',
             '{http://schemas.android.com/apk/res/android}directBootAware': 'false'}]
     assert not app.findall('service') and not app.findall('receiver')
     assert not any(x.tag == 'uses-permission' for x in manifest), 'no privilege requests at bootstrap'

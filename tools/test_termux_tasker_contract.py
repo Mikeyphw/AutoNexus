@@ -69,6 +69,10 @@ class TermuxTaskerContractTests(unittest.TestCase):
             '{http://schemas.android.com/apk/res/android}authorities': 'io.github.mikeyphw.autonexus.boot_timeout',
             '{http://schemas.android.com/apk/res/android}exported': 'true',
             '{http://schemas.android.com/apk/res/android}grantUriPermissions': 'false',
+            '{http://schemas.android.com/apk/res/android}directBootAware': 'false'}, {'{http://schemas.android.com/apk/res/android}name': '.autonotification.AnRestoreSettingsProvider',
+            '{http://schemas.android.com/apk/res/android}authorities': 'io.github.mikeyphw.autonexus.an_restore',
+            '{http://schemas.android.com/apk/res/android}exported': 'true',
+            '{http://schemas.android.com/apk/res/android}grantUriPermissions': 'false',
             '{http://schemas.android.com/apk/res/android}directBootAware': 'false'}], [p.attrib for p in app.findall('provider')])
         self.assertFalse(app.findall('receiver'))
         self.assertFalse(app.findall('service'))

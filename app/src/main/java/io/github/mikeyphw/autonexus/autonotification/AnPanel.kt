@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -21,7 +22,6 @@ import io.github.mikeyphw.autonexus.termuxtasker.PinnedTargets
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
 
 /** Only explicitly selected files are read or exported; no background notification access. */
 @Composable
@@ -32,6 +32,12 @@ fun AnPanel() {
     var busy by remember { mutableStateOf(false) }
     var review by remember { mutableStateOf<AnTrace.Review?>(null) }
     var importStatus by remember { mutableStateOf("No trace imported. Runtime formatting and listener state UNKNOWN.") }
+    var restore by remember { mutableStateOf<Boolean?>(null) }
+    var restoreStatus by remember { mutableStateOf("Checking local policy…") }
+    LaunchedEffect(Unit) {
+        restore = withContext(Dispatchers.IO) { AnRestoreSettings.read(context) }
+        restoreStatus = if (restore == true) "Restoration requested; live SystemUI status UNKNOWN" else "Observe only; no shade mutation"
+    }
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             review = null; busy = true
@@ -58,8 +64,8 @@ fun AnPanel() {
     }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("AutoNotification · AN-F0", style = MaterialTheme.typography.titleLarge)
-            Text("Read-only exact-APK evidence. LSPosed scope controls activation; no HTML repair, posting, listener rebind or editor mutation.")
+            Text("AutoNotification · HTML diagnostics and restoration", style = MaterialTheme.typography.titleLarge)
+            Text("Original parser and posting remain unchanged. Optional exact-build SystemUI scope observes the private shade; restoration is off by default.")
             Text("Android ${Build.VERSION.RELEASE} / API ${Build.VERSION.SDK_INT}")
             Text("ROM: ${Build.FINGERPRINT}", style = MaterialTheme.typography.bodySmall)
             Text("Root provider and LSPosed implementation/scope: verify in your managers; unknown here.")
@@ -73,13 +79,27 @@ fun AnPanel() {
                     busy = false
                 }
             }) { Text("Verify installed AutoNotification") }
+            Text("Optional AxionOS HTML restoration", style = MaterialTheme.typography.titleMedium)
+            Text(restoreStatus)
+            Switch(checked = restore == true, enabled = restore != null && !busy, onCheckedChange = { enabled ->
+                busy = true
+                scope.launch {
+                    val saved = withContext(Dispatchers.IO) {
+                        (!enabled || AnSystemIdentity.compatibleBuild() && PinnedTargets.exact(context, AnSystemIdentity.target)) && AnRestoreSettings.write(context, enabled)
+                    }
+                    if (saved) restore = enabled
+                    restoreStatus = if (!saved) "Policy not changed: exact SystemUI identity or settings unavailable" else if (enabled) "Restoration requested; fresh matching unredacted rows only" else "Observe only; restart SystemUI or reboot to discard existing view styling"
+                    busy = false
+                }
+            })
+            Text("Manually add System UI scope only for this device; leave off if boot or rendering is unstable. Observe first with the switch off. Exact same visible text and authenticated origin are required; colors require a known opaque background and may be contrast-adjusted. No lockscreen/public, group, custom or heads-up rendering changes.")
             Text("Use a disposable Tasker Notify action. Compare Use HTML off/on, inspect collapsed and expanded notification, then open and save a disposable editor action. Check listener connection independently.")
-            OutlinedButton(enabled = !busy, onClick = { importer.launch(arrayOf("text/*", "application/octet-stream")) }) {
-                Text("Import exported AN_TRACE log")
+            OutlinedButton(enabled = !busy, onClick = { importer.launch(arrayOf("text/*", "application/octet-stream", "application/zip", "application/x-zip-compressed")) }) {
+                Text("Import exported AN_TRACE log or Vector ZIP")
             }
             Text(importStatus)
             review?.let { result ->
-                Text("Accepted ${result.events.size}; rejected ${result.rejected}; incomplete ${result.incomplete}")
+                Text("Accepted ${result.events.size}; rejected ${result.rejected}; duplicate copies ${result.duplicates}; incomplete ${result.incomplete}")
                 for ((stage, records) in result.events.groupBy { it.stage }) {
                     Text("${stage.name}: ${records.size}", style = MaterialTheme.typography.bodySmall)
                 }
@@ -99,16 +119,5 @@ fun AnPanel() {
 }
 
 private fun readAnEvidence(context: Context, uri: Uri): AnTrace.Review? = try {
-    context.contentResolver.openInputStream(uri)?.use { input ->
-        val out = ByteArrayOutputStream()
-        val buffer = ByteArray(8192)
-        while (out.size() < AnTrace.MAX_BYTES) {
-            val n = input.read(buffer, 0, minOf(buffer.size, AnTrace.MAX_BYTES - out.size()))
-            if (n <= 0) break
-            out.write(buffer, 0, n)
-        }
-        val clipped = out.size() == AnTrace.MAX_BYTES && input.read() != -1
-        val text = out.toString(Charsets.UTF_8.name())
-        AnTrace.review((if (clipped) text.substringBeforeLast('\n', "") else text).lineSequence(), clipped)
-    }
+    context.contentResolver.openInputStream(uri)?.use(AnEvidenceInput::review)
 } catch (_: Exception) { null }

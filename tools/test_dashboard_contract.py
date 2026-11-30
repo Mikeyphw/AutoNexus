@@ -23,7 +23,7 @@ def verified_plugin_build(root_gradle, app_gradle):
     assert 'androidx.activity:activity-compose:1.13.0' in app_gradle
     assert 'jvmTarget.set(JvmTarget.JVM_17)' in app_gradle
     assert 'kotlinOptions' not in app_gradle
-    assert re.search(r'versionCode\s*=\s*9\b', app_gradle)
+    assert re.search(r'versionCode\s*=\s*10\b', app_gradle)
 
 
 def settings_are_private(source):
@@ -135,6 +135,10 @@ class AndroidStageContractTests(unittest.TestCase):
         self.assertEqual([], list(root.findall('uses-permission')))
         self.assertEqual([{'{http://schemas.android.com/apk/res/android}name': '.termuxtasker.BootTimeoutSettingsProvider',
             '{http://schemas.android.com/apk/res/android}authorities': 'io.github.mikeyphw.autonexus.boot_timeout',
+            '{http://schemas.android.com/apk/res/android}exported': 'true',
+            '{http://schemas.android.com/apk/res/android}grantUriPermissions': 'false',
+            '{http://schemas.android.com/apk/res/android}directBootAware': 'false'}, {'{http://schemas.android.com/apk/res/android}name': '.autonotification.AnRestoreSettingsProvider',
+            '{http://schemas.android.com/apk/res/android}authorities': 'io.github.mikeyphw.autonexus.an_restore',
             '{http://schemas.android.com/apk/res/android}exported': 'true',
             '{http://schemas.android.com/apk/res/android}grantUriPermissions': 'false',
             '{http://schemas.android.com/apk/res/android}directBootAware': 'false'}], [p.attrib for p in app.findall('provider')])
