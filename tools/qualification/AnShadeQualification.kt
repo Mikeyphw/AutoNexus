@@ -29,7 +29,7 @@ private fun rich()=SpannedString(SpannableString(TEXT).apply {
 })
 private fun waitFor(message:String, cond:()->Boolean){val start=System.nanoTime();while(!cond()){check(System.nanoTime()-start<12_000_000_000L){message};Thread.sleep(20)}}
 private fun zip(vararg entries:Pair<String,String>)=ByteArrayOutputStream().also{out->ZipOutputStream(out).use{z->for((name,value)in entries){z.putNextEntry(ZipEntry(name));z.write(value.toByteArray());z.closeEntry()}}}.toByteArray()
-private fun models(vector:String,evidence:String?){
+private fun models(vector:String,evidence:String?,hf02:String?){
     val source=rich();val result=AnSpanRestore.restore(source,TEXT,0xff000000.toInt())?:error("No restore")
     val styled=result.text as Spanned
     check(styled.toString()==TEXT && result.restoredMask==15)
@@ -52,6 +52,8 @@ private fun models(vector:String,evidence:String?){
     check(AnSpanRestore.evaluate(TEXT,buffer,null).reason==AnTrace.Reason.SOURCE_NOT_SPANNED)
     check(AnSpanRestore.evaluate(mutable,buffer,null).reason==AnTrace.Reason.COLOR_DEFERRED)
     check(AnSpanRestore.evaluate(mutable,styled,null).reason==AnTrace.Reason.ALREADY_STYLED)
+    check(AnSpanRestore.evaluate(mutable,PrecomputedText(TEXT),0xff000000.toInt()).change?.restoredMask==15)
+    check(AnSpanRestore.visibleRepresentation(PrecomputedText(TEXT))=="android.text.PrecomputedText")
     val crowded=SpannableStringBuilder(TEXT).apply { repeat(129){setSpan(UnderlineSpan(),0,1,33)} }
     check(AnSpanRestore.evaluate(crowded,buffer,null).reason==AnTrace.Reason.SPAN_LIMIT_OR_RANGE)
     val crowdedVisible=SpannableStringBuilder(TEXT).apply { repeat(128){setSpan(URLSpan(),0,1,33)} }
@@ -68,6 +70,12 @@ private fun models(vector:String,evidence:String?){
     check(AnTrace.parse(e.line()+" reason=TEXT_MISMATCH")==null)
     check(!e.copy(reason=AnTrace.Reason.TEXT_MISMATCH).valid())
     check(AnTrace.parse(e.line())==e)
+    val representation=e.copy(stage=AnTrace.Stage.SHADE_BEFORE, representation="android.text.PrecomputedText")
+    check(AnTrace.parse(representation.line())==representation)
+    check(AnTrace.parse(representation.line().replace("android.text.PrecomputedText","untrusted.Class"))==null)
+    check(AnTrace.parse(representation.line().replace("SHADE_BEFORE","SYSTEM_RECEIVED"))==null)
+    check(AnTrace.parse(representation.line().replace("schema=3","schema=2"))==null)
+    println("AN_HTML_HF02_FRAMEWORK_AND_SCHEMA_PASS")
     println("AN_HTML_HF01_REASON_SCHEMA_PASS")
     val good=e.line();val invalid=good+" secret=private";val other=e.copy(mask=1).line()
     val archive=zip("log/verbose_a.log" to "prefix $good\n","log/modules_b.log" to good,"tombstones/x" to invalid,"../log/verbose_bad.log" to invalid)
@@ -83,6 +91,13 @@ private fun models(vector:String,evidence:String?){
     println("AN_HTML_VECTOR_ACTUAL accepted=${actual.events.size} duplicates=${actual.duplicates} rejected=${actual.rejected} incomplete=${actual.incomplete}")
     check(actual.events.size==67 && actual.duplicates>=67 && actual.events.any{it.stage==AnTrace.Stage.POST&&it.mask==11})
     println("AN_HTML_ARCHIVE_MODEL_PASS")
+    if(hf02!=null) {
+        val report=File(hf02).inputStream().use(AnEvidenceInput::review)
+        check(report.events.size==260 && report.rejected==0 && !report.incomplete)
+        check(report.events.filter{it.reason==AnTrace.Reason.VISIBLE_TYPE}.map{it.field}.toSet()==setOf(AnTrace.Field.TEXT,AnTrace.Field.BIG_TEXT))
+        check(report.events.none{it.stage==AnTrace.Stage.SHADE_AFTER})
+        println("AN_HTML_HF02_OWNER_EVIDENCE_PASS 260 VISIBLE_TYPE")
+    }
     if(evidence!=null) {
         val report=File(evidence).inputStream().use(AnEvidenceInput::review)
         check(report.events.size==212 && report.rejected==0 && report.duplicates==0 && !report.incomplete)
@@ -94,7 +109,7 @@ private fun models(vector:String,evidence:String?){
     }
 }
 fun main(args:Array<String>){
-    if(args[0]=="model"){models(args[1],args.getOrNull(2));return}
+    if(args[0]=="model"){models(args[1],args.getOrNull(2),args.getOrNull(3));return}
     val mode=args[0];val system=AnSystemIdentity.target;val plugin=AnIdentity.target
     var callerPackages=arrayOf(system.pkg);var systemCert=File(args[2]).readBytes();val pluginCert=File(args[4]).readBytes()
     val pm=object:PackageManager(){
@@ -150,6 +165,10 @@ fun main(args:Array<String>){
     val(_,mutableRow)=row(source=SpannableStringBuilder(rich()),visible=SpannableStringBuilder(TEXT));run(mutableRow)
     check(AnSpanRestore.mask(visible(mutableRow))==15)
     check(AnSpanRestore.mask((mutableRow.mExpandedWrapper as NotificationBigTextTemplateViewWrapper).mBigtext.text)==15)
+    val framework=PrecomputedText(TEXT); val(_,frameworkRow)=row(visible=framework);run(frameworkRow)
+    check(AnSpanRestore.mask(visible(frameworkRow))==15)
+    check(AnSpanRestore.mask((frameworkRow.mExpandedWrapper as NotificationBigTextTemplateViewWrapper).mBigtext.text)==15)
+    check(AnSpanRestore.mask(framework)==0 && XposedBridge.logs.any{it.contains("representation=android.text.PrecomputedText")})
     val(_,different)=row(visible="redacted");run(different);check(visible(different)=="redacted")
     check(XposedBridge.logs.any{it.contains("reason=TEXT_MISMATCH")})
     val(_,plain)=row(source=TEXT);run(plain);check(visible(plain)==TEXT)

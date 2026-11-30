@@ -198,3 +198,9 @@ Host traces include submission/return, registered deadline, expiry/removal,
  success. No direct system_server instrumentation or Thanox configuration
  changes are made. OS queue deferral remains an inference until independently
  observed. No physical Android acceptance or complete TT-F1 claim is made.
+
+## TT-F1-BOOT-HF02
+
+The owner Vector archive shows one boot with 10→70 and 70→130 second extensions and a later boot with 10→10 and 70→70. Host ID 12 in the latter boot expired before receiver entry, then returned late. This proves delayed delivery and unchanged deadline, not the reason the old policy failed. A private device-protected policy contains only the original boolean and bounded numeric settings, migrated from credential-protected preferences after first unlock. Existing disabled/invalid/unavailable policies cannot become enabled automatically. The caller-authenticated read-only provider is direct-boot-aware; no new permission or package scope. Refresh on one dedicated worker, starting before callback publication, with one-second cadence and the existing five-second freshness limit; a failed/stale read cannot extend a request. HOST_SETTINGS reports refresh transitions and HOST_POLICY reports linked plan decisions; HOST_DEADLINE remains actual registration evidence. No dispatch wait, command replay, new bundle key or callback retry.
+
+After installing, open the companion once while unlocked, confirm and save the existing opt-in, and reboot. Export one Vector ZIP; both panels use the shared streaming reader. Compare the actual deadline and host policy reason for a non-destructive single test. The precise old boot-policy failure remains unproven; physical verification is required.

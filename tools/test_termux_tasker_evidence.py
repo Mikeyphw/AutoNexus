@@ -26,8 +26,8 @@ class TTFOEvidenceSourceTests(unittest.TestCase):
         self.assertIn('importer.launch(arrayOf(', panel)
         self.assertIn('imported = result', panel)
         self.assertIn('withContext(Dispatchers.IO)', panel)
-        self.assertIn('TraceEvidence.MAX_IMPORT_BYTES - captured.size()', panel)
-        self.assertIn('TraceEvidence.analyze(', panel)
+        self.assertIn('TraceEvidence.MAX_IMPORT_BYTES', read(BASE + 'TraceEvidence.kt'))
+        self.assertIn('TtEvidenceInput::review', panel)
         for forbidden in ('ClipboardManager', 'getPrimaryClip(', 'su -c', 'Runtime.getRuntime',
                           'exec(', 'startService(', 'sendBroadcast(', 'getExternalStorageDirectory('):
             self.assertNotIn(forbidden, panel)

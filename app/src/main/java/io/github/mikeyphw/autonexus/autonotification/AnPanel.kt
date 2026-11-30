@@ -108,7 +108,7 @@ fun AnPanel() {
                 }
                 // Last 24 observations only; complete bounded report is explicitly exportable.
                 result.events.takeLast(24).forEach { e ->
-                    Text("${e.pid}/${e.instance} · group ${e.group} · ${e.stage} ${e.field} ${e.input} → ${e.shape} mask=${e.mask} · ${e.outcome} · ${e.reason}",
+                    Text("${e.pid}/${e.instance} · group ${e.group} · ${e.stage} ${e.field} ${e.input} → ${e.shape} mask=${e.mask} · ${e.outcome} · ${e.reason}${e.representation?.let { " · $it" } ?: ""}",
                         style = MaterialTheme.typography.bodySmall)
                 }
                 Text("Style mask bits: style 1, underline 2, strike 4, foreground 8, background 16, relative size 32, absolute size 64, typeface 128, URL 256. No raw text retained. Same-group HTML conversions are not automatically assigned to notification fields. Builder input and built extras are field-specific. Listener delivery callbacks are sampled (64 per process).")

@@ -74,7 +74,7 @@ class AnFoundationContract(unittest.TestCase):
         self.assertIn('ActivityResultContracts.OpenDocument()', s)
         self.assertIn('ActivityResultContracts.CreateDocument("text/plain")', s)
         self.assertIn('AnEvidenceInput::review', s)
-        self.assertIn('AnTrace.MAX_BYTES - total', read(P+'autonotification/AnEvidenceInput.kt'))
+        self.assertIn('maxBytes - total', read(P+'diagnostics/BoundedTraceInput.kt'))
         self.assertIn('withContext(Dispatchers.IO)', s)
         self.assertIn('review?.report()', s)
         self.assertIn('pattern.matchEntire', t)

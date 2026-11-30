@@ -76,8 +76,8 @@ class EditorE2ContractTests(unittest.TestCase):
                       read('app/src/main/java/io/github/mikeyphw/autonexus/core/RuntimeGate.kt'))
         self.assertIn('const val ROOT_ENABLED = false',
                       read('app/src/main/java/io/github/mikeyphw/autonexus/core/RuntimeGate.kt'))
-        self.assertIn('versionCode = 10',read('app/build.gradle.kts'))
-        self.assertIn('versionName = "0.9.0-an-html"',read('app/build.gradle.kts'))
+        self.assertIn('versionCode = 11',read('app/build.gradle.kts'))
+        self.assertIn('versionName = "0.9.1-an-html-tt-boot"',read('app/build.gradle.kts'))
     def test_jvm_tests_use_android_supported_file_writes(self):
         source = read('app/src/test/java/io/github/mikeyphw/autonexus/termuxtasker/ScriptExplorerTest.kt')
         self.assertNotIn('Files.writeString(', source)

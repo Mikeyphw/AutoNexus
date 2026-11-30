@@ -232,13 +232,14 @@ object AnShadeHooks {
             value is Spanned -> Shape.SPANNED
             else -> Shape.PLAIN
         }
-        emit(stage, outcome, group, field, shape, if (shape == Shape.SPANNED) AnSpanRestore.mask(value) else 0, reason)
+        emit(stage, outcome, group, field, shape, if (shape == Shape.SPANNED) AnSpanRestore.mask(value) else 0, reason,
+            if (stage == Stage.SHADE_BEFORE) AnSpanRestore.visibleRepresentation(value) else null)
     }
-    private fun emit(stage: Stage, outcome: Outcome, group: Int = 0, field: Field = Field.NONE, shape: Shape = Shape.NONE, mask: Int = 0, reason: Reason = Reason.NONE) {
+    private fun emit(stage: Stage, outcome: Outcome, group: Int = 0, field: Field = Field.NONE, shape: Shape = Shape.NONE, mask: Int = 0, reason: Reason = Reason.NONE, representation: String? = null) {
         try {
             val seq = events.next() ?: return
             val e = if (seq == AnTrace.MAX_EVENTS + 1) Event(Process.myPid(), instance, SystemClock.elapsedRealtime(), seq, 0, Stage.LIMIT, Outcome.UNKNOWN)
-                else Event(Process.myPid(), instance, SystemClock.elapsedRealtime(), seq, group, stage, outcome, field, shape, mask, reason = reason)
+                else Event(Process.myPid(), instance, SystemClock.elapsedRealtime(), seq, group, stage, outcome, field, shape, mask, reason = reason, representation = representation)
             if (e.valid()) XposedBridge.log(e.line())
         } catch (_: Throwable) { }
     }

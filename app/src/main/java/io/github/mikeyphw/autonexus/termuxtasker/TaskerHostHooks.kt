@@ -24,7 +24,8 @@ object TaskerHostHooks {
     private val dispatch = ThreadLocal<Dispatch>()
     private val callback = ThreadLocal<Callback>()
     private val expiry = ThreadLocal<Request>()
-    @Volatile private var cache: HostTimeoutTransaction.Cached? = null
+    private data class Policy(val cached: HostTimeoutTransaction.Cached?, val reason: Outcome)
+    @Volatile private var policy = Policy(null, Outcome.CACHE_UNINITIALIZED)
     @Volatile private var pluginTrusted = false
     private data class Request(val id: Int, val seq: Long, val created: Long,
                                var expired: Boolean = false, var ambiguous: Boolean = false)
@@ -56,23 +57,37 @@ object TaskerHostHooks {
     private fun now() = SystemClock.elapsedRealtime()
     fun arm(load: XC_LoadPackage.LoadPackageParam) = armPinnedProcess(load, PinnedTargets.TASKER, armed, trace, ::install)
 
-    private fun readSettings(context: Context) {
+    private fun readSettings(context: Context): Thread =
         Thread({
+            fun publish(value: Policy) {
+                val previous = policy.reason
+                policy = value
+                // Transitions only: no periodic trace flood, settings values or provider exception text.
+                if (previous != value.reason) trace.event(Phase.HOST_SETTINGS, value.reason)
+            }
             while (now() < BootTimeoutPolicy.MAX_BOOT_WINDOW_SECONDS * 1000L) {
                 val start = now()
-                try {
+                val observation = try {
                     val provider = context.packageManager.resolveContentProvider(BootTimeoutSettings.AUTHORITY, 0)
-                    val value = if (provider?.packageName == BootTimeoutSettings.MODULE && provider.exported)
-                        BootTimeoutSettings.decode(context.contentResolver.call(Uri.parse("content://${BootTimeoutSettings.AUTHORITY}"),
-                            BootTimeoutSettings.METHOD, null, null)) else null
-                    cache = if (value != null && now() - start in 0..HostTimeoutTransaction.SETTINGS_MAX_AGE_MS)
-                        HostTimeoutTransaction.Cached(value, now()) else null
-                } catch (_: Exception) { cache = null }
-                try { Thread.sleep(2000) } catch (_: InterruptedException) { break }
+                    when {
+                        provider == null -> Policy(null, Outcome.PROVIDER_MISSING)
+                        provider.packageName != BootTimeoutSettings.MODULE || !provider.exported -> Policy(null, Outcome.PROVIDER_REJECTED)
+                        else -> {
+                            val value = BootTimeoutSettings.decode(context.contentResolver.call(Uri.parse("content://${BootTimeoutSettings.AUTHORITY}"),
+                                BootTimeoutSettings.METHOD, null, null))
+                            val end = now()
+                            if (value == null) Policy(null, Outcome.MALFORMED_POLICY)
+                            else if (end - start !in 0..HostTimeoutTransaction.SETTINGS_MAX_AGE_MS) Policy(null, Outcome.READ_TOO_SLOW)
+                            else Policy(HostTimeoutTransaction.Cached(value, end), if (value.enabled) Outcome.POLICY_READY else Outcome.POLICY_DISABLED)
+                        }
+                    }
+                } catch (_: Exception) { Policy(null, Outcome.PROVIDER_ERROR) }
+                publish(observation)
+                // A single worker only; no overlapping Binder reads. A stalled call expires the lease.
+                try { Thread.sleep(1000) } catch (_: InterruptedException) { break }
             }
-            cache = null
+            publish(Policy(null, Outcome.POLICY_WINDOW_EXPIRED))
         }, "AutoNexus-boot-settings").apply { isDaemon = true; start() }
-    }
 
     private fun install(context: Context, loader: ClassLoader): Boolean {
         // Resolve the actual package before changing a timeout; the peer must match the same APK audited here.
@@ -140,16 +155,24 @@ object TaskerHostHooks {
                     p.setObjectExtra("an_req", f.request)
                     p.setObjectExtra("an_original_sec", seconds)
                     try {
-                        val old = intent.getBundleExtra(HostTimeoutTransaction.HINTS) ?: return
-                        @Suppress("DEPRECATION") val value = old.get(HostTimeoutTransaction.HINT_TIMEOUT) as? Int
-                        val plan = HostTimeoutTransaction.plan(cache, now(), f.request.id, key, seconds, value,
-                            exactFire(intent), true, waiting(p.thisObject, key) != false) ?: return
+                        val old = intent.getBundleExtra(HostTimeoutTransaction.HINTS)
+                        @Suppress("DEPRECATION") val value = old?.get(HostTimeoutTransaction.HINT_TIMEOUT) as? Int
+                        val observed = policy
+                        val decision = HostTimeoutTransaction.evaluate(observed.cached, now(), f.request.id, key, seconds, value,
+                            exactFire(intent), true, waiting(p.thisObject, key) != false, observed.reason)
+                        p.setObjectExtra("an_policy_reason", decision.reason)
+                        val plan = decision.plan ?: return
+                        // Do not act on a superseded policy or an unavailable hint.
+                        if (old == null || policy !== observed || observed.cached?.fresh(now()) != true) {
+                            p.setObjectExtra("an_policy_reason", Outcome.CACHE_STALE); return
+                        }
                         val copy = Bundle(old).apply { putInt(HostTimeoutTransaction.HINT_TIMEOUT, plan.effectiveHintMs) }
                         // No new bundle key, no Tasker task persistence change. Both edits are in this synchronous frame.
                         p.setObjectExtra("an_changed", ChangedHint(intent, old, plan))
                         intent.putExtra(HostTimeoutTransaction.HINTS, copy)
                         p.args[1] = plan.effectiveSeconds
                     } catch (_: Exception) {
+                        p.setObjectExtra("an_policy_reason", Outcome.POLICY_ERROR)
                         val changed = p.getObjectExtra("an_changed") as? ChangedHint
                         if (changed != null) {
                             try { changed.intent.putExtra(HostTimeoutTransaction.HINTS, changed.old) } catch (_: Exception) { }
@@ -170,6 +193,7 @@ object TaskerHostHooks {
                     val effective = p.args.getOrNull(1) as? Int
                     val observed = if (registered && original != null && effective != null)
                         TraceProtocol.Timeout(original, effective).takeIf { it.valid() } else null
+                    emit(req, Phase.HOST_POLICY, (p.getObjectExtra("an_policy_reason") as? Outcome) ?: Outcome.POLICY_ERROR)
                     trace.event(Phase.HOST_DEADLINE, if (!registered) Outcome.WAIT_NOT_REGISTERED
                         else if (changed != null && effective == changed.plan.effectiveSeconds) Outcome.EXTENDED
                         else if (changed == null) Outcome.UNCHANGED else Outcome.UNAVAILABLE,
@@ -262,9 +286,14 @@ object TaskerHostHooks {
                 }
             }
         )
-        hooks.install(specs)
-        readSettings(context)
-        return hooks.active.get()
+        val worker = readSettings(context)
+        try {
+            hooks.install(specs)
+            if (!hooks.active.get()) worker.interrupt()
+            return hooks.active.get()
+        } catch (failure: Throwable) {
+            worker.interrupt(); throw failure
+        }
     }
 
     private fun exactFire(i: Intent): Boolean = i.action == HostTimeoutTransaction.FIRE_ACTION &&

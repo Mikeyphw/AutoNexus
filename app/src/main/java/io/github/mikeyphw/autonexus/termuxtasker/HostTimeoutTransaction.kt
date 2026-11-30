@@ -17,16 +17,34 @@ object HostTimeoutTransaction {
         val originalHintMs get() = originalSeconds * 1000
         val effectiveHintMs get() = effectiveSeconds * 1000
     }
-    /** Null is stock behavior. Only the actual E0 registration of this exact resolved request may extend. */
-    fun plan(cache: Cached?, nowMs: Long, id: Int, key: String?, seconds: Int,
-             hintMs: Int?, exactResolvedReceiver: Boolean, sameServiceAndDispatch: Boolean,
-             alreadyWaiting: Boolean): Plan? {
-        if (cache == null || !cache.fresh(nowMs) || id < 0 || id == Int.MAX_VALUE ||
-            key != "Plugin$id" || !exactResolvedReceiver || !sameServiceAndDispatch || alreadyWaiting ||
-            seconds !in 1..MAX_FINITE_SECONDS || hintMs != seconds * 1000) return null
+    data class Decision(val plan: Plan?, val reason: TraceProtocol.Outcome)
+    /** Only the exact original E0 registration is eligible; every refusal is closed and observable. */
+    fun evaluate(cache: Cached?, nowMs: Long, id: Int, key: String?, seconds: Int,
+                 hintMs: Int?, exactResolvedReceiver: Boolean, sameServiceAndDispatch: Boolean,
+                 alreadyWaiting: Boolean, unavailable: TraceProtocol.Outcome = TraceProtocol.Outcome.CACHE_UNINITIALIZED): Decision {
+        fun unchanged(reason: TraceProtocol.Outcome) = Decision(null, reason)
+        if (id < 0 || id == Int.MAX_VALUE || key != "Plugin$id" || !exactResolvedReceiver || !sameServiceAndDispatch)
+            return unchanged(TraceProtocol.Outcome.REQUEST_MISMATCH)
+        if (alreadyWaiting) return unchanged(TraceProtocol.Outcome.WAIT_PRESENT)
+        if (seconds !in 1..MAX_FINITE_SECONDS) return unchanged(TraceProtocol.Outcome.NONFINITE_TIMEOUT)
+        if (hintMs != seconds * 1000) return unchanged(TraceProtocol.Outcome.HINT_MISMATCH)
+        if (cache == null) return unchanged(unavailable.takeIf { it in TraceProtocol.settingsOutcomes &&
+            it != TraceProtocol.Outcome.POLICY_READY } ?: TraceProtocol.Outcome.CACHE_INVALID)
+        if (!cache.settings.valid()) return unchanged(TraceProtocol.Outcome.CACHE_INVALID)
+        if (nowMs < 0 || cache.measuredMs < 0 || nowMs < cache.measuredMs) return unchanged(TraceProtocol.Outcome.POLICY_CLOCK_UNKNOWN)
+        if (!cache.fresh(nowMs)) return unchanged(TraceProtocol.Outcome.CACHE_STALE)
         val decision = BootTimeoutPolicy.decide(cache.settings, seconds.toLong() * 1000, nowMs,
             true, true, MAX_FINITE_SECONDS.toLong() * 1000)
-        if (decision.reason != BootTimeoutPolicy.Reason.EXTENDED) return null
-        return Plan(seconds, (decision.effectiveMs / 1000).toInt())
+        return when (decision.reason) {
+            BootTimeoutPolicy.Reason.EXTENDED -> Decision(Plan(seconds, (decision.effectiveMs / 1000).toInt()), TraceProtocol.Outcome.EXTENDED)
+            BootTimeoutPolicy.Reason.DISABLED -> unchanged(TraceProtocol.Outcome.POLICY_DISABLED)
+            BootTimeoutPolicy.Reason.INVALID_SETTINGS -> unchanged(TraceProtocol.Outcome.CACHE_INVALID)
+            BootTimeoutPolicy.Reason.OUTSIDE_BOOT_WINDOW -> unchanged(TraceProtocol.Outcome.POLICY_WINDOW_EXPIRED)
+            BootTimeoutPolicy.Reason.ZERO_EXTRA -> unchanged(TraceProtocol.Outcome.POLICY_ZERO_EXTRA)
+            BootTimeoutPolicy.Reason.OVERFLOW -> unchanged(TraceProtocol.Outcome.POLICY_OVERFLOW)
+            BootTimeoutPolicy.Reason.CLOCK_UNKNOWN -> unchanged(TraceProtocol.Outcome.POLICY_CLOCK_UNKNOWN)
+            BootTimeoutPolicy.Reason.NONFINITE_OR_NO_WAIT -> unchanged(TraceProtocol.Outcome.NONFINITE_TIMEOUT)
+            BootTimeoutPolicy.Reason.UNSUPPORTED_TARGET -> unchanged(TraceProtocol.Outcome.REQUEST_MISMATCH)
+        }
     }
 }

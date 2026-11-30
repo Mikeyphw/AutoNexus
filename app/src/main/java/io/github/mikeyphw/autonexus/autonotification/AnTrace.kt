@@ -24,14 +24,21 @@ object AnTrace {
     // Bit set: StyleSpan, UnderlineSpan, StrikethroughSpan, ForegroundColorSpan,
     // BackgroundColorSpan, RelativeSizeSpan, AbsoluteSizeSpan, TypefaceSpan, URLSpan.
     const val STYLE_MASK = 511
+    // No arbitrary class names from plugins, text, IDs, or exception messages.
+    private val representationPattern = Regex("""android\.text\.[A-Za-z0-9_$]{1,80}(?:\.[A-Za-z0-9_$]{1,80}){0,4}""")
+    fun validRepresentation(value: String): Boolean = value.length <= 160 &&
+        (value in setOf("ABSENT", "UNVERIFIED", "java.lang.String") || representationPattern.matches(value))
     data class Event(val pid: Int, val instance: Long, val uptime: Long, val seq: Int,
                      val group: Int, val stage: Stage, val outcome: Outcome,
                      val field: Field = Field.NONE, val shape: Shape = Shape.NONE,
-                     val mask: Int = 0, val input: Input = Input.NONE, val reason: Reason = Reason.NONE) {
+                     val mask: Int = 0, val input: Input = Input.NONE, val reason: Reason = Reason.NONE,
+                     val representation: String? = null) {
         fun valid(): Boolean {
             if (pid <= 0 || instance < 0 || uptime < instance || seq !in 1..MAX_EVENTS+1 ||
                 group !in 0..MAX_EVENTS*2 || mask !in 0..STYLE_MASK ||
                 (shape != Shape.SPANNED && mask != 0) || (stage == Stage.LIMIT) != (seq == MAX_EVENTS+1)) return false
+            if (representation != null && (stage != Stage.SHADE_BEFORE || reason != Reason.NONE ||
+                    !validRepresentation(representation))) return false
             if (reason != Reason.NONE && !(stage == Stage.SHADE_SKIPPED && reason != Reason.COLOR_DEFERRED ||
                     stage == Stage.SHADE_AFTER && reason == Reason.COLOR_DEFERRED)) return false
             if (when (stage) {
@@ -47,22 +54,26 @@ object AnTrace {
                 else -> group == 0 && field == Field.NONE && input == Input.NONE && shape == Shape.NONE && mask == 0
             }
         }
-        fun line(): String = "${PREFIX}schema=${if (reason == Reason.NONE) 1 else 2} pid=$pid instance=$instance uptime=$uptime seq=$seq group=$group " +
-            "stage=${stage.name} outcome=${outcome.name} field=${field.name} shape=${shape.name} mask=$mask input=${input.name}" + if (reason == Reason.NONE) "" else " reason=${reason.name}"
+        fun line(): String = "${PREFIX}schema=${if (representation != null) 3 else if (reason == Reason.NONE) 1 else 2} pid=$pid instance=$instance uptime=$uptime seq=$seq group=$group " +
+            "stage=${stage.name} outcome=${outcome.name} field=${field.name} shape=${shape.name} mask=$mask input=${input.name}" +
+            (if (reason == Reason.NONE) "" else " reason=${reason.name}") +
+            (representation?.let { " representation=$it" } ?: "")
     }
-    private val pattern = Regex("""AutoNexus AN_TRACE schema=([12]) pid=([0-9]{1,10}) instance=([0-9]{1,19}) uptime=([0-9]{1,19}) seq=([0-9]{1,4}) group=([0-9]{1,4}) stage=([A-Z_]+) outcome=([A-Z_]+) field=([A-Z_]+) shape=([A-Z_]+) mask=([0-9]{1,3}) input=([A-Z_]+)(?: reason=([A-Z_]+))?""")
+    private val pattern = Regex("""AutoNexus AN_TRACE schema=([123]) pid=([0-9]{1,10}) instance=([0-9]{1,19}) uptime=([0-9]{1,19}) seq=([0-9]{1,4}) group=([0-9]{1,4}) stage=([A-Z_]+) outcome=([A-Z_]+) field=([A-Z_]+) shape=([A-Z_]+) mask=([0-9]{1,3}) input=([A-Z_]+)(?: reason=([A-Z_]+))?(?: representation=([A-Za-z0-9_.$]{1,160}))?""")
     fun parse(line: String): Event? {
         if (line.length > MAX_LINE) return null
         val start = line.indexOf(PREFIX)
         if (start < 0) return null
         val g = pattern.matchEntire(line.substring(start))?.groupValues ?: return null
         return try {
-            val reason = if (g[1] == "1" && g[13].isEmpty()) Reason.NONE
+            val representation = g[14].takeIf { it.isNotEmpty() }
+            if ((g[1] == "3") != (representation != null)) return null
+            val reason = if (g[1] in setOf("1", "3") && g[13].isEmpty()) Reason.NONE
                 else if (g[1] == "2" && g[13].isNotEmpty()) Reason.valueOf(g[13]).takeIf { it != Reason.NONE } ?: return null
                 else return null
             Event(g[2].toInt(), g[3].toLong(), g[4].toLong(), g[5].toInt(), g[6].toInt(),
                 Stage.valueOf(g[7]), Outcome.valueOf(g[8]), Field.valueOf(g[9]), Shape.valueOf(g[10]),
-                g[11].toInt(), Input.valueOf(g[12]), reason).takeIf { it.valid() }
+                g[11].toInt(), Input.valueOf(g[12]), reason, representation).takeIf { it.valid() }
         } catch (_: IllegalArgumentException) { null }
     }
     data class Review(val events: List<Event>, val rejected: Int, val incomplete: Boolean, val duplicates: Int = 0) {

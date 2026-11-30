@@ -28,6 +28,7 @@ open class BaseSpanned(private val value:String):Spanned{
 }
 class SpannableString(value:CharSequence):BaseSpanned(value.toString()){init{copyFrom(value)};fun setSpan(s:Any,start:Int,end:Int,flags:Int){require(start>=0&&end<=length&&start<end);records.add(Record(s,start,end,flags))}}
 class SpannedString(value:CharSequence):BaseSpanned(value.toString()){init{copyFrom(value)}}
+class PrecomputedText(value:CharSequence):BaseSpanned(value.toString()){init{copyFrom(value)}}
 class SpannableStringBuilder(value:CharSequence):BaseSpanned(value.toString()){init{copyFrom(value)};fun setSpan(s:Any,start:Int,end:Int,flags:Int){require(start>=0&&end<=length&&start<end);records.add(Record(s,start,end,flags))}}
 '''
 ROW='''package com.android.systemui.statusbar.notification.row
@@ -49,11 +50,12 @@ open class NotificationTemplateViewWrapper(root:View):NotificationViewWrapper(ro
 class NotificationBigTextTemplateViewWrapper(root:View):NotificationTemplateViewWrapper(root){@JvmField var mBigtext=ImageFloatingTextView("")}
 '''
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--systemui',type=Path,required=True);p.add_argument('--apk',type=Path,required=True);p.add_argument('--vector',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--evidence',type=Path);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--systemui',type=Path,required=True);p.add_argument('--apk',type=Path,required=True);p.add_argument('--vector',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--evidence',type=Path);p.add_argument('--hf02-evidence',type=Path);a=p.parse_args()
+    if a.hf02_evidence and not a.evidence: raise ValueError('HF02 requires historical evidence too')
     if not __debug__:raise ValueError('Assertions required')
     inventory(a.systemui);an_inventory(a.apk)
     src=Path(__file__).resolve().parents[2]/'app/src/main/java/io/github/mikeyphw/autonexus'
-    files=[src/'autonotification'/n for n in ('AnIdentity.kt','AnTrace.kt','AnEvidenceInput.kt','AnSpanRestore.kt','AnSystemIdentity.kt','AnRestoreSettings.kt','AnShadeHooks.kt')]+[src/'termuxtasker'/n for n in ('PinnedTargets.kt','ScopedRuntimeTrace.kt','TraceProtocol.kt','ResultLengthObservation.kt')]+[Path(__file__).with_name('AnShadeQualification.kt')]
+    files=[src/'diagnostics'/'BoundedTraceInput.kt']+[src/'autonotification'/n for n in ('AnIdentity.kt','AnTrace.kt','AnEvidenceInput.kt','AnSpanRestore.kt','AnSystemIdentity.kt','AnRestoreSettings.kt','AnShadeHooks.kt')]+[src/'termuxtasker'/n for n in ('PinnedTargets.kt','ScopedRuntimeTrace.kt','TraceProtocol.kt','ResultLengthObservation.kt')]+[Path(__file__).with_name('AnShadeQualification.kt')]
     if a.output.exists():raise ValueError('Fresh output required')
     with tempfile.TemporaryDirectory(prefix='autonexus-an-shade-') as directory:
         tmp=Path(directory);stubs={n:STUBS[n] for n in ('callbacks.kt','content.kt','db.kt','net.kt','os.kt','pm.kt')}
@@ -63,7 +65,7 @@ def main():
             path=tmp/name;path.write_text(source);files.append(path)
         sd=tmp/'system.der';sd.write_bytes(system_cert(a.systemui));ad=tmp/'plugin.der';ad.write_bytes(certificate(a.apk));bad=tmp/'bad.apk';b=a.systemui.read_bytes();bad.write_bytes(b[:-1]+bytes([b[-1]^1]))
         subprocess.run(['kotlinc',*map(str,files),'-jvm-target','17','-include-runtime','-d',str(a.output)],check=True,timeout=240)
-        subprocess.run(['java','-jar',str(a.output),'model',str(a.vector),*([str(a.evidence)] if a.evidence else [])],check=True,timeout=60)
+        subprocess.run(['java','-jar',str(a.output),'model',str(a.vector),*([str(a.evidence)] if a.evidence else []),*([str(a.hf02_evidence)] if a.hf02_evidence else [])],check=True,timeout=60)
         for mode in ('wrong-build','wrong-cert','wrong-bytes','missing-abi','disabled','spoof-provider','provider-error','supported'):
             subprocess.run(['java','-jar',str(a.output),mode,str(bad if mode=='wrong-bytes' else a.systemui),str(sd),str(a.apk),str(ad)],check=True,timeout=35)
     print('AN_HTML_ACTUAL_HOOK_FIXTURE_PASS')

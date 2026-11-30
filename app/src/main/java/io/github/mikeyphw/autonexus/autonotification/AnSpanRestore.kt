@@ -59,6 +59,18 @@ object AnSpanRestore {
     }
     private fun stable(value: CharSequence) = value is String || value.javaClass == SpannedString::class.java ||
         value.javaClass == SpannableString::class.java || value.javaClass == SpannableStringBuilder::class.java
+    // TextView may return PrecomputedText or another Android-owned Spanned wrapper.
+    // A name alone is not trust: require the same defining loader as the platform interface.
+    private fun frameworkSpanned(value: CharSequence): Boolean = value is Spanned &&
+        value.javaClass.classLoader === Spanned::class.java.classLoader &&
+        value.javaClass.name.startsWith("android.text.")
+    fun visibleRepresentation(value: CharSequence?): String = when {
+        value == null -> "ABSENT"
+        value is String -> "java.lang.String"
+        frameworkSpanned(value) -> value.javaClass.name.takeIf(AnTrace::validRepresentation) ?: "UNVERIFIED"
+        else -> "UNVERIFIED"
+    }
+    private fun visibleSupported(value: CharSequence) = stable(value) || frameworkSpanned(value)
     private fun bounded(value: CharSequence): Boolean = value.length in 1..AnTrace.MAX_TEXT &&
         (value !is Spanned || value.getSpans(0, value.length, Any::class.java).size <= MAX_SPANS)
     fun mask(text: CharSequence?): Int {
@@ -100,14 +112,18 @@ object AnSpanRestore {
     fun evaluate(source: CharSequence?, visible: CharSequence?, background: Int?): Result {
         if (source !is Spanned) return skipped(AnTrace.Reason.SOURCE_NOT_SPANNED)
         if (!stable(source)) return skipped(AnTrace.Reason.SOURCE_TYPE)
-        if (visible == null || !stable(visible)) return skipped(AnTrace.Reason.VISIBLE_TYPE)
+        if (visible == null || !visibleSupported(visible)) return skipped(AnTrace.Reason.VISIBLE_TYPE)
         if (source.length !in 1..AnTrace.MAX_TEXT || visible.length !in 1..AnTrace.MAX_TEXT)
             return skipped(AnTrace.Reason.LENGTH_LIMIT)
         if (!source.toString().contentEquals(visible)) return skipped(AnTrace.Reason.TEXT_MISMATCH)
         if (!bounded(source) || !bounded(visible)) return skipped(AnTrace.Reason.SPAN_LIMIT_OR_RANGE)
-        // Only exact, framework-owned concrete representations are accepted. Copy mutable
-        // text to immutable snapshots on the rendering thread, never apply source objects.
+        // The source remains exact-type gated. Copy framework-owned visible wrappers and
+        // mutable buffers to immutable snapshots, never apply source objects.
         val sourceCopy = SpannedString(source)
+        if (visible is Spanned && visible.getSpans(0, visible.length, Any::class.java).any {
+                val start = visible.getSpanStart(it); val end = visible.getSpanEnd(it)
+                start < 0 || end < start || end > visible.length
+            }) return skipped(AnTrace.Reason.SPAN_LIMIT_OR_RANGE)
         val visibleCopy = if (visible is Spanned) SpannedString(visible) else visible.toString()
         if (!sourceCopy.toString().contentEquals(visibleCopy) ||
             !sourceCopy.toString().contentEquals(source) || !visibleCopy.toString().contentEquals(visible))

@@ -22,3 +22,5 @@ acceptance and release signing remain separate evidence.
 AN-F1-HTML additionally requires exact SystemUI APK/ABI evidence, bounded Vector import and actual scoped restoration callback fixtures. The standard launcher applies, delivers and watches required CI with explicit remote approval; CI24 is separate only when required. No release/device claim from local tests.
 
 AN-F1-HTML-HF01 additionally requires exact mutable platform-buffer callback coverage, closed reason-schema backward compatibility, scope roster and privacy/unchanged-text negative controls; the separate boot-timeout incident remains evidence-dependent.
+
+HF02 consolidates AN framework-visible text, closed representation diagnostics, TT private direct-boot policy migration and per-request reasons, and shared bounded Vector import. Required source qualification includes the actual SystemUI callback, exact Tasker/plugin host-only fixture (separate from the full Termux fixture), and owner archive model. No Gradle on Termux; hosted CI remains separate.
