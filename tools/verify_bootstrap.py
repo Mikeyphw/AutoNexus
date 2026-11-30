@@ -9,6 +9,7 @@ PACKAGES = (
     'com.termux.tasker',
     'net.dinglisch.android.taskerm',
     'com.termux',
+    'com.android.systemui',
 )
 ANDROID = '{http://schemas.android.com/apk/res/android}'
 
@@ -178,7 +179,8 @@ def check(root: pathlib.Path, apk: pathlib.Path | None) -> None:
     entry = (root/'app/src/main/java/io/github/mikeyphw/autonexus/hooks/AutoNexusEntry.kt').read_text()
     assert 'RuntimeGate.mayInstallBehaviorHook' in entry
     assert 'findAndHookMethod' not in entry and 'hookAllMethods' not in entry
-    assert all('com.android.systemui' not in x.text for x in scope.findall('item'))
+    assert 'android' not in PACKAGES and 'system_server' not in PACKAGES
+    assert PACKAGES.count('com.android.systemui') == 1
     if apk is not None:
         check_apk(apk)
     print('AUTONEXUS_BOOTSTRAP_STATIC_NEGATIVE_PASS', 'APK_INSPECTED' if apk else 'APK_NOT_BUILT')

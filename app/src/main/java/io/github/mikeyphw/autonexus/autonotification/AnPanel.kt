@@ -92,7 +92,7 @@ fun AnPanel() {
                     busy = false
                 }
             })
-            Text("Manually add System UI scope only for this device; leave off if boot or rendering is unstable. Observe first with the switch off. Exact same visible text and authenticated origin are required; colors require a known opaque background and may be contrast-adjusted. No lockscreen/public, group, custom or heads-up rendering changes.")
+            Text("System UI is advertised for Vector discovery; select it only on this exact device; leave off if boot or rendering is unstable. Observe first with the switch off. Exact same visible text and authenticated origin are required; colors require a known opaque background and may be contrast-adjusted. No lockscreen/public, group, custom or heads-up rendering changes.")
             Text("Use a disposable Tasker Notify action. Compare Use HTML off/on, inspect collapsed and expanded notification, then open and save a disposable editor action. Check listener connection independently.")
             OutlinedButton(enabled = !busy, onClick = { importer.launch(arrayOf("text/*", "application/octet-stream", "application/zip", "application/x-zip-compressed")) }) {
                 Text("Import exported AN_TRACE log or Vector ZIP")
@@ -100,12 +100,15 @@ fun AnPanel() {
             Text(importStatus)
             review?.let { result ->
                 Text("Accepted ${result.events.size}; rejected ${result.rejected}; duplicate copies ${result.duplicates}; incomplete ${result.incomplete}")
+                for ((reason, records) in result.events.filter { it.reason != AnTrace.Reason.NONE }.groupBy { it.reason }) {
+                    Text("${reason.name}: ${records.size}", style = MaterialTheme.typography.bodySmall)
+                }
                 for ((stage, records) in result.events.groupBy { it.stage }) {
                     Text("${stage.name}: ${records.size}", style = MaterialTheme.typography.bodySmall)
                 }
                 // Last 24 observations only; complete bounded report is explicitly exportable.
                 result.events.takeLast(24).forEach { e ->
-                    Text("${e.pid}/${e.instance} · group ${e.group} · ${e.stage} ${e.field} ${e.input} → ${e.shape} mask=${e.mask} · ${e.outcome}",
+                    Text("${e.pid}/${e.instance} · group ${e.group} · ${e.stage} ${e.field} ${e.input} → ${e.shape} mask=${e.mask} · ${e.outcome} · ${e.reason}",
                         style = MaterialTheme.typography.bodySmall)
                 }
                 Text("Style mask bits: style 1, underline 2, strike 4, foreground 8, background 16, relative size 32, absolute size 64, typeface 128, URL 256. No raw text retained. Same-group HTML conversions are not automatically assigned to notification fields. Builder input and built extras are field-specific. Listener delivery callbacks are sampled (64 per process).")

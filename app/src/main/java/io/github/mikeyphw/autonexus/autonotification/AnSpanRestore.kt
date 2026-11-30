@@ -2,6 +2,7 @@ package io.github.mikeyphw.autonexus.autonotification
 
 import android.graphics.Typeface
 import android.text.SpannableString
+import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.SpannedString
 import android.text.style.ForegroundColorSpan
@@ -20,6 +21,8 @@ object AnSpanRestore {
     private val types = listOf(StyleSpan::class.java, UnderlineSpan::class.java, StrikethroughSpan::class.java, ForegroundColorSpan::class.java)
     data class Style(val kind: Int, val start: Int, val end: Int, val value: Int = 0)
     data class Change(val text: CharSequence, val restoredMask: Int)
+    data class Result(val change: Change?, val reason: AnTrace.Reason)
+    private fun skipped(reason: AnTrace.Reason) = Result(null, reason)
     fun opaque(color: Int): Boolean = color ushr 24 == 255
     private fun luminance(color: Int): Double {
         fun channel(shift: Int): Double {
@@ -54,7 +57,10 @@ object AnSpanRestore {
         }
         return listOfNotNull(candidate(0xff000000.toInt()), candidate(0xffffffff.toInt())).minByOrNull { it.first }?.second
     }
-    private fun stable(value: CharSequence) = value is String || value.javaClass == SpannedString::class.java || value.javaClass == SpannableString::class.java
+    private fun stable(value: CharSequence) = value is String || value.javaClass == SpannedString::class.java ||
+        value.javaClass == SpannableString::class.java || value.javaClass == SpannableStringBuilder::class.java
+    private fun bounded(value: CharSequence): Boolean = value.length in 1..AnTrace.MAX_TEXT &&
+        (value !is Spanned || value.getSpans(0, value.length, Any::class.java).size <= MAX_SPANS)
     fun mask(text: CharSequence?): Int {
         if (text !is Spanned || text.length > AnTrace.MAX_TEXT) return 0
         var mask = 0
@@ -91,13 +97,31 @@ object AnSpanRestore {
             if (it.kind == COLOR) contrastColor(it.value, background)?.let { color -> it.copy(value = color) } else it
         }
     }
-    fun restore(source: CharSequence?, visible: CharSequence?, background: Int?): Change? {
-        if (source !is Spanned || visible == null || !stable(source) || !stable(visible) ||
-            source.length !in 1..AnTrace.MAX_TEXT || source.length != visible.length ||
-            !source.toString().contentEquals(visible)) return null
-        val missing = plan(styles(source) ?: return null, mask(visible), visible.length, background)
-        if (missing.isEmpty()) return null
-        val result = SpannableString(visible)
+    fun evaluate(source: CharSequence?, visible: CharSequence?, background: Int?): Result {
+        if (source !is Spanned) return skipped(AnTrace.Reason.SOURCE_NOT_SPANNED)
+        if (!stable(source)) return skipped(AnTrace.Reason.SOURCE_TYPE)
+        if (visible == null || !stable(visible)) return skipped(AnTrace.Reason.VISIBLE_TYPE)
+        if (source.length !in 1..AnTrace.MAX_TEXT || visible.length !in 1..AnTrace.MAX_TEXT)
+            return skipped(AnTrace.Reason.LENGTH_LIMIT)
+        if (!source.toString().contentEquals(visible)) return skipped(AnTrace.Reason.TEXT_MISMATCH)
+        if (!bounded(source) || !bounded(visible)) return skipped(AnTrace.Reason.SPAN_LIMIT_OR_RANGE)
+        // Only exact, framework-owned concrete representations are accepted. Copy mutable
+        // text to immutable snapshots on the rendering thread, never apply source objects.
+        val sourceCopy = SpannedString(source)
+        val visibleCopy = if (visible is Spanned) SpannedString(visible) else visible.toString()
+        if (!sourceCopy.toString().contentEquals(visibleCopy) ||
+            !sourceCopy.toString().contentEquals(source) || !visibleCopy.toString().contentEquals(visible))
+            return skipped(AnTrace.Reason.TEXT_MISMATCH)
+        val reviewed = styles(sourceCopy) ?: return skipped(AnTrace.Reason.SPAN_LIMIT_OR_RANGE)
+        if (reviewed.isEmpty()) return skipped(AnTrace.Reason.NO_REVIEWED_SPANS)
+        val existingMask = mask(visibleCopy)
+        val eligible = reviewed.filter { existingMask and it.kind == 0 }
+        if (eligible.isEmpty()) return skipped(AnTrace.Reason.ALREADY_STYLED)
+        val missing = plan(reviewed, existingMask, visibleCopy.length, background)
+        if (missing.isEmpty()) return skipped(AnTrace.Reason.COLOR_UNSAFE)
+        val retained = if (visibleCopy is Spanned) visibleCopy.getSpans(0, visibleCopy.length, Any::class.java).size else 0
+        if (retained + missing.size > MAX_SPANS) return skipped(AnTrace.Reason.SPAN_LIMIT_OR_RANGE)
+        val result = SpannableString(visibleCopy)
         var restored = 0
         for (s in missing) {
             val span = when (s.kind) {
@@ -105,11 +129,15 @@ object AnSpanRestore {
                 UNDERLINE -> UnderlineSpan()
                 STRIKE -> StrikethroughSpan()
                 COLOR -> ForegroundColorSpan(s.value)
-                else -> return null
+                else -> return skipped(AnTrace.Reason.SPAN_LIMIT_OR_RANGE)
             }
             result.setSpan(span, s.start, s.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             restored = restored or s.kind
         }
-        return Change(SpannedString(result), restored)
+        val reason = if (eligible.count { it.kind == COLOR } > missing.count { it.kind == COLOR })
+            AnTrace.Reason.COLOR_DEFERRED else AnTrace.Reason.NONE
+        return Result(Change(SpannedString(result), restored), reason)
     }
+    fun restore(source: CharSequence?, visible: CharSequence?, background: Int?): Change? =
+        evaluate(source, visible, background).change
 }

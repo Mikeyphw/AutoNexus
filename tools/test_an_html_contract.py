@@ -25,9 +25,11 @@ class ShadeContract(unittest.TestCase):
             name = (item.get('method') or item['field']).split('->')[1].split('(')[0].split(':')[0]
             self.assertIn(name.replace('$', '\\$'), hook)
 
-    def test_no_default_scope_and_boolean_provider(self):
+    def test_explicit_recommended_scope_and_boolean_provider(self):
         scope = (ROOT / 'app/src/main/res/values/arrays.xml').read_text()
-        self.assertNotIn('com.android.systemui', scope)
+        self.assertEqual(scope.count('<item>com.android.systemui</item>'), 1)
+        self.assertNotIn('<item>android</item>', scope)
+        self.assertNotIn('<item>system_server</item>', scope)
         manifest = ET.parse(ROOT / 'app/src/main/AndroidManifest.xml')
         providers = [p for p in manifest.findall('.//provider') if 'AnRestoreSettingsProvider' in p.attrib[NS+'name']]
         self.assertEqual(len(providers), 1)
@@ -46,6 +48,10 @@ class ShadeContract(unittest.TestCase):
         self.assertEqual(hook.count('XposedBridge.log('), 1)
         model = (AN / 'AnSpanRestore.kt').read_text()
         self.assertIn('source.toString().contentEquals(visible)', model)
+        self.assertIn('value.javaClass == SpannableStringBuilder::class.java', model)
+        self.assertIn('getSpans(0, value.length, Any::class.java).size <= MAX_SPANS', model)
+        self.assertIn('!change.text.toString().contentEquals(view.text)', hook)
+        self.assertIn('Reason.POLICY_STALE', hook)
         self.assertIn('s.javaClass != type', model)
         self.assertIn('>= 4.5', model)
         self.assertNotIn('URLSpan(', model)

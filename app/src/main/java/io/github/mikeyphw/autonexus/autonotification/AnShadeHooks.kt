@@ -20,6 +20,7 @@ import io.github.mikeyphw.autonexus.autonotification.AnTrace.Stage
 import io.github.mikeyphw.autonexus.autonotification.AnTrace.Outcome
 import io.github.mikeyphw.autonexus.autonotification.AnTrace.Field
 import io.github.mikeyphw.autonexus.autonotification.AnTrace.Shape
+import io.github.mikeyphw.autonexus.autonotification.AnTrace.Reason
 import io.github.mikeyphw.autonexus.autonotification.AnTrace.Event
 import io.github.mikeyphw.autonexus.autonotification.AnTrace.Budget
 import io.github.mikeyphw.autonexus.termuxtasker.PinnedTargets
@@ -193,13 +194,25 @@ object AnShadeHooks {
                 val current = view.text
                 snapshot(Stage.SYSTEM_RECEIVED, Outcome.OBSERVED, group, name, source)
                 snapshot(Stage.SHADE_BEFORE, Outcome.OBSERVED, group, name, current)
-                if (!p.enabled || permit !== p || SystemClock.elapsedRealtime() > p.until) return
-                val change = AnSpanRestore.restore(source, current, bg)
-                if (change == null) { snapshot(Stage.SHADE_SKIPPED, Outcome.UNKNOWN, group, name, current); return }
+                fun skip(reason: Reason) = snapshot(Stage.SHADE_SKIPPED, Outcome.UNKNOWN, group, name, current, reason)
+                if (!p.enabled) { skip(Reason.POLICY_DISABLED); return }
+                if (permit !== p || SystemClock.elapsedRealtime() > p.until) { skip(Reason.POLICY_STALE); return }
+                val result = AnSpanRestore.evaluate(source, current, bg)
+                val change = result.change
+                if (change == null) { skip(result.reason); return }
                 // Reapply only reviewed spans to the same text; never touch extras, visibility or actions.
-                if (view.text !== current || a.sbn.get(content) !== sbn || a.showingPublic.getBoolean(row) || a.getState.invoke(bar) != 0) return
+                // A mutable TextView buffer can retain identity even when its characters changed.
+                if (view.text !== current || !change.text.toString().contentEquals(view.text) ||
+                    a.sbn.get(content) !== sbn || a.getSbn.invoke(entry) !== sbn ||
+                    a.privateLayout.get(row) !== content || a.publicLayout.get(row) === content ||
+                    a.sensitive.getBoolean(row) || a.hidden.getBoolean(row) || a.showingPublic.getBoolean(row) ||
+                    a.hiddenHeight.getBoolean(row) || a.groupChild.getBoolean(content) ||
+                    a.summary.getBoolean(row) || a.bundle.getBoolean(row) || a.getState.invoke(bar) != 0) {
+                    skip(Reason.REBOUND); return
+                }
+                if (permit !== p || SystemClock.elapsedRealtime() > p.until) { skip(Reason.POLICY_STALE); return }
                 view.text = change.text
-                snapshot(Stage.SHADE_AFTER, Outcome.RETURNED, group, name, view.text)
+                snapshot(Stage.SHADE_AFTER, Outcome.RETURNED, group, name, view.text, result.reason)
             }
             val bigTitle = expanded && extras.getCharSequence(Notification.EXTRA_TITLE_BIG) != null
             field(a.title, if (bigTitle) Notification.EXTRA_TITLE_BIG else Notification.EXTRA_TITLE, if (bigTitle) Field.BIG_TITLE else Field.TITLE)
@@ -210,7 +223,7 @@ object AnShadeHooks {
         apply(a.contracted, a.contractedChild, false)
         apply(a.expanded, a.expandedChild, true)
     }
-    private fun snapshot(stage: Stage, outcome: Outcome, group: Int, field: Field, value: CharSequence?) {
+    private fun snapshot(stage: Stage, outcome: Outcome, group: Int, field: Field, value: CharSequence?, reason: Reason = Reason.NONE) {
         if (group == 0) return
         val shape = when {
             value == null -> Shape.ABSENT
@@ -219,13 +232,13 @@ object AnShadeHooks {
             value is Spanned -> Shape.SPANNED
             else -> Shape.PLAIN
         }
-        emit(stage, outcome, group, field, shape, if (shape == Shape.SPANNED) AnSpanRestore.mask(value) else 0)
+        emit(stage, outcome, group, field, shape, if (shape == Shape.SPANNED) AnSpanRestore.mask(value) else 0, reason)
     }
-    private fun emit(stage: Stage, outcome: Outcome, group: Int = 0, field: Field = Field.NONE, shape: Shape = Shape.NONE, mask: Int = 0) {
+    private fun emit(stage: Stage, outcome: Outcome, group: Int = 0, field: Field = Field.NONE, shape: Shape = Shape.NONE, mask: Int = 0, reason: Reason = Reason.NONE) {
         try {
             val seq = events.next() ?: return
             val e = if (seq == AnTrace.MAX_EVENTS + 1) Event(Process.myPid(), instance, SystemClock.elapsedRealtime(), seq, 0, Stage.LIMIT, Outcome.UNKNOWN)
-                else Event(Process.myPid(), instance, SystemClock.elapsedRealtime(), seq, group, stage, outcome, field, shape, mask)
+                else Event(Process.myPid(), instance, SystemClock.elapsedRealtime(), seq, group, stage, outcome, field, shape, mask, reason = reason)
             if (e.valid()) XposedBridge.log(e.line())
         } catch (_: Throwable) { }
     }
