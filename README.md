@@ -36,7 +36,7 @@ The GitHub Actions `AutoNexus Android source gate` checks out the **exact PR HEA
 
 All repository changes must use the latest verified compatible native **Mikeyphw/devtool Launcher v3.1+** from current `main` (no Devtool commit pin): verify the named target feature branch, origin, immutable target HEAD/tree, every modified preimage blob, and the runtime launcher HEAD/tree/schema and payload identities dynamically; native validation, atomic commit, durable session, authorized push and PR/CI observation. Never replace native application with manual file copying, force-push, rebase, reset or discarded receipts. After `LAUNCHER_V3_COMMITTED`, resume the session rather than reapplying the package. See [Devtool delivery](docs/DEVTOOL_DELIVERY.md) and [validation](docs/VALIDATION.md).
 
-No root operations, permission grants, default SystemUI/system_server scope, Tasker bundle keys or automatic command replays are introduced. AN-F1-HTML adds one authenticated read-only boolean settings provider; explicit SystemUI scope and opt-in are both required, with default mutation OFF. Termux:Tasker TT-E1 is a separately scoped **UI-only** enhancement, not an IPC or shell behavior change. See [security](docs/SECURITY.md).
+No root operations, permission grants, system_server scope, Tasker bundle keys or automatic command replays are introduced. AN-F1-HTML adds one authenticated read-only boolean settings provider; SystemUI is advertised for manager discovery; explicit SystemUI scope and opt-in are both required, with default mutation OFF. Termux:Tasker TT-E1 is a separately scoped **UI-only** enhancement, not an IPC or shell behavior change. See [security](docs/SECURITY.md).
 
 ## Termux:Tasker TT-E2 — argument, script and result studios
 

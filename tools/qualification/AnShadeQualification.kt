@@ -29,7 +29,7 @@ private fun rich()=SpannedString(SpannableString(TEXT).apply {
 })
 private fun waitFor(message:String, cond:()->Boolean){val start=System.nanoTime();while(!cond()){check(System.nanoTime()-start<12_000_000_000L){message};Thread.sleep(20)}}
 private fun zip(vararg entries:Pair<String,String>)=ByteArrayOutputStream().also{out->ZipOutputStream(out).use{z->for((name,value)in entries){z.putNextEntry(ZipEntry(name));z.write(value.toByteArray());z.closeEntry()}}}.toByteArray()
-private fun models(vector:String){
+private fun models(vector:String,evidence:String?){
     val source=rich();val result=AnSpanRestore.restore(source,TEXT,0xff000000.toInt())?:error("No restore")
     val styled=result.text as Spanned
     check(styled.toString()==TEXT && result.restoredMask==15)
@@ -43,8 +43,32 @@ private fun models(vector:String){
     check(AnSpanRestore.contrastColor(0x80ff0000.toInt(),0xffffffff.toInt())==null)
     check(AnSpanRestore.plan(listOf(AnSpanRestore.Style(2,0,TEXT.length+1)),0,TEXT.length,null).isEmpty())
     check(AnSpanRestore.plan(List(129){AnSpanRestore.Style(2,0,1)},0,TEXT.length,null).isEmpty())
+    val mutable = SpannableStringBuilder(source)
+    val buffer = SpannableStringBuilder(TEXT)
+    check(AnSpanRestore.evaluate(mutable,buffer,0xff000000.toInt()).change?.restoredMask==15)
+    check(AnSpanRestore.mask(buffer)==0 && AnSpanRestore.mask(mutable)==15)
+    check(AnSpanRestore.evaluate(mutable,"different",null).reason==AnTrace.Reason.TEXT_MISMATCH)
+    check(AnSpanRestore.evaluate(mutable, StringBuilder(TEXT),null).reason==AnTrace.Reason.VISIBLE_TYPE)
+    check(AnSpanRestore.evaluate(TEXT,buffer,null).reason==AnTrace.Reason.SOURCE_NOT_SPANNED)
+    check(AnSpanRestore.evaluate(mutable,buffer,null).reason==AnTrace.Reason.COLOR_DEFERRED)
+    check(AnSpanRestore.evaluate(mutable,styled,null).reason==AnTrace.Reason.ALREADY_STYLED)
+    val crowded=SpannableStringBuilder(TEXT).apply { repeat(129){setSpan(UnderlineSpan(),0,1,33)} }
+    check(AnSpanRestore.evaluate(crowded,buffer,null).reason==AnTrace.Reason.SPAN_LIMIT_OR_RANGE)
+    val crowdedVisible=SpannableStringBuilder(TEXT).apply { repeat(128){setSpan(URLSpan(),0,1,33)} }
+    check(AnSpanRestore.evaluate(mutable,crowdedVisible,null).reason==AnTrace.Reason.SPAN_LIMIT_OR_RANGE)
+    val redOnly=SpannableStringBuilder(TEXT).apply{setSpan(ForegroundColorSpan(0xffff0000.toInt()),0,1,33)}
+    check(AnSpanRestore.evaluate(redOnly,buffer,null).reason==AnTrace.Reason.COLOR_UNSAFE)
+    println("AN_HTML_HF01_MUTABLE_BUFFER_PASS")
     println("AN_HTML_SPAN_MODEL_PASS")
     val e=AnTrace.Event(123,1,2,1,1,AnTrace.Stage.SYSTEM_RECEIVED,AnTrace.Outcome.OBSERVED,AnTrace.Field.TEXT,AnTrace.Shape.SPANNED,15)
+    val decision=e.copy(stage=AnTrace.Stage.SHADE_SKIPPED,outcome=AnTrace.Outcome.UNKNOWN,reason=AnTrace.Reason.TEXT_MISMATCH)
+    check(AnTrace.parse(decision.line())==decision && decision.line().contains("schema=2"))
+    check(AnTrace.parse(decision.line().replace("schema=2","schema=1"))==null)
+    check(AnTrace.parse(decision.line().replace("TEXT_MISMATCH","NONE"))==null)
+    check(AnTrace.parse(e.line()+" reason=TEXT_MISMATCH")==null)
+    check(!e.copy(reason=AnTrace.Reason.TEXT_MISMATCH).valid())
+    check(AnTrace.parse(e.line())==e)
+    println("AN_HTML_HF01_REASON_SCHEMA_PASS")
     val good=e.line();val invalid=good+" secret=private";val other=e.copy(mask=1).line()
     val archive=zip("log/verbose_a.log" to "prefix $good\n","log/modules_b.log" to good,"tombstones/x" to invalid,"../log/verbose_bad.log" to invalid)
     val report=AnEvidenceInput.review(ByteArrayInputStream(archive));check(report.events==listOf(e));check(report.duplicates==1&&report.rejected==0&&!report.incomplete)
@@ -59,9 +83,18 @@ private fun models(vector:String){
     println("AN_HTML_VECTOR_ACTUAL accepted=${actual.events.size} duplicates=${actual.duplicates} rejected=${actual.rejected} incomplete=${actual.incomplete}")
     check(actual.events.size==67 && actual.duplicates>=67 && actual.events.any{it.stage==AnTrace.Stage.POST&&it.mask==11})
     println("AN_HTML_ARCHIVE_MODEL_PASS")
+    if(evidence!=null) {
+        val report=File(evidence).inputStream().use(AnEvidenceInput::review)
+        check(report.events.size==212 && report.rejected==0 && report.duplicates==0 && !report.incomplete)
+        check(report.events.count{it.stage==AnTrace.Stage.SYSTEM_RECEIVED&&it.mask==11&&it.field in setOf(AnTrace.Field.TEXT,AnTrace.Field.BIG_TEXT)}==6)
+        check(report.events.count{it.stage==AnTrace.Stage.SHADE_BEFORE&&it.mask==0}==12)
+        check(report.events.count{it.stage==AnTrace.Stage.SHADE_SKIPPED}==8)
+        check(report.events.none{it.stage==AnTrace.Stage.SHADE_AFTER})
+        println("AN_HTML_HF01_OWNER_EVIDENCE_PASS 212 6 12 8 0")
+    }
 }
 fun main(args:Array<String>){
-    if(args[0]=="model"){models(args[1]);return}
+    if(args[0]=="model"){models(args[1],args.getOrNull(2));return}
     val mode=args[0];val system=AnSystemIdentity.target;val plugin=AnIdentity.target
     var callerPackages=arrayOf(system.pkg);var systemCert=File(args[2]).readBytes();val pluginCert=File(args[4]).readBytes()
     val pm=object:PackageManager(){
@@ -107,15 +140,20 @@ fun main(args:Array<String>){
     fun run(c:NotificationContentView){val p=XC_MethodHook.MethodHookParam(c,emptyArray());val result=Any();p.result=result;hook.afterHookedMethod(p);check(p.result===result&&!p.hasThrowable())}
     fun visible(c:NotificationContentView)=(c.mContractedWrapper as NotificationTemplateViewWrapper).mText.text
     val (_,c)=row();run(c);check(XposedBridge.logs.any{it.contains("SYSTEM_RECEIVED")&&it.contains("mask=15")});check(XposedBridge.logs.any{it.contains("SHADE_BEFORE")&&it.contains("mask=0")})
-    if(mode in setOf("disabled","spoof-provider","provider-error")){check(visible(c)==TEXT);check(XposedBridge.logs.none{it.contains("SHADE_AFTER")});println("AN_HTML_HOOK_PASS $mode");return}
+    if(mode in setOf("disabled","spoof-provider","provider-error")){check(visible(c)==TEXT);check(XposedBridge.logs.none{it.contains("SHADE_AFTER")});check(XposedBridge.logs.any{it.contains("reason=POLICY_DISABLED")});println("AN_HTML_HOOK_PASS $mode");return}
     check(visible(c).toString()==TEXT&&AnSpanRestore.mask(visible(c))==15);check(AnSpanRestore.mask((c.mExpandedWrapper as NotificationBigTextTemplateViewWrapper).mBigtext.text)==15)
     check(XposedBridge.logs.any{it.contains("SHADE_AFTER")&&it.contains("mask=15")});val before=visible(c);run(c);check(visible(c)===before)
     fun negative(setup:(ExpandableNotificationRow,NotificationContentView)->Unit){val(r,cc)=row();setup(r,cc);run(cc);check(visible(cc)==TEXT)}
     negative{r,_->r.mSensitive=true};negative{r,_->r.mSensitiveHiddenInGeneral=true};negative{r,_->r.mShowingPublic=true};negative{r,_->r.mHideSensitiveForIntrinsicHeight=true};negative{r,cc->r.mPublicLayout=cc};negative{r,_->r.mStatusBarStateController=StatusBarStateController(1)};negative{r,_->r.mIsSummaryWithChildren=true};negative{_,cc->cc.mIsChildInGroup=true};negative{r,_->r.mIsBundle=true}
     negative{r,_->r.mEntryAdapter=EntryAdapter(StatusBarNotification(plugin.pkg,300,UserHandle(0),Notification()))};negative{_,cc->cc.mSbn!!.notification.extras!!.putString("android.template","custom")};negative{_,cc->(cc.mContractedWrapper as NotificationTemplateViewWrapper).mText.parent=View()};negative{_,cc->cc.mContractedChild=View()}
     val(_,wrong)=row(pkg="other");run(wrong);check(visible(wrong)==TEXT);val(_,wrongUid)=row(uid=301);run(wrongUid);check(visible(wrongUid)==TEXT)
-    val(_,different)=row(visible="redacted");run(different);check(visible(different)=="redacted");val(_,plain)=row(source=TEXT);run(plain);check(visible(plain)==TEXT)
-    val(bg,cc)=row();bg.mShowNoBackground=true;run(cc);check(AnSpanRestore.mask(visible(cc))==7)
+    val(_,mutableRow)=row(source=SpannableStringBuilder(rich()),visible=SpannableStringBuilder(TEXT));run(mutableRow)
+    check(AnSpanRestore.mask(visible(mutableRow))==15)
+    check(AnSpanRestore.mask((mutableRow.mExpandedWrapper as NotificationBigTextTemplateViewWrapper).mBigtext.text)==15)
+    val(_,different)=row(visible="redacted");run(different);check(visible(different)=="redacted")
+    check(XposedBridge.logs.any{it.contains("reason=TEXT_MISMATCH")})
+    val(_,plain)=row(source=TEXT);run(plain);check(visible(plain)==TEXT)
+    val(bg,cc)=row();bg.mShowNoBackground=true;run(cc);check(AnSpanRestore.mask(visible(cc))==7);check(XposedBridge.logs.any{it.contains("reason=COLOR_DEFERRED")})
     SystemClock.time+=8000;val(_,expired)=row();run(expired);check(visible(expired)==TEXT)
     check(XposedBridge.logs.none{it.contains(TEXT)||it.contains("redacted")});println("AN_HTML_HOOK_PASS supported-and-negatives")
 }

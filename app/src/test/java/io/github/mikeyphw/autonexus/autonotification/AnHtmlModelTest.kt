@@ -32,6 +32,16 @@ class AnHtmlModelTest {
         val bad = AnEvidenceInput.review(archive("../log/modules_test.log" to event.line()))
         assertTrue(bad.events.isEmpty()); assertTrue(bad.incomplete)
     }
+    @Test fun reasonSchemaIsClosedAndLegacyCompatible() {
+        val decision = event.copy(stage=AnTrace.Stage.SHADE_SKIPPED, outcome=AnTrace.Outcome.UNKNOWN,
+            reason=AnTrace.Reason.VISIBLE_TYPE)
+        assertEquals(decision, AnTrace.parse(decision.line()))
+        assertEquals(event, AnTrace.parse(event.line()))
+        assertNull(AnTrace.parse(decision.line().replace("schema=2", "schema=1")))
+        assertNull(AnTrace.parse(decision.line().replace("VISIBLE_TYPE", "NONE")))
+        assertNull(AnTrace.parse(event.line()+" reason=VISIBLE_TYPE"))
+        assertFalse(event.copy(reason=AnTrace.Reason.VISIBLE_TYPE).valid())
+    }
     @Test fun reviewedMissingFamiliesAndContrastOnly() {
         val source = listOf(AnSpanRestore.Style(1, 0, 2, 1), AnSpanRestore.Style(2, 2, 4),
             AnSpanRestore.Style(8, 0, 4, 0xffff0000.toInt()))

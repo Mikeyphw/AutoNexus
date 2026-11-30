@@ -82,7 +82,7 @@ class TermuxTaskerContractTests(unittest.TestCase):
         scope=ET.parse(ROOT/'app/src/main/res/values/arrays.xml').getroot()
         items=[i.text for i in scope.find("string-array[@name='xposed_scope']").findall('item')]
         self.assertEqual(['com.joaomgcd.autonotification','com.joaomgcd.autoinput',
-                          'com.joaomgcd.autotools','com.termux.tasker','net.dinglisch.android.taskerm','com.termux'],items)
+                          'com.joaomgcd.autotools','com.termux.tasker','net.dinglisch.android.taskerm','com.termux','com.android.systemui'],items)
 
     def test_no_other_domain_hook_enabled(self):
         s=read(JAVA+'core/RuntimeGate.kt')
