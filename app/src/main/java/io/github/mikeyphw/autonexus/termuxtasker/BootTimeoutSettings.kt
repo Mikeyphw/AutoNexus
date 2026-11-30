@@ -34,10 +34,12 @@ object BootTimeoutSettings {
         val prefs = device(context)
         val map = prefs.all
         if (map.isNotEmpty()) decodeMap(map) // corrupt device policy never falls back to old opt-in
-        else if (context.getSystemService(UserManager::class.java)?.isUserUnlocked != true) null
+        else if (context.isDeviceProtectedStorage ||
+            context.getSystemService(UserManager::class.java)?.isUserUnlocked != true) null
         else {
-            val legacy = context.createCredentialProtectedStorageContext()
-                .getSharedPreferences(PREFS, Context.MODE_PRIVATE).all
+            // The normal application context is credential-protected. Never
+            // mistake device storage for the legacy policy or use hidden APIs.
+            val legacy = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).all
             val value = if (legacy.isEmpty()) BootTimeoutPolicy.Settings() else decodeMap(legacy)
             value?.takeIf { store(prefs, it) } // publish complete policy or remain unavailable
         }
