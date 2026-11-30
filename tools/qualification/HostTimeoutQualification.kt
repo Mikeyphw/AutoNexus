@@ -12,7 +12,7 @@ fun main() {
     fun plan(cache: HostTimeoutTransaction.Cached? = c, now: Long = 101000L,
              id: Int = 7, key: String? = "Plugin7", sec: Int = 10, hint: Int? = 10000,
              target: Boolean = true, frame: Boolean = true, waiting: Boolean = false) =
-        tx.plan(cache, now, id, key, sec, hint, target, frame, waiting)
+        tx.evaluate(cache, now, id, key, sec, hint, target, frame, waiting).plan
     expect(plan()?.effectiveSeconds == 70)
     expect(plan()?.effectiveHintMs == 70000)
     expect(plan()?.originalHintMs == 10000)
@@ -40,6 +40,15 @@ fun main() {
     expect(plan(cache=c.copy(settings=on.copy(extraSeconds=0))) == null)
     expect(plan(cache=c.copy(settings=on.copy(extraSeconds=601))) == null)
     expect(plan(cache=c.copy(settings=on.copy(bootWindowSeconds=1801))) == null)
+    fun why(cache:HostTimeoutTransaction.Cached?, now:Long=101000L, hint:Int?=10000, unavailable:Outcome=Outcome.CACHE_UNINITIALIZED)=
+        tx.evaluate(cache,now,7,"Plugin7",10,hint,true,true,false,unavailable).reason
+    expect(why(null)==Outcome.CACHE_UNINITIALIZED)
+    expect(why(null,unavailable=Outcome.PROVIDER_ERROR)==Outcome.PROVIDER_ERROR)
+    expect(why(c,105001)==Outcome.CACHE_STALE)
+    expect(why(c.copy(settings=on.copy(enabled=false)))==Outcome.POLICY_DISABLED)
+    expect(why(c,hint=null)==Outcome.HINT_MISMATCH)
+    expect(why(c.copy(measuredMs=299999),300000)==Outcome.POLICY_WINDOW_EXPIRED)
+    expect(why(c)==Outcome.EXTENDED)
     println("PASS paired timeout boundary: $cases cases")
     val boot = 1795920000000L
     fun evt(process: TraceProtocol.Process, phase: Phase, result: Outcome, t: Long, seq: Long=7L,

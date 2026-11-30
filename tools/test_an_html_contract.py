@@ -57,8 +57,8 @@ class ShadeContract(unittest.TestCase):
         self.assertNotIn('URLSpan(', model)
 
     def test_archive_streaming_and_dedup(self):
-        source = (AN / 'AnEvidenceInput.kt').read_text()
-        for guard in ('ZipInputStream(source)', 'ZIP_COMPRESSED_MAX', 'ZIP_EXPANDED_MAX', 'ZIP_LOG_MAX', 'ZIP_ENTRY_MAX', 'ZIP_LINE_MAX', 'Duplicate log member', 'allowExactDuplicates = zip'):
+        source = (AN.parent / 'diagnostics/BoundedTraceInput.kt').read_text() + (AN / 'AnEvidenceInput.kt').read_text()
+        for guard in ('ZipInputStream(source)', 'ZIP_COMPRESSED_MAX', 'ZIP_EXPANDED_MAX', 'ZIP_LOG_MAX', 'ZIP_ENTRY_MAX', 'ZIP_LINE_MAX', 'Duplicate log member', 'allowExactDuplicates = scan.zip'):
             self.assertIn(guard, source)
         self.assertNotIn('FileOutputStream', source)
         self.assertNotIn('extractTo', source)

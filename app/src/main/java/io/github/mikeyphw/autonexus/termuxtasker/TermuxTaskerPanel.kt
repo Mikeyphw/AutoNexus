@@ -5,7 +5,6 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.UserManager
 import android.net.Uri
-import java.io.ByteArrayOutputStream
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -47,7 +46,7 @@ fun TermuxTaskerPanel() {
     val scope = rememberCoroutineScope()
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
-            importStatus = "Reading selected LSPosed text or boot collector tt_trace.tsv, without storing raw lines..."
+            importStatus = "Reading selected Vector ZIP, LSPosed text or boot collector tt_trace.tsv, without storing raw lines..."
             val result = withContext(Dispatchers.IO) { readSelectedEvidence(context, uri) }
             if (result == null) {
                 imported = null
@@ -109,17 +108,20 @@ fun TermuxTaskerPanel() {
             Text("TT-F0 · opt-in trace evidence", style = MaterialTheme.typography.titleMedium)
             Text("Select an existing LSPosed log export yourself. Only matching AutoNexus TT_TRACE " +
                  "enum events and numeric timing metadata are summarized. Raw lines, scripts, arguments and output are never retained or exported.")
-            OutlinedButton(onClick = { importer.launch(arrayOf("text/*", "application/octet-stream")) }) {
-                Text("Import exported TT_TRACE log (read-only)")
+            OutlinedButton(onClick = { importer.launch(arrayOf("text/*", "application/zip", "application/octet-stream")) }) {
+                Text("Import Vector ZIP or TT_TRACE log (read-only)")
             }
             Text(importStatus, style = MaterialTheme.typography.bodySmall)
             imported?.let { report ->
                 Text("Accepted ${report.acceptedEvents} / inspected ${report.inspectedLines}; " +
-                     "invalid ${report.rejectedTraceLines}; timestamped ${report.timedEvents.size}; incomplete ${report.truncated}.")
+                     "invalid ${report.rejectedTraceLines}; duplicates ${report.duplicates}; timestamped ${report.timedEvents.size}; incomplete ${report.truncated}.")
                 Text("Plugin background records: ${report.backgroundEvents}; " +
                      "plugin main-process records: ${report.editorEvents}.")
                 Text(report.interpretation(), fontWeight = FontWeight.SemiBold)
                 Text("Tasker host records: ${report.hostEvents}; Termux service records: ${report.termuxEvents}. Legacy and linked records may overlap.")
+                report.timedEvents.filter { it.phase in setOf(TraceProtocol.Phase.HOST_POLICY, TraceProtocol.Phase.HOST_SETTINGS) }.takeLast(20).forEach { event ->
+                    Text("${event.phase.name}: ${event.outcome.name}" + (event.hostId?.let { " · host $it" } ?: ""), style = MaterialTheme.typography.bodySmall)
+                }
                 report.timedEvents.filter { it.timeout != null }.take(20).forEach { event ->
                     event.timeout?.let { Text("Host ${event.hostId} deadline: ${it.originalSeconds}s → ${it.effectiveSeconds}s (${event.outcome.name})") }
                 }
@@ -153,11 +155,11 @@ fun TermuxTaskerPanel() {
             Text("Boot-readiness · user-confirmed", fontWeight = FontWeight.SemiBold)
             Text(BootReadinessPolicy.explanation)
             Text(BootReadinessPolicy.taskerInstructions)
-            Text("The observed boot race is still uncorrelated to a specific failed IPC request. " +
+            Text("A linked boot trace showed a receiver arriving after the original Tasker deadline; the cause of a missed extension is not yet proven. " +
                  "No automatic replay or shell execution is enabled. The boot timeout setting does not make the device ready.",
                  style = MaterialTheme.typography.bodySmall)
             Text("The editor changes a Tasker action only after explicit Save. No IPC repair, " +
-                 "new Tasker bundle keys, SystemUI scope, root execution or permission bypass. The opt-in host timeout uses the existing timeout hint only.",
+                 "new Tasker bundle keys, additional Termux:Tasker scope, root execution or permission bypass. The opt-in host timeout uses the existing timeout hint only.",
                  style = MaterialTheme.typography.bodySmall)
         }
     }
@@ -202,27 +204,7 @@ private object Readiness {
  * bytes. A clipped file cannot support a conclusive negative observation.
  */
 private fun readSelectedEvidence(context: Context, uri: Uri): TraceEvidence.Snapshot? = try {
-    context.contentResolver.openInputStream(uri)?.use { input ->
-        val buffer = ByteArray(8192)
-        val captured = ByteArrayOutputStream()
-        var clipped = false
-        while (true) {
-            val n = input.read(buffer)
-            if (n < 0) break
-            val remaining = TraceEvidence.MAX_IMPORT_BYTES - captured.size()
-            if (n > remaining) {
-                if (remaining > 0) captured.write(buffer, 0, remaining)
-                clipped = true
-                break
-            }
-            captured.write(buffer, 0, n)
-            if (captured.size() == TraceEvidence.MAX_IMPORT_BYTES) {
-                clipped = input.read() != -1
-                break
-            }
-        }
-        TraceEvidence.analyze(captured.toString(Charsets.UTF_8.name()).lineSequence(), clipped)
-    }
+    context.contentResolver.openInputStream(uri)?.use(TtEvidenceInput::review)
 } catch (_: Exception) { null }
 
 

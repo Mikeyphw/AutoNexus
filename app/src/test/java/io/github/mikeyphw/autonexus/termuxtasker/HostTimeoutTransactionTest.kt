@@ -8,7 +8,7 @@ class HostTimeoutTransactionTest {
     private fun plan(seconds: Int = 10, hint: Int? = seconds * 1000,
                      now: Long = 101000, target: Boolean = true, waiting: Boolean = false,
                      settings: HostTimeoutTransaction.Cached? = cache) =
-        HostTimeoutTransaction.plan(settings, now, 7, "Plugin7", seconds, hint, target, true, waiting)
+        HostTimeoutTransaction.evaluate(settings, now, 7, "Plugin7", seconds, hint, target, true, waiting).plan
     @Test fun extendsOnlyPairedFiniteWait() {
         assertEquals(70,plan()!!.effectiveSeconds)
         assertEquals(70000,plan()!!.effectiveHintMs)

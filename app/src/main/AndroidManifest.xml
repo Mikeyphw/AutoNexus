@@ -25,7 +25,7 @@
             android:authorities="io.github.mikeyphw.autonexus.boot_timeout"
             android:exported="true"
             android:grantUriPermissions="false"
-            android:directBootAware="false" />
+            android:directBootAware="true" />
         <provider
             android:name=".autonotification.AnRestoreSettingsProvider"
             android:authorities="io.github.mikeyphw.autonexus.an_restore"

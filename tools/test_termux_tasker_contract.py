@@ -69,7 +69,7 @@ class TermuxTaskerContractTests(unittest.TestCase):
             '{http://schemas.android.com/apk/res/android}authorities': 'io.github.mikeyphw.autonexus.boot_timeout',
             '{http://schemas.android.com/apk/res/android}exported': 'true',
             '{http://schemas.android.com/apk/res/android}grantUriPermissions': 'false',
-            '{http://schemas.android.com/apk/res/android}directBootAware': 'false'}, {'{http://schemas.android.com/apk/res/android}name': '.autonotification.AnRestoreSettingsProvider',
+            '{http://schemas.android.com/apk/res/android}directBootAware': 'true'}, {'{http://schemas.android.com/apk/res/android}name': '.autonotification.AnRestoreSettingsProvider',
             '{http://schemas.android.com/apk/res/android}authorities': 'io.github.mikeyphw.autonexus.an_restore',
             '{http://schemas.android.com/apk/res/android}exported': 'true',
             '{http://schemas.android.com/apk/res/android}grantUriPermissions': 'false',
@@ -83,6 +83,19 @@ class TermuxTaskerContractTests(unittest.TestCase):
         items=[i.text for i in scope.find("string-array[@name='xposed_scope']").findall('item')]
         self.assertEqual(['com.joaomgcd.autonotification','com.joaomgcd.autoinput',
                           'com.joaomgcd.autotools','com.termux.tasker','net.dinglisch.android.taskerm','com.termux','com.android.systemui'],items)
+
+    def test_direct_boot_policy_uses_public_context_api(self):
+        source=read(JAVA+'termuxtasker/BootTimeoutSettings.kt')
+        fixture=read('tools/qualification/host_hook_fixture.py')
+        hidden='createCredential'+'ProtectedStorageContext'
+        self.assertNotIn(hidden,source)
+        self.assertNotIn(hidden,fixture)
+        self.assertIn('context.isDeviceProtectedStorage ||',source)
+        self.assertIn('?.isUserUnlocked != true',source)
+        self.assertLess(source.index('if (map.isNotEmpty()) decodeMap(map)'),
+                        source.index('context.isDeviceProtectedStorage ||'))
+        self.assertLess(source.index('context.isDeviceProtectedStorage ||'),
+                        source.index('context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)'))
 
     def test_no_other_domain_hook_enabled(self):
         s=read(JAVA+'core/RuntimeGate.kt')
