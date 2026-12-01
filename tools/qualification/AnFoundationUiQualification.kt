@@ -164,7 +164,7 @@ private fun ui() {
     generic.preferenceScreen.addPreference(option);generic.preferenceScreen.addPreference(unavailable)
     AnEnhancedEditor.open(generic);val screen=AlertDialog.latest()
     check(screen.theme==android.R.style.Theme_Material_Light_Dialog_Alert)
-    check(views(screen.content).filterIsInstance<Button>().none { it.text.toString().contains("fixture",true) || it.text.toString().contains("native transaction",true) || it.text.toString().contains("native Query",true) || it.text.toString().contains("Service health",true) })
+    check(views(screen.content).filterIsInstance<Button>().none { it.text.toString().contains("fixture",true) || it.text.toString().contains("native transaction",true) })
     check(!views(screen.content).filterIsInstance<Button>().single{it.text=="Disabled option"}.isEnabled)
     val search=views(screen.content).filterIsInstance<EditText>().single();search.setText("Use HTML")
     check(views(screen.content).filterIsInstance<Button>().none{it.text=="Notification title"})
@@ -347,15 +347,15 @@ fun main(args: Array<String>) {
     val mode=args[2]
     val fault=mode.removePrefix("editor-rollback-").toIntOrNull()
     if(fault!=null) XposedBridge.failAt=fault
-    if(mode=="preset-rollback") XposedBridge.failAt=9
+    if(mode=="preset-rollback") XposedBridge.failAt=44
     XposedBridge.hooks.getValue(Application::class.java.getDeclaredMethod("attach", Context::class.java)).afterHookedMethod(XC_MethodHook.MethodHookParam(app, arrayOf(context)))
     if(mode in setOf("wrong-version","policy-disabled")) {
         Thread.sleep(300);check(XposedBridge.hooks.size==1 && app.callbacks==null);println("AN_FOUNDATION_ADMISSION_REFUSED $mode");return
     }
-    val expected=if(fault!=null) fault else 9
+    val expected=if(fault!=null) fault else 44
     repeat(200) { if(XposedBridge.registrations.get()<expected) Thread.sleep(10) }
     Thread.sleep(50)
-    val hooks=XposedBridge.hooks.toMap()
+    val hooks=XposedBridge.hooks.toMap().filterKeys { it.declaringClass == Application::class.java || it.declaringClass.name in setOf("com.joaomgcd.common.tasker.PreferenceActivitySingle", "com.joaomgcd.common.billing.PreferenceActivitySingleInAppFullVersion", "com.joaomgcd.autonotification.activity.ActivityConfigNotify") }
     val names=setOf("attach","finishWithTaskerIntent","doForPref","getTaskerIntentFromValues","cancelAndFinish","setResultOkAndFinish","onCreateOptionsMenu","onOptionsItemSelected","onActivityResult")
     if(fault!=null) { check(hooks.keys.map{it.name}.toSet()==setOf("attach"));check(!AnPresetTransfer.available);println("AN_FOUNDATION_EDITOR_ROLLBACK_PASS $fault");return }
     if(mode=="preset-rollback") { check(hooks.keys.map{it.name}.toSet()==names-"onActivityResult");check(!AnPresetTransfer.available);println("AN_FOUNDATION_PRESET_ROLLBACK_PASS");return }

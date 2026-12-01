@@ -31,6 +31,12 @@ import android.content.res.Configuration
 import java.lang.reflect.Method
 import java.util.IdentityHashMap
 import org.json.JSONObject
+import android.app.NotificationManager
+import android.content.ComponentName
+import android.provider.Settings
+import android.service.notification.NotificationListenerService
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.view.accessibility.AccessibilityManager
 
 /** In-process UI; no new Tasker bundle or sidecar. Native preference dialogs retain all target callbacks. */
 @Suppress("DEPRECATION")
@@ -342,7 +348,7 @@ internal object AnEnhancedEditor {
         AnDraftLifecycle.invalidateNativeResult(activity)
         return false
     }
-    fun open(activity: PreferenceActivity) {
+    fun open(activity: PreferenceActivity, health: AnHealth = AnFullHooks.health) {
         val family = AnEditorModel.family(activity.javaClass.name) ?: return
         if (AnDraftLifecycle.lostDraft(activity)) return warnLost(activity)
         val root = activity.preferenceScreen ?: return
@@ -651,6 +657,16 @@ internal object AnEnhancedEditor {
             }
         }
         button(activity, content, "Simulated preview / field inspector") { preview(activity, family, inventory, drafts) }
+        button(activity, content, "Service health / channels / tiles") { diagnostics(activity, health, inventory) }
+        if (family in setOf("Intercept", "Intercept event", "Actions", "Reply", "Query", "Snooze", "Block")) {
+            button(activity, content, "Filter sample and explanation") { filterSample(activity, family, inventory, drafts) }
+        }
+        if (family in setOf("Block", "Snooze")) button(activity, content, "Stored rule inspection") { storedRules(activity, health) }
+        if (family == "Query") {
+            button(activity, content, "Native Query variables and provenance") { variableSuggestions(activity, health) }
+            button(activity, content, "Redacted native Query JSON tree") { queryPreviewPanel(activity, health) }
+        }
+
         search.addTextChangedListener(watcher { page = 0; render() })
         render()
         val main = builder(activity).setView(scroll(activity, content)).setNegativeButton("Original editor", null)
@@ -855,5 +871,352 @@ internal object AnEnhancedEditor {
                 status.text = "Original field changed, is unavailable, or the draft limit was exceeded. No changes staged."
             } else { dialog.dismiss(); refreshed() }
         }
+    }
+    private fun queryConfig(activity: PreferenceActivity): Pair<String, Boolean>? = try {
+        check(AnEditorModel.family(activity.javaClass.name) == "Query" && AnDraftLifecycle.isResumed(activity))
+        val inventory = entries(activity.preferenceScreen ?: error("missing native hierarchy")) ?: error("invalid hierarchy")
+        val marker = inventory.single { it.key == "TextNames" }.preference as EditTextPreference
+        val json = inventory.single { it.key == "GetAsJson" }.preference as CheckBoxPreference
+        val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
+        check(marker.javaClass == EditTextPreference::class.java && json.javaClass == CheckBoxPreference::class.java)
+        check(prefs.contains("TextNames") && prefs.contains("GetAsJson"))
+        val selector = prefs.getString("TextNames", null) ?: error("missing selector")
+        val enabled = prefs.getBoolean("GetAsJson", false)
+        check(selector.length == 40 && marker.text == selector && json.isChecked == enabled)
+        selector to enabled
+    } catch (_: Exception) { null }
+
+    private fun storedRules(activity: PreferenceActivity, health: AnHealth) {
+        val content = column(activity)
+        val family = AnEditorModel.family(activity.javaClass.name)
+        text(activity, content, "Saved Block rule scope and conflict inspection", true)
+        text(activity, content, "Original v3 Block database, read only. Exact-key lookup detects duplicates and inconsistent flags. Compare a synthetic notification against the stored predicates; never execute a rule or regex. Unsupported expressions remain unknown. Snooze selects current or already-snoozed notifications at execution time; there is no Snooze catalog in this database.")
+        fun sampleField(label: String, limit: Int) = EditText(themed(activity)).apply { hint = label; setSingleLine(true); filters = arrayOf(InputFilter.LengthFilter(limit)); content.addView(this) }
+        val input = sampleField("Literal Android package, e.g. com.example.app",255)
+        val title = sampleField("Synthetic title (blank = not supplied)",2048)
+        val body = sampleField("Synthetic text (blank = not supplied)",2048)
+        val id = sampleField("Synthetic integer notification ID (optional)",11)
+        val priority = sampleField("Synthetic priority -2 to 2 (optional)",2)
+        val nativeReport = text(activity, content, "")
+        fun refreshNative() {
+            val native = health.snapshot()
+            nativeReport.text = if (!native.ruleObserverReady) "Native stored-rule/Snooze observer unavailable." else native.ruleObservations.joinToString("\n") {
+                "${it.boundary.label}: ${it.accepted} true, ${it.rejected} false, ${it.unknown} unavailable."
+            } + "\nProcess-local invocation counts only; not sample-specific and not proof of downstream effects."
+        }
+        refreshNative()
+        button(activity, content, "Refresh native rule observations") { refreshNative() }
+        val report = text(activity, content, "Enter the package to inspect. For Snooze, enter a sample that the proposed action would select; this does not resolve Tasker variables or prove that selection.")
+        lateinit var panel: AlertDialog
+        fun inputs() = listOf(input,title,body,id,priority).map { it.text.toString() }
+        fun inspect(exact: Boolean, compare: Boolean = false) {
+            val fields = inputs()
+            val pkg = fields[0]
+            if (!AnBlockRuleInspection.literalPackage(pkg)) { report.text = "Enter one literal package, not a variable, app label, regex or list."; return }
+            val sample = if (!compare) null else {
+                val number = fields[3].toIntOrNull(); val level = fields[4].toIntOrNull()
+                if (fields[3].isNotEmpty() && number == null || fields[4].isNotEmpty() && (level == null || level !in -2..2)) { report.text = "Use a valid integer ID and priority -2 to 2."; return }
+                AnBlockRuleInspection.Sample(fields[1].takeIf { it.isNotEmpty() },fields[2].takeIf { it.isNotEmpty() },number,level)
+            }
+            report.text = "Inspecting original read-only database…"
+            if (!AnBlockRuleInspection.request(activity, pkg, exact, sample) { _, result ->
+                    if (panel.isShowing && inputs() == fields) report.text = when (result.status) {
+                        AnBlockRuleInspection.Status.UNAVAILABLE -> "Stored rule inspection unavailable; no conclusion about conflicts."
+                        AnBlockRuleInspection.Status.TIMED_OUT -> "Inspection timed out; no conclusion about conflicts."
+                        else -> buildString {
+                            append("${if (result.status == AnBlockRuleInspection.Status.TRUNCATED) "Partial result (first 64)" else "Completed bounded ${if (exact) "exact-key lookup" else "global scan"}"}: ${result.examined} rows.\n")
+                            append("Exact stored key: ${result.exactBlocked} active, ${result.exactUnblocked} inactive, ${result.exactUnknown} unknown flag.\n")
+                            append("Exact-key rows with additional stored restrictions: ${result.exactConstrained}; empty or unknown package keys in sample: ${result.emptyOrUnknownKey}.\n")
+                            if (exact) append("${result.impact.description}. An inactive flag is not an allow rule.\n") else append("Global sample only; use exact-key inspection to establish presence or absence.\n")
+                            if (compare) {
+                                result.predicates?.let { append("Title: ${it.title}; text: ${it.text}; ID: ${it.id}; priority: ${it.priority}.\n") }
+                                append(result.witness.label + ".\n")
+                                if (family == "Snooze") append(if (result.witness == AnBlockRuleInspection.Witness.MATCH) "Potential Block/Snooze overlap IF the Snooze action selects this same sample. " else "No broader Snooze overlap conclusion. ")
+                                append("This is a bounded synthetic comparison, not a live decision, stored Tasker action enumeration, or proof of runtime effects.")
+                            }
+                        }
+                    }
+                }) report.text = "Inspection refused: foreground editor or request slot unavailable."
+        }
+        button(activity, content, "Inspect exact package rule") { inspect(true) }
+        button(activity, content, "Compare synthetic sample") { inspect(true, true) }
+        button(activity, content, "Inspect bounded global sample") { inspect(false) }
+        panel = builder(activity).setTitle("Stored Block rule keys").setView(scroll(activity, content)).setPositiveButton("Close", null).create()
+        panel.show()
+    }
+    private fun filterSample(activity: PreferenceActivity, family: String, entries: List<Entry>, drafts: AnDraftSession) {
+        val content = column(activity)
+        text(activity, content, "Synthetic samples only. Literal estimates are not native match traces. Regex is syntax-checked, never executed here; variables remain unresolved.")
+        val current = currentText(activity)
+        val pending = drafts.snapshot().associateBy { it.key }
+        fun read(key: String): String {
+            val staged = pending[key]
+            if (staged != null && drafts.state(staged, current) == AnDraftSession.State.PENDING) return staged.draft
+            return entries.singleOrNull { it.key == key }?.preference?.let(::value).orEmpty()
+        }
+        fun flag(key: String) = (entries.singleOrNull { it.key == key }?.preference as? CheckBoxPreference)?.isChecked == true
+        text(activity, content, "Uses staged text when its original value is unchanged, and current original flags. Unfinished forms and stale drafts are not simulated.")
+        val filters = if (family == "Query") listOf("App name" to "QueryAppName", "Package" to "QueryAppPackage", "Title" to "QueryTitle", "Text" to "QueryText") else
+            listOf("App name" to "App", "Package" to "PackageName", "Title" to "Title", "Text" to "Text", "Category" to "CategoryName", "Button" to "ButtonText")
+        val inputs = filters.filter { (_, key) -> entries.any { it.key == key } }.map { (label, key) ->
+            text(activity, content, "$label · configured ${read(key).take(160)}")
+            key to EditText(themed(activity)).apply { hint = "Synthetic $label"; this.filters = arrayOf(InputFilter.LengthFilter(2048)); content.addView(this) }
+        }
+        val result = text(activity, content, "")
+        button(activity, content, "Evaluate sample") {
+            result.text = inputs.joinToString("\n") { (key, input) ->
+                val suffix = when (key) { "PackageName" -> "Package"; "CategoryName" -> "CategoryName"; else -> key }
+                val match = AnAuthoringTools.literalFilter(read(key), input.text.toString(), flag("Exact$suffix"), flag("Caseinsensitive$suffix"), flag("Invert$suffix"), flag("Regex$suffix") || family == "Query" && flag("UseRegex"))
+                "$key: ${match.name}"
+            } + "\nAggregate native decision: not observed. Other app/category/state filters may apply."
+        }
+        builder(activity).setTitle("Filter explanation").setView(scroll(activity, content)).setPositiveButton("Close", null).show()
+    }
+    private fun variableSuggestions(activity: PreferenceActivity, health: AnHealth) {
+        val content = column(activity)
+        text(activity, content, "Original editor variable suggestions, not observed Query outputs. No notification query is run.")
+        val values = try {
+            val owner = Class.forName("com.joaomgcd.common.tasker.PreferenceActivitySingle", false, activity.javaClass.classLoader)
+            val method = owner.getDeclaredMethod("getRelevantVariableListToShowInTag")
+            check(method.returnType == Array<String>::class.java)
+            (method.invoke(activity) as? Array<*>)?.filterIsInstance<String>()?.take(256).orEmpty()
+        } catch (_: Throwable) { emptyList() }
+        val snapshot = health.snapshot()
+        val observed = snapshot.query
+        text(activity, content, observed?.let { "Most recent observed process-wide Query output: ${it.fields} map entries; ${it.scalar} scalar, ${it.array} array/list, ${it.other} other${if (it.truncated) " (first 256 inspected)" else ""}. Only fixed APK-proven variable names and counts retained; not attributed to this action." } ?: "No native Query output observed yet.")
+        observed?.known?.forEach { output ->
+            val label = if (output.name == "anjson") "%anjson" else "%${output.name}(<index>)"
+            text(activity, content, "$label · ${output.entries} observed entries (${output.scalar} scalar, ${output.array} array/list, ${output.other} other)")
+        }
+        val selection = snapshot.querySelection
+        if (selection != null) {
+            text(activity, content, "Native Query selection · candidates ${selection.candidates ?: "unknown"} · selected ${selection.selected ?: "unknown"} · excluded ${selection.excluded ?: "unknown"}", true)
+            text(activity, content, "Filtering enabled: ${selection.filtering ?: "unknown"}; configured criteria: ${selection.criteria.joinToString { it.name }.ifEmpty { "none observed" }}. Group-context rejections: ${selection.groupRejected ?: "unknown"}.")
+            text(activity, content, if (selection.complete && selection.boundToOutput) "Exact stored selection and stable membership bound to this serialization." else "Incomplete selection witness; exclusion attribution unavailable.")
+        } else text(activity, content, "No current selection witness bound to this Query output.")
+        val provenance = snapshot.queryProvenance
+        if (provenance != null) {
+            text(activity, content, "Native serializer routes observed during the most recent Query", true)
+            for (route in provenance.routes) {
+                text(activity, content, "${route.route.description} · ${route.successfulCalls} normal returns · ${route.unavailable} unavailable/exception${route.inputElements?.let { " · $it input elements" } ?: ""}")
+                if (route.route == AnQueryTrace.Route.JSON) text(activity, content, if (route.outputIdentityConfirmed) "Encoder result is the same object in the final %anjson entry." else "Final JSON assignment not identity-confirmed.")
+                else if (route.route != AnQueryTrace.Route.INTERNAL_ACTIONS) text(activity, content, "${route.sourceMatchedCalls} calls received the identical native extraction-getter array. Remaining calls have no source identity proof. ${route.selectedSourceCalls} bound to selected notifications; ${route.customMappingCalls} custom mapping observations.")
+            }
+            text(activity, content, "JSON selection identity: ${provenance.jsonSelectionBound}; internal-action list identity: ${provenance.internalActionListBound}; internal builds: ${provenance.internalBuildCalls}; unbound custom mappings: ${provenance.customUnknownCalls}.")
+            if (provenance.routes.isEmpty()) text(activity, content, "No allowlisted serializer route observed in this invocation.")
+            if (provenance.truncated) text(activity, content, "Route observation limited to 64 calls.")
+            text(activity, content, "Input counts are not returned-variable counts. Getter identity establishes the native extraction route, not the origin of every element. JSON assignment identity does not establish JSON contents, extras or redaction state.")
+        } else text(activity, content, "Native serializer route observation unavailable or not yet captured.")
+        snapshot.queryFields?.let { fields ->
+            text(activity, content, "Per-field native Android source attribution", true)
+            text(activity, content, "${fields.rows.count { it.state == AnQueryFieldTrace.State.CONFIRMED }} / ${fields.rows.size} observed fields or elements identity-confirmed; ${fields.unattributedMapEntries ?: "unknown"} map entries unattributed. ${if(fields.truncated) "Bound exceeded; definitive assignments refused." else ""}")
+            fields.rows.take(128).forEach { row ->
+                val label = if(row.route == "CUSTOM_INDEX") "Custom output element ${row.element}" else "%${row.variable}${row.element?.let { "[$it]" } ?: ""}"
+                text(activity, content, "Notification ${row.notification} · $label · ${row.route} · ${row.state.name} · ${row.assignments} assignments\n${row.getter} → ${row.androidSource}\nObserved branch: ${row.branch.name}")
+                row.nested?.let { nested ->
+                    text(activity,content,"Nested native extras: ${nested.leaves.count { it.confirmed }} / ${nested.leaves.size} primitive leaves confirmed at native Gson output; ${nested.excludedRootEntries} root entries excluded. Ordinal paths only.")
+                    nested.leaves.take(32).forEach { leaf -> text(activity,content,"${leaf.path} · ${leaf.kind.name} · ${if(leaf.confirmed) "CONFIRMED" else "UNKNOWN"}") }
+                    if(nested.leaves.size>32) text(activity,content,"First 32 nested leaves shown.")
+                }
+            }
+            if(fields.rows.size > 128) text(activity,content,"First 128 observed rows shown.")
+            text(activity,content,"Source families describe the reviewed APK. Observed branch labels require the exact getter, source object and serialized result identity. Cache hits do not establish cache population; transformed or ambiguous paths remain unknown. View identities and notification values are not retained.")
+        } ?: text(activity,content,"Per-field provenance unavailable without a stable native selection and observer set.")
+        if (observed != null) text(activity, content, "Output values, JSON contents and user-defined variable names are intentionally not captured. Absence from this bounded sample is not evidence that a variable was never returned.")
+        if (values.isEmpty()) text(activity, content, "No native suggestions available.")
+        else values.forEach { text(activity, content, it.take(160)) }
+        builder(activity).setTitle("Tasker variables").setView(scroll(activity, content)).setPositiveButton("Close", null).show()
+    }
+    private fun queryPreviewPanel(activity: PreferenceActivity, health: AnHealth) {
+        val content=column(activity)
+        val capture=health.queryPreview
+        fun tree(node: AnJsonPreview.Node, path: List<AnJsonPreview.Node>) {
+            // Refresh expiry before opening any stored tree node; no arbitrary names or values exist here.
+            val snap=capture.snapshot()
+            val root=snap.shape?.root
+            if(snap.state != AnQueryPreviewCapture.State.READY || root == null || path.firstOrNull() !== root)
+                return message(activity,"The one-shot redacted tree expired or was cleared. Refresh the preview.")
+            val branch=column(activity)
+            text(activity,branch,path.joinToString(" / ") { it.label },true)
+            text(activity,branch,"${node.kind.name} · ${node.children.size} children. Values and unrecognized keys are omitted. Structure alone is not Android leaf-source attribution.")
+            for(child in node.children) {
+                if(child.children.isEmpty()) text(activity,branch,"${child.label} · ${child.kind.name}")
+                else button(activity,branch,"${child.label} · ${child.kind.name} (${child.children.size})") { tree(child,path+child) }
+            }
+            builder(activity).setTitle("Redacted JSON structure").setView(scroll(activity,branch)).setPositiveButton("Back",null).show()
+        }
+        fun refresh() {
+            content.removeAllViews()
+            val snap=capture.snapshot()
+            text(activity,content,"Capture only a disposable Query with a fresh, unique native Text Names selector and Get As JSON enabled. The selector is not a Tasker task ID; do not copy it to another action. Save the original Query and run it manually. The original successful result must contain the exact selector before the 60-second execution window starts. Unrelated Query invocations cannot consume it. Prepared selectors and pending Save expire after 15 minutes; process death clears capture. No notification contents or arbitrary JSON keys are retained.")
+            text(activity,content,"Capture: ${snap.state.name}",true)
+            snap.shape?.let { result ->
+                if(result.failure != null) text(activity,content,"Structure unavailable: ${result.failure.name}. No partial parse retained.")
+                else result.root?.let { root ->
+                    text(activity,content,"${result.nodes} redacted structure nodes. Known top-level variable labels are names, not proof of individual leaf ancestry.")
+                    button(activity,content,"Open redacted JSON tree") { tree(root,listOf(root)) }
+                }
+            }
+            snap.selector?.let { selector ->
+                text(activity,content,"Set the original Text Names field to exactly this selector, without %, and enable Get As JSON. Do not reuse in other actions.")
+                text(activity,content,selector,true).setTextIsSelectable(true)
+            }
+            button(activity,content,"Generate disposable Query selector") {
+                if(capture.prepare()==null) message(activity,"A capture is already armed or running.")
+                refresh()
+            }.isEnabled=snap.state !in setOf(AnQueryPreviewCapture.State.WAITING_SAVE,AnQueryPreviewCapture.State.ARMED,AnQueryPreviewCapture.State.RUNNING)
+            button(activity,content,"Bind selected Query to original Save") {
+                val native=queryConfig(activity)
+                val marker=native?.first
+                val json=native?.second==true
+                builder(activity).setTitle("Observe this disposable native Query?").setMessage("Use this selector only in this Query. It uses the original Text Names output mapping; the JSON branch bypasses custom text mapping. Save and run the original task manually. No Query is launched here.")
+                    .setNegativeButton("Cancel",null).setPositiveButton("Arm") { _,_ ->
+                        val fresh=queryConfig(activity)
+                        val liveMarker=fresh?.first
+                        val liveJson=fresh?.second==true
+                        if(marker!=liveMarker || !json || !liveJson || !capture.arm(activity,liveMarker,liveJson)) message(activity,"Native Text Names and Get As JSON must match the prepared selector. No capture armed.")
+                        else AnDraftLifecycle.invalidateNativeResult(activity)
+                        refresh()
+                    }.show()
+            }.isEnabled = snap.state==AnQueryPreviewCapture.State.PREPARED
+            button(activity,content,"Refresh capture") { refresh() }
+            button(activity,content,"Clear capture") { capture.clear(); refresh() }
+        }
+        refresh(); builder(activity).setTitle("Native Query JSON preview").setView(scroll(activity,content)).setPositiveButton("Close",null).show()
+    }
+    private fun timelinePanel(activity: PreferenceActivity, health: AnHealth) {
+        val content=column(activity)
+        var filter: AnDiagnosticTimeline.Kind?=null
+        fun refresh() {
+            content.removeAllViews(); val snap=health.timeline.snapshot()
+            text(activity,content,"Optional process-local event timeline. Off by default; records fixed event kinds and elapsed time only, never notification identity, values or action arguments. At most 256 observations; 15-minute retention, cleared on disable or process death.")
+            text(activity,content,"${if(snap.enabled) "Enabled" else "Disabled"} · ${snap.events.size} retained · ${snap.evicted} capacity evictions",true)
+            button(activity,content,if(snap.enabled) "Disable and purge timeline" else "Enable metadata timeline") {
+                if(snap.enabled) { health.timeline.enable(false); refresh() }
+                else builder(activity).setMessage("Enable volatile diagnostic event kinds and times? No contents or identifiers will be recorded.").setNegativeButton("Cancel",null).setPositiveButton("Enable") { _,_ -> health.timeline.enable(true); refresh() }.show()
+            }
+            button(activity,content,"Clear timeline") { health.timeline.clear(); refresh() }
+            button(activity,content,"Refresh timeline") { refresh() }
+            button(activity,content,"Export redacted timeline") {
+                val selectedFilter = filter
+                builder(activity).setTitle("Export diagnostic metadata?")
+                    .setMessage("Only retained matching event kinds, elapsed times and counts will be shared. No notification content, identifiers or action arguments. Choose the destination yourself; it may retain the exported report. No automatic upload or clipboard copy.")
+                    .setNegativeButton("Cancel",null).setPositiveButton("Choose destination") { _,_ ->
+                        if (!exportTimeline(activity,health.timeline,selectedFilter)) message(activity,"No current exportable events or destination unavailable.")
+                    }.show()
+            }.isEnabled = snap.enabled && snap.events.any { filter == null || it.kind == filter }
+            button(activity,content,"All event kinds") { filter=null; refresh() }
+            snap.events.map { it.kind }.distinct().forEach { kind -> button(activity,content,"Filter · ${kind.name}") { filter=kind; refresh() } }
+            text(activity,content,"${filter?.name ?: "All kinds"} · newest first",true)
+            snap.events.filter { filter==null || it.kind==filter }.asReversed().take(128).forEach { text(activity,content,"${it.elapsed} ms since boot · ${it.kind.name}") }
+            text(activity,content,"Up to 128 newest matching events shown; counts are callback observations, not delivery or unique notification counts.")
+        }
+        refresh(); builder(activity).setTitle("Volatile diagnostics timeline").setView(scroll(activity,content)).setPositiveButton("Close",null).show()
+    }
+    /** Called only from explicit confirmation in the resumed editor. No direct destination or network IO. */
+    internal fun exportTimeline(activity: PreferenceActivity, timeline: AnDiagnosticTimeline, filter: AnDiagnosticTimeline.Kind?): Boolean {
+        if (activity.isFinishing || activity.isDestroyed || !AnDraftLifecycle.isResumed(activity)) return false
+        val report = timeline.export(filter) ?: return false
+        return try {
+            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,report)
+            activity.startActivity(Intent.createChooser(send,"Export AutoNotification diagnostics"))
+            true // chooser launch only, not proof of export completion
+        } catch (_: Exception) { false }
+    }
+    private fun metadataPreview(activity: PreferenceActivity, result: AnListenerInspection.Result) {
+        if (!result.available) return message(activity, "Listener snapshot unavailable; no data collected.")
+        val content = column(activity)
+        text(activity, content, "Explicit snapshot · ${result.rows.size} visible records${if (result.truncated) " (first 64)" else ""}. Metadata only; field presence does not establish unredacted content or a Tasker result. No actions executed.")
+        if (result.rows.isEmpty()) text(activity, content, "No visible records in this snapshot.")
+        fun presence(v: Boolean?) = when (v) { true -> "present (value not read)"; false -> "absent"; null -> "unknown" }
+        for ((index,row) in result.rows.withIndex()) {
+            text(activity, content, "${index+1}. ${row.pkg} · ID ${row.id}", true)
+            text(activity, content, "Group summary: ${row.groupSummary} · Actions: ${row.actions} · Reply-capable among first 64: ${row.replyActions}\nExtra title: ${presence(row.titlePresent)} · text: ${presence(row.textPresent)} · expanded: ${presence(row.expandedPresent)}")
+        }
+        builder(activity).setTitle("Listener-visible metadata").setView(scroll(activity,content)).setPositiveButton("Close",null).show()
+    }
+    private fun diagnostics(activity: PreferenceActivity, health: AnHealth, inventory: List<Entry>) {
+        val content = column(activity)
+        val snap = health.snapshot()
+        val manager = activity.getSystemService(NotificationManager::class.java)
+        val component = ComponentName(activity.packageName, "com.joaomgcd.autonotification.service.ServiceNotificationIntercept")
+        val access = try { Build.VERSION.SDK_INT >= 27 && manager?.isNotificationListenerAccessGranted(component) == true } catch (_: Exception) { false }
+        text(activity, content, "Listener · ${snap.connection}; access granted: $access", true)
+        button(activity,content,"Optional metadata timeline") { timelinePanel(activity,health) }
+        text(activity, content, "Observed callbacks since hook activation: posted ${snap.posted}, removed ${snap.removed}, toast-type events ${snap.toasts}. Counts are not unique notifications. Intercept event-type gate: accepted ${snap.interceptMatched}, rejected ${snap.interceptRejected}. Action/reply type-gate returns: true ${snap.matched}, false ${snap.rejected}. These are not full filter matches or action delivery confirmations.")
+        text(activity, content, "Native aggregate filter evaluations (process-wide, not unique notifications or per-task traces):")
+        snap.filters.forEach { count -> text(activity, content, "${count.kind.name}: ${count.accepted} accepted · ${count.rejected} rejected") }
+        text(activity, content, "Zero means no evaluation observed. It does not prove the hook ran. Acceptance is not execution or delivery. The last completed evaluation per family can include native required-condition outcomes. Unobserved conditions remain unknown.")
+        for (detail in snap.filterDetails) {
+            text(activity, content, "${detail.kind.name} · last native evaluation ${if (detail.accepted) "accepted" else "rejected"}", true)
+            if (detail.comparisons.isEmpty()) text(activity, content, "No string comparison observed in this evaluation; other criteria or short-circuiting may apply.")
+            for (count in detail.comparisons) text(activity, content, "${count.criterion.label}: ${count.accepted} true · ${count.rejected} false")
+            for (gate in detail.gates) text(activity, content, "${gate.gate.label}: ${when (gate.outcome) {
+                AnFilterTrace.Outcome.PASSED -> "passed"
+                AnFilterTrace.Outcome.FAILED -> "failed"
+                AnFilterTrace.Outcome.NOT_REQUIRED -> "not required"
+                AnFilterTrace.Outcome.UNKNOWN -> "unknown / incomplete"
+            }}")
+            if (detail.inconsistent) text(activity, content, "Inconsistent or ambiguous gate evidence; no definitive explanation.")
+            else if (!detail.accepted) {
+                val reasons = detail.decisiveCriteria.map { it.label } + detail.decisiveGates.map { it.label } + if (detail.eventTypeRejected) listOf("Notification event type") else emptyList()
+                text(activity, content, if (reasons.isEmpty()) "Rejection cause not established; another criterion, app-list alternative or unavailable trace may account for the result."
+                    else "Definitive native failed required condition: ${reasons.joinToString()}. Other causes may be unobserved.")
+            }
+            if (detail.truncated) text(activity, content, "Partial comparison sample (limit 64 or incomplete helper result).")
+        }
+        if (snap.filterDetails.isNotEmpty()) text(activity, content, "Application-list alternatives are an OR gate. Rejection requires all observed alternatives to fail with a complete list witness. Other unclassified comparisons remain unknown. Only bounded outcome metadata is retained. Query uses a separate selection path, not this aggregate filter roster.")
+        text(activity, content, "Native action/reply result diagnostics", true)
+        if (!snap.actionObserverReady) text(activity, content, "Result observer unavailable; no execution conclusion.")
+        else if (snap.actionResults.isEmpty()) text(activity, content, "Observer installed; no native result observed yet.")
+        for (count in snap.actionResults) text(activity, content, "${count.boundary.label} · ${count.outcome.label}: ${count.count}")
+        for (trace in snap.actionCorrelations) {
+            text(activity, content, "${trace.boundary.label} · last invocation ${trace.outcome.label} · registry ${trace.registry.name} · reply helper ${trace.reply.name}")
+            text(activity, content, "Identifier ${trace.identifier.name}; registered identifier ${trace.registeredIdentifier.name}; selected action ${trace.selectedAction.name}; origin ${trace.origin.slot?.name ?: "unknown"} (${trace.origin.evidence.name}); direct reply input ${trace.directReply.name}.")
+            text(activity, content, "PendingIntent send ${trace.dispatch.name}; invocation bound: ${trace.dispatchBound}; remote-input Intent identity ${trace.remoteInput.name}. A send return is not target-app delivery or acknowledgement.")
+        }
+        text(activity, content, "Same-result identity correlates native wrapper/helper returns within one invocation only. Counts are native method returns or exceptions, not unique notifications, correlated filter decisions or downstream completion. No reply text, arguments, arbitrary error codes or messages retained. No action is invoked or retried here.")
+        button(activity, content, "Inspect listener-visible metadata") {
+            if (!AnListenerInspection.request(activity, ::metadataPreview)) message(activity, "Snapshot refused: active listener, access, foreground editor or request slot unavailable.")
+        }.isEnabled = access && snap.connection == AnHealth.Connection.CONNECTED
+        button(activity, content, "Open Android notification listener settings") { activity.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+        button(activity, content, "Request one listener rebind") {
+            builder(activity).setTitle("Request listener recovery?").setMessage("Only if disconnected and access is already granted. No permission changes or event replay.")
+                .setNegativeButton("Cancel", null).setPositiveButton("Request") { _, _ ->
+                    val granted = try { Build.VERSION.SDK_INT >= 27 && manager?.isNotificationListenerAccessGranted(component) == true } catch (_: Exception) { false }
+                    if (!health.authorizeRebind(true, granted)) message(activity, "Recovery refused: listener state, access or bounded retry policy.")
+                    else try { NotificationListenerService.requestRebind(component); message(activity, "Rebind requested; connection result not yet known.") }
+                    catch (_: Throwable) { message(activity, "Rebind request failed; original listener unchanged.") }
+                }.show()
+        }.isEnabled = access && snap.connection == AnHealth.Connection.DISCONNECTED
+        val accessibility = try {
+            activity.getSystemService(AccessibilityManager::class.java)?.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)?.any {
+                it.resolveInfo?.serviceInfo?.packageName == activity.packageName && it.resolveInfo?.serviceInfo?.name == "com.joaomgcd.autonotification.service.ServiceToastIntercept"
+            }
+        } catch (_: Exception) { null }
+        text(activity, content, "Toast accessibility service: ${accessibility ?: "unknown"}. No toast text read; event count is a type observation only.")
+        text(activity, content, "Effective channels · original app", true)
+        val requestedKey = if (AnEditorModel.family(activity.javaClass.name) == "Table") "tableChannelId" else "NotificationChannelId"
+        val requested = inventory.singleOrNull { it.key == requestedKey }?.preference?.let(::value)
+        if (!requested.isNullOrEmpty()) {
+            val importance = inventory.singleOrNull { it.key == "NotificationChannelImportance" }?.preference?.let(::value)
+            val observed = if (AnEditorModel.unresolved(requested)) null else try { manager?.getNotificationChannel(requested) } catch (_: Exception) { null }
+            text(activity, content, "Requested channel: $requested · importance ${importance ?: "unspecified"}\nEffective: ${observed?.let { "importance ${it.importance}, sound ${it.sound != null}, vibration ${it.shouldVibrate()}, badge ${it.canShowBadge()}" } ?: "not observed"}. Existing user settings override requested behavior.")
+        }
+        val channels = try { manager?.notificationChannels?.take(128).orEmpty() } catch (_: Exception) { emptyList() }
+        if (channels.isEmpty()) text(activity, content, "No channels visible to this process, or unavailable.")
+        for (channel in channels) {
+            button(activity, content, "${channel.name} · importance ${channel.importance} · badge ${channel.canShowBadge()}") {
+                activity.startActivity(Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName).putExtra(Settings.EXTRA_CHANNEL_ID, channel.id))
+            }
+        }
+        text(activity, content, "Quick Settings · 40 original tile services", true)
+        for (n in 1..40) {
+            val row = snap.tiles[n - 1]
+            val state = when (row?.state) { 0 -> "unavailable"; 1 -> "inactive"; 2 -> "active"; else -> "unknown" }
+            text(activity, content, "Tile $n · ${if (row?.listening == true) state else "not observed listening"} · observed clicks ${row?.clicks ?: 0}")
+        }
+        text(activity, content, "Root not requested; no shell or privileged data access. SystemUI changes remain governed by the existing separate HTML setting.")
+        builder(activity).setTitle("Runtime diagnostics").setView(scroll(activity, content)).setPositiveButton("Close", null).show()
     }
 }

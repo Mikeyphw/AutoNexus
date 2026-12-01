@@ -194,7 +194,7 @@ class AnFoundationContract(unittest.TestCase):
         self.assertIn('AN_HTML_COMPILE_ONLY_PASS; SIGNED_APK_AND_CALLBACKS_NOT_RUN',source)
         self.assertIn('AN_HTML_ACTUAL_HOOK_FIXTURE_PASS',source)
 
-    def test_foundation_only_native_hook_roster(self):
+    def test_foundation_and_diagnostic_hook_roster(self):
         baseline=json.loads((ROOT/'docs/AN_FULL_APK_BASELINE.json').read_text())
         model=(AN/'AnEditorModel.kt').read_text()
         names=[k.split('ActivityConfig')[-1].rstrip(';') for k in baseline['component_hierarchies'] if 'ActivityConfig' in k]
@@ -202,10 +202,10 @@ class AnFoundationContract(unittest.TestCase):
         for name in names: self.assertIn('"'+name+'" to ',model)
         self.assertEqual(baseline['apk_sha256'],json.loads((ROOT/'docs/AN_F0_APK_BASELINE.json').read_text())['apk_sha256'])
         hooks=(AN/'AnFullHooks.kt').read_text();ui=(AN/'AnEnhancedEditor.kt').read_text()
-        self.assertEqual(set(re.findall(r'method\(\w+, "(\w+)"', hooks)),{'finishWithTaskerIntent','doForPref','getTaskerIntentFromValues','cancelAndFinish','setResultOkAndFinish','onCreateOptionsMenu','onOptionsItemSelected','onActivityResult'})
-        for name in ('AnNativeTest','AnHealth','AnQueryFieldTrace','AnDiagnosticsModel','AnListenerInspection','AnBlockRuleInspection'):
+        self.assertTrue(set(re.findall(r'method\(\w+, "(\w+)"', hooks)).issuperset({'finishWithTaskerIntent','doForPref','getTaskerIntentFromValues','cancelAndFinish','setResultOkAndFinish','onCreateOptionsMenu','onOptionsItemSelected','onActivityResult'}))
+        for name in ('AnNativeTest','AnNativeTransaction'):
             self.assertFalse((AN/(name+'.kt')).exists());self.assertNotIn(name,hooks+ui)
-        for label in ('Native Notify test fixture','Native Table test fixture','Native transaction ownership / review','Redacted native Query JSON tree','Service health / channels / tiles','Table grid designer','Button / action rows','Filter sample and explanation'):
+        for label in ('Native Notify test fixture','Native Table test fixture','Native transaction ownership / review','Table grid designer','Button / action rows'):
             self.assertNotIn(label,ui)
         for guard in ('method.invoke(entry.preference, entry.screen)','preference.editText.setText(draft)','drafts.linkedReadyForNativeSave(','AnDraftLifecycle.existing(activity)'):
             self.assertIn(guard,ui)
