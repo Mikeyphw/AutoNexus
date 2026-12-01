@@ -18,6 +18,7 @@ internal object AnDraftRecoveryCodec {
     const val MAX_BYTES = 48 * 1024
     private const val MAGIC = 0x414E4401
     private const val MAGIC_TRANSACTION = 0x414E4402
+    private const val MAGIC_NATIVE = 0x414E4403
     private class Bounded : ByteArrayOutputStream() {
         override fun write(b: Int) { require(size() < MAX_BYTES); super.write(b) }
         override fun write(b: ByteArray, off: Int, len: Int) { require(len >= 0 && len <= MAX_BYTES-size()); super.write(b,off,len) }
@@ -50,11 +51,38 @@ internal object AnDraftRecoveryCodec {
     }
     private fun DataOutputStream.rows(value: List<List<String>>) { writeInt(value.size); for (row in value) { writeInt(row.size); row.forEach { string(it) } } }
     private fun DataInputStream.rows(): List<List<String>> = List(count(128)) { List(count(40)) { required() } }.also { require(it.sumOf { row -> row.size } <= 256) }
+    private fun DataOutputStream.nativeValue(v: AnNativeTransaction.Value?) {
+        when(v) {
+            null -> writeByte(0)
+            AnNativeTransaction.Value.Absent -> writeByte(1)
+            is AnNativeTransaction.Value.Text -> { writeByte(2); string(v.text) }
+            is AnNativeTransaction.Value.Flag -> { writeByte(3); writeBoolean(v.value) }
+            is AnNativeTransaction.Value.Items -> { writeByte(4); writeInt(v.values.size); v.values.sorted().forEach { string(it) } }
+        }
+    }
+    private fun DataInputStream.nativeValue(): AnNativeTransaction.Value? = when(readUnsignedByte()) {
+        0 -> null
+        1 -> AnNativeTransaction.Value.Absent
+        2 -> AnNativeTransaction.Value.Text(required())
+        3 -> AnNativeTransaction.Value.Flag(flag())
+        4 -> { val n=count(256); val v=List(n){required()}.toSet(); require(v.size==n); AnNativeTransaction.Value.Items(v) }
+        else -> error("invalid typed preference")
+    }
+    private fun DataOutputStream.nativeMap(m: Map<String, AnNativeTransaction.Field>) {
+        writeInt(m.size); for((k,f) in m.toSortedMap()) { string(k); string(f.kind.name); nativeValue(f.stored); nativeValue(f.widget) }
+    }
+    private fun DataInputStream.nativeMap(): Map<String, AnNativeTransaction.Field> {
+        val m=linkedMapOf<String,AnNativeTransaction.Field>()
+        repeat(count(AnEditorModel.MAX_FIELDS)) {
+            val k=required(); require(k !in m)
+            m[k]=AnNativeTransaction.Field(AnNativeTransaction.Kind.valueOf(required()),requireNotNull(nativeValue()),nativeValue())
+        }; return m
+    }
     fun encode(session: AnDraftSession): ByteArray? = try {
         val state = session.recovery(); require(AnDraftSession.recover(state) != null)
         val out = Bounded()
         DataOutputStream(out).use { d ->
-            d.writeInt(MAGIC_TRANSACTION); d.writeInt(state.changes.size); state.changes.forEach { d.change(it) }
+            d.writeInt(if (state.native == null) MAGIC_TRANSACTION else MAGIC_NATIVE); d.writeInt(state.changes.size); state.changes.forEach { d.change(it) }
             d.writeBoolean(state.witnesses != null); state.witnesses?.let { d.map(it) }; d.writeBoolean(state.restoring)
             d.writeBoolean(state.scratch != null); state.scratch?.let { d.change(it) }
             d.writeBoolean(state.form != null); state.form?.let { f ->
@@ -66,22 +94,26 @@ internal object AnDraftRecoveryCodec {
             d.writeBoolean(state.confirmed != null); state.confirmed?.let { plan ->
                 d.writeInt(plan.changes.size); plan.changes.forEach { d.change(it) }; d.map(plan.witnesses)
             }
+            state.native?.let { n ->
+                d.writeBoolean(true); d.nativeMap(n.baseline); d.nativeMap(n.expected); d.string(n.pending); d.writeBoolean(n.restoring)
+            }
         }
         out.toByteArray()
     } catch (_: Exception) { null }
     fun decode(bytes: ByteArray): AnDraftSession? = try {
         require(bytes.size in 1..MAX_BYTES)
         DataInputStream(ByteArrayInputStream(bytes)).use { d ->
-            val version = d.readInt(); require(version == MAGIC || version == MAGIC_TRANSACTION)
+            val version = d.readInt(); require(version == MAGIC || version == MAGIC_TRANSACTION || version == MAGIC_NATIVE)
             val changes=List(d.count(AnEditorModel.MAX_FIELDS)) { d.change() }
             val witnesses=if(d.flag()) d.map(if(version == MAGIC) 8 else AnEditorModel.MAX_FIELDS) else null; val restoring=d.flag()
             val scratch=if(d.flag()) d.change() else null
             val form=if(d.flag()) AnDraftSession.FormDraft(AnDraftSession.FormKind.valueOf(d.required()),d.map(32),d.map(32),d.rows(),d.count(40),if(d.flag()) d.rows() else null,d.string()) else null
             val imported=if(d.flag()) AnDraftSession.ImportDraft(d.required(),d.map(78)) else null
             val section=d.string(); val page=d.count(AnEditorModel.MAX_FIELDS/32)
-            val confirmed=if(version == MAGIC_TRANSACTION && d.flag()) AnDraftSession.LinkedPlan(
+            val confirmed=if(version != MAGIC && d.flag()) AnDraftSession.LinkedPlan(
                 List(d.count(AnEditorModel.MAX_FIELDS)) { d.change() }, d.map(AnEditorModel.MAX_FIELDS)) else null
-            val state=AnDraftSession.Recovery(changes,witnesses,restoring,scratch,form,imported,section,page,confirmed)
+            val native=if(version == MAGIC_NATIVE && d.flag()) AnNativeTransaction.Recovery(d.nativeMap(),d.nativeMap(),d.string(),d.flag()) else null
+            val state=AnDraftSession.Recovery(changes,witnesses,restoring,scratch,form,imported,section,page,confirmed,native)
             require(d.available()==0)
             AnDraftSession.recover(state)
         }

@@ -281,5 +281,22 @@ fun main() {
     repeat(AnPresetCatalog.MAX_PRESETS) { fullPresets = AnPresetCatalog.put(fullPresets,"p$it",presetRaw,false)!! }
     check(AnPresetCatalog.put(fullPresets,"overflow",presetRaw,false) == null)
     check(AnPresetCatalog.decode(AnPresetCatalog.encode(fullPresets)!!) == fullPresets)
+    run {
+        val kinds=AnNativeTransaction.Kind.values();val absent=AnNativeTransaction.Value.Absent
+        fun field(k:AnNativeTransaction.Kind,v:AnNativeTransaction.Value,w:AnNativeTransaction.Value?=v)=AnNativeTransaction.Field(k,v,w)
+        val base=mapOf("text" to field(kinds[0],absent),"flag" to field(kinds[1],absent,AnNativeTransaction.Value.Flag(false)),"set" to field(kinds[2],AnNativeTransaction.Value.Items(emptySet())))
+        val session=AnDraftSession();check(session.startNativeTransaction(base));val txn=session.nativeTransaction()!!
+        val changed=base+ ("flag" to field(kinds[1],AnNativeTransaction.Value.Flag(false)))
+        check(txn.begin("flag",base) && !txn.readySave(base) && !txn.begin("set",base))
+        val external=changed+ ("text" to field(kinds[0],AnNativeTransaction.Value.Text("external")))
+        check(!txn.confirm(external));check(txn.confirm(changed) && txn.changedKeys()==setOf("flag") && txn.readySave(changed) && !txn.readyDiscard(changed))
+        val set=changed+("set" to field(kinds[2],AnNativeTransaction.Value.Items(setOf("a","b"))))
+        check(txn.begin("set",changed) && txn.confirm(set));check(txn.changedKeys()==setOf("flag","set"))
+        val encoded=AnDraftRecoveryCodec.encode(session)!!; val decoded=AnDraftRecoveryCodec.decode(encoded)!!.nativeTransaction()!!
+        check(decoded.recovery()==txn.recovery());check(!decoded.beginRestore(external) && decoded.beginRestore(set))
+        check(decoded.begin("set",set) && decoded.confirm(changed));check(!decoded.readyDiscard(changed));check(decoded.begin("flag",changed) && !decoded.confirm(changed) && decoded.confirm(base) && decoded.readyDiscard(base))
+        check(AnNativeTransaction.start(base+("flag" to field(kinds[1],AnNativeTransaction.Value.Text("invalid"))))==null)
+        println("AN_R22_TYPED_TRANSACTION_PASS")
+    }
     println("AN_FOUNDATION_MODEL_PASS")
 }
