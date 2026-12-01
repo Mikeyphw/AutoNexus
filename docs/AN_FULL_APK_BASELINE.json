@@ -1,0 +1,2625 @@
+{
+  "action_result_fields": [
+    {
+      "dex": "classes.dex",
+      "field": "cancelled",
+      "flags": 1,
+      "type": "Z"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "errorCode",
+      "flags": 1,
+      "type": "Ljava/lang/String;"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "success",
+      "flags": 1,
+      "type": "Z"
+    }
+  ],
+  "apk_sha256": "bc72e994c8783498555a8601604b8c2aacfe51d544298ed2914dd98f12ee0783",
+  "block_db_methods": [
+    {
+      "code_sha256": "1f9c3e82066ba77d4c8afab40866c5b989d4524bcd5af304e469133ef0e26b07",
+      "dex": "classes2.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common8/db/autodb/AutoDB$b;->f()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "b2c411d81bb5ced3ef08d59ea3d0fd23b4598b65d28eb6d900d20dedabb0b471",
+      "dex": "classes2.dex",
+      "flags": 65537,
+      "method": "Lcom/joaomgcd/common8/db/autodb/AutoDB;-><init>(Landroid/content/Context;Ljava/lang/Class;)V"
+    },
+    {
+      "code_sha256": "c910c07331d4d707a39454a441546794e394f31a76b902dd5e7977b94f639d81",
+      "dex": "classes2.dex",
+      "flags": 2,
+      "method": "Lcom/joaomgcd/common8/db/autodb/AutoDB;->D0()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "9fb06a73b23a4b5614c112244081dbd545c2b50372234a1196fd3aecf2725f95",
+      "dex": "classes2.dex",
+      "flags": 10,
+      "method": "Lcom/joaomgcd/common8/db/autodb/AutoDB;->h0(Ljava/lang/Class;)Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "c596f1e015226309e77b31dddba3c2975f78e8cce98ad605c8d661dfcf2a77ee",
+      "dex": "classes.dex",
+      "flags": 65537,
+      "method": "Lz2/e;-><init>(Landroid/content/Context;)V"
+    }
+  ],
+  "block_db_schema": {
+    "class": "Lcom/joaomgcd/autonotification/block/BlockFilterForDB;",
+    "columns": {
+      "idToBlock": {
+        "annotation": {
+          "Version": 3
+        },
+        "type": "Ljava/lang/String;"
+      },
+      "isBlocked": {
+        "annotation": {},
+        "type": "Ljava/lang/Boolean;"
+      },
+      "packageName": {
+        "annotation": {
+          "IsId": true
+        },
+        "type": "Ljava/lang/String;"
+      },
+      "priority": {
+        "annotation": {
+          "Version": 2
+        },
+        "type": "Ljava/lang/Integer;"
+      },
+      "simpleMode": {
+        "annotation": {
+          "Version": 3
+        },
+        "type": "Ljava/lang/Boolean;"
+      },
+      "text": {
+        "annotation": {},
+        "type": "Ljava/lang/String;"
+      },
+      "textCaseInsensitive": {
+        "annotation": {},
+        "type": "Ljava/lang/Boolean;"
+      },
+      "textExact": {
+        "annotation": {},
+        "type": "Ljava/lang/Boolean;"
+      },
+      "textInvert": {
+        "annotation": {},
+        "type": "Ljava/lang/Boolean;"
+      },
+      "textRegex": {
+        "annotation": {},
+        "type": "Ljava/lang/Boolean;"
+      },
+      "title": {
+        "annotation": {},
+        "type": "Ljava/lang/String;"
+      },
+      "titleCaseInsensitive": {
+        "annotation": {},
+        "type": "Ljava/lang/Boolean;"
+      },
+      "titleExact": {
+        "annotation": {},
+        "type": "Ljava/lang/Boolean;"
+      },
+      "titleInvert": {
+        "annotation": {},
+        "type": "Ljava/lang/Boolean;"
+      },
+      "titleRegex": {
+        "annotation": {},
+        "type": "Ljava/lang/Boolean;"
+      }
+    },
+    "dex": "classes.dex",
+    "version": 3
+  },
+  "certificate_sha256": "f98e7d194889fdf561efc63db3db22996d0411ec198e1406315602378454c226",
+  "component_hierarchies": {
+    "Lcom/joaomgcd/autonotification/activity/ActivityConfigBlock;": [
+      "Lcom/joaomgcd/autonotification/activity/ActivityConfigBlock;",
+      "Lx2/k;",
+      "Lcom/joaomgcd/common/tasker/dynamic/ActivityConfigDynamic;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autonotification/activity/ActivityConfigCancelNotification;": [
+      "Lcom/joaomgcd/autonotification/activity/ActivityConfigCancelNotification;",
+      "Lx2/b;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autonotification/activity/ActivityConfigChannels;": [
+      "Lcom/joaomgcd/autonotification/activity/ActivityConfigChannels;",
+      "Lx2/k;",
+      "Lcom/joaomgcd/common/tasker/dynamic/ActivityConfigDynamic;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autonotification/activity/ActivityConfigConditionTasker;": [
+      "Lcom/joaomgcd/autonotification/activity/ActivityConfigConditionTasker;",
+      "Lx2/b;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autonotification/activity/ActivityConfigConditionTaskerEvent;": [
+      "Lcom/joaomgcd/autonotification/activity/ActivityConfigConditionTaskerEvent;",
+      "Lcom/joaomgcd/autonotification/activity/ActivityConfigConditionTasker;",
+      "Lx2/b;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autonotification/activity/ActivityConfigHideNotificationIcons;": [
+      "Lcom/joaomgcd/autonotification/activity/ActivityConfigHideNotificationIcons;",
+      "Lx2/k;",
+      "Lcom/joaomgcd/common/tasker/dynamic/ActivityConfigDynamic;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autonotification/activity/ActivityConfigInterceptToastEvent;": [
+      "Lcom/joaomgcd/autonotification/activity/ActivityConfigInterceptToastEvent;",
+      "Lx2/l;",
+      "Lx2/b;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autonotification/activity/ActivityConfigMediaInfo;": [
+      "Lcom/joaomgcd/autonotification/activity/ActivityConfigMediaInfo;",
+      "Lx2/k;",
+      "Lcom/joaomgcd/common/tasker/dynamic/ActivityConfigDynamic;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autonotification/activity/ActivityConfigNotificationInterceptActions;": [
+      "Lcom/joaomgcd/autonotification/activity/ActivityConfigNotificationInterceptActions;",
+      "Lx2/b;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autonotification/activity/ActivityConfigNotificationInterceptReply;": [
+      "Lcom/joaomgcd/autonotification/activity/ActivityConfigNotificationInterceptReply;",
+      "Lx2/b;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autonotification/activity/ActivityConfigNotificationInterceptTasker;": [
+      "Lcom/joaomgcd/autonotification/activity/ActivityConfigNotificationInterceptTasker;",
+      "Lx2/b;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autonotification/activity/ActivityConfigNotificationInterceptTaskerEvent;": [
+      "Lcom/joaomgcd/autonotification/activity/ActivityConfigNotificationInterceptTaskerEvent;",
+      "Lcom/joaomgcd/autonotification/activity/ActivityConfigNotificationInterceptTasker;",
+      "Lx2/b;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autonotification/activity/ActivityConfigNotificationQuery;": [
+      "Lcom/joaomgcd/autonotification/activity/ActivityConfigNotificationQuery;",
+      "Lx2/b;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autonotification/activity/ActivityConfigNotificationTable;": [
+      "Lcom/joaomgcd/autonotification/activity/ActivityConfigNotificationTable;",
+      "Lx2/k;",
+      "Lcom/joaomgcd/common/tasker/dynamic/ActivityConfigDynamic;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autonotification/activity/ActivityConfigNotify;": [
+      "Lcom/joaomgcd/autonotification/activity/ActivityConfigNotify;",
+      "Lx2/b;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autonotification/activity/ActivityConfigNotifyButtons;": [
+      "Lcom/joaomgcd/autonotification/activity/ActivityConfigNotifyButtons;",
+      "Lx2/b;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autonotification/activity/ActivityConfigNotifyPublicVersionNotification;": [
+      "Lcom/joaomgcd/autonotification/activity/ActivityConfigNotifyPublicVersionNotification;",
+      "Lcom/joaomgcd/autonotification/activity/ActivityConfigNotify;",
+      "Lx2/b;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autonotification/activity/ActivityConfigReplaceGmailNotifications;": [
+      "Lcom/joaomgcd/autonotification/activity/ActivityConfigReplaceGmailNotifications;",
+      "Lx2/k;",
+      "Lcom/joaomgcd/common/tasker/dynamic/ActivityConfigDynamic;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autonotification/activity/ActivityConfigSnooze;": [
+      "Lcom/joaomgcd/autonotification/activity/ActivityConfigSnooze;",
+      "Lx2/k;",
+      "Lcom/joaomgcd/common/tasker/dynamic/ActivityConfigDynamic;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autonotification/activity/ActivityConfigTile;": [
+      "Lcom/joaomgcd/autonotification/activity/ActivityConfigTile;",
+      "Lx2/k;",
+      "Lcom/joaomgcd/common/tasker/dynamic/ActivityConfigDynamic;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile10;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile10;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile11;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile11;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile12;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile12;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile13;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile13;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile14;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile14;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile15;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile15;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile16;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile16;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile17;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile17;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile18;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile18;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile19;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile19;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile1;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile1;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile20;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile20;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile21;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile21;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile22;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile22;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile23;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile23;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile24;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile24;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile25;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile25;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile26;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile26;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile27;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile27;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile28;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile28;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile29;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile29;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile2;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile2;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile30;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile30;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile31;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile31;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile32;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile32;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile33;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile33;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile34;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile34;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile35;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile35;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile36;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile36;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile37;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile37;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile38;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile38;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile39;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile39;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile3;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile3;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile40;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile40;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile4;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile4;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile5;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile5;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile6;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile6;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile7;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile7;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile8;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile8;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ],
+    "Lcom/joaomgcd/autonotification/service/ServiceTile9;": [
+      "Lcom/joaomgcd/autonotification/service/ServiceTile9;",
+      "LM2/J;",
+      "Landroid/service/quicksettings/TileService;"
+    ]
+  },
+  "filter_gate_methods": [
+    {
+      "code_sha256": "ef1f97dd58e7a11197eacc3cc5c455d16c9e815ca6c2177ff11a069988fcc770",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->M()I"
+    },
+    {
+      "code_sha256": "af7d5863a6a5751d93f4ab03b7ff9505471c442130781ec500e96a092c14e35a",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->S()I"
+    },
+    {
+      "code_sha256": "59c5d3e28b5a27121baf48714774f3bd142730d8932e09958a5a0d7b7a09741d",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->W()Lp3/b;"
+    },
+    {
+      "code_sha256": "9c070f6ca457938bd17c36296e8be13ef6f7424b18a13d9ecaa9171cbd521416",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->a0()Z"
+    },
+    {
+      "code_sha256": "50cbd168419a0bc1cb974401e869d0a4dc684f911ff04c6c22254291b5dc9e4f",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getChannelImportance()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "f033b4892d2438506f0c42adf40135f3b700fddd34a5293e597f71108eb139aa",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->k0(LF2/h;)Z"
+    },
+    {
+      "code_sha256": "1fd661c0206075635696bf5eba1099545563d017ad536600d289eeb4e4b22d32",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->t()Z"
+    },
+    {
+      "code_sha256": "33fa40599cbe625c8351e3346a6cc33c001c2dab3222106e632a40ad9259c215",
+      "dex": "classes.dex",
+      "flags": 4097,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentInterceptNotification;->getCategoryImportanceInt()Ljava/util/ArrayList;"
+    },
+    {
+      "code_sha256": "6ffe77943dee2dfa014c1ed6d92b3d5d56444db1beb2f27fb37cdab38cdc34c2",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentInterceptNotification;->getHasMediaSession()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "6d85eca3d1d283a8a76a88390f772e0eef4021f02bc9926e5ba5a47cc5486372",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentInterceptNotification;->getHasReplyAction()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "22c3015a1ce06c0d538a717aa31037fe726ae235b8d6f7d7ca3997397e2beae4",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentInterceptNotification;->getId()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "5d2a9fd7070eba58ec0a544f0e9b0d5a096284fb4c73b7b4982bfaf5d23467af",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentInterceptNotification;->getIgnoreGroupSummary()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "44ed63b9f73071e9506f9d1cb04b9e617e602d7b90c42aa693b95cfadcf975d5",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentInterceptNotification;->getInterceptApps()Ljava/util/ArrayList;"
+    },
+    {
+      "code_sha256": "4f3a99664cd6f5b6d667401cb9ee990b47c3df9c40dba663273d3f6c07f2ac47",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentInterceptNotification;->getIsGroupSummary()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "52e5cad1dd55a1be819cfc523226eb5be94bcf5e58411b54635cb80d365b8020",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentInterceptNotification;->getPriority()Ljava/lang/Integer;"
+    },
+    {
+      "code_sha256": "33fa40599cbe625c8351e3346a6cc33c001c2dab3222106e632a40ad9259c215",
+      "dex": "classes.dex",
+      "flags": 4097,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptActions;->getCategoryImportanceInt()Ljava/util/ArrayList;"
+    },
+    {
+      "code_sha256": "4f3a99664cd6f5b6d667401cb9ee990b47c3df9c40dba663273d3f6c07f2ac47",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptActions;->getHasMediaSession()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "4f3a99664cd6f5b6d667401cb9ee990b47c3df9c40dba663273d3f6c07f2ac47",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptActions;->getHasReplyAction()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "ee961d0ceb80bf668537ea013c8a09dc6880a68dd2d5c38c23deb9caaab44960",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptActions;->getId()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "4f3a99664cd6f5b6d667401cb9ee990b47c3df9c40dba663273d3f6c07f2ac47",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptActions;->getIgnoreGroupSummary()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "44ed63b9f73071e9506f9d1cb04b9e617e602d7b90c42aa693b95cfadcf975d5",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptActions;->getInterceptApps()Ljava/util/ArrayList;"
+    },
+    {
+      "code_sha256": "4f3a99664cd6f5b6d667401cb9ee990b47c3df9c40dba663273d3f6c07f2ac47",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptActions;->getIsGroupSummary()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "52e5cad1dd55a1be819cfc523226eb5be94bcf5e58411b54635cb80d365b8020",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptActions;->getPriority()Ljava/lang/Integer;"
+    },
+    {
+      "code_sha256": "33fa40599cbe625c8351e3346a6cc33c001c2dab3222106e632a40ad9259c215",
+      "dex": "classes.dex",
+      "flags": 4097,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptReply;->getCategoryImportanceInt()Ljava/util/ArrayList;"
+    },
+    {
+      "code_sha256": "4f3a99664cd6f5b6d667401cb9ee990b47c3df9c40dba663273d3f6c07f2ac47",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptReply;->getHasMediaSession()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "4c8e829b99a2429f32498d8d0a3ea6cb6637e75488f566412f37dbad5f4193cd",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptReply;->getHasReplyAction()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "52e5cad1dd55a1be819cfc523226eb5be94bcf5e58411b54635cb80d365b8020",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptReply;->getId()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "4f3a99664cd6f5b6d667401cb9ee990b47c3df9c40dba663273d3f6c07f2ac47",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptReply;->getIgnoreGroupSummary()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "44ed63b9f73071e9506f9d1cb04b9e617e602d7b90c42aa693b95cfadcf975d5",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptReply;->getInterceptApps()Ljava/util/ArrayList;"
+    },
+    {
+      "code_sha256": "4f3a99664cd6f5b6d667401cb9ee990b47c3df9c40dba663273d3f6c07f2ac47",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptReply;->getIsGroupSummary()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "52e5cad1dd55a1be819cfc523226eb5be94bcf5e58411b54635cb80d365b8020",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptReply;->getPriority()Ljava/lang/Integer;"
+    },
+    {
+      "code_sha256": "5d56c3b292d675a50185b5a27bceb04c7e777eea37cc20308a03fcc032979547",
+      "dex": "classes.dex",
+      "flags": 9,
+      "method": "Lcom/joaomgcd/common/Util;->T1(Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/Integer;"
+    },
+    {
+      "code_sha256": "0000ccd5077e19be3cf1922dea243ba91a8c08d8a27ea71a9aab9612ec252c33",
+      "dex": "classes2.dex",
+      "flags": 9,
+      "method": "Lcom/joaomgcd/common8/a;->e(I)Z"
+    }
+  ],
+  "filter_interface_roster": {
+    "Lcom/joaomgcd/autonotification/intent/IntentInterceptNotification;": [
+      "LF2/g;",
+      "LF2/h;"
+    ],
+    "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptActions;": [
+      "LF2/g;"
+    ],
+    "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptReply;": [
+      "LF2/g;"
+    ],
+    "Lcom/joaomgcd/autonotification/intent/IntentNotificationQuery;": [
+      "LF2/h;"
+    ]
+  },
+  "limits": "Static exact APK evidence only; dynamic field identity additionally checked at runtime. No installed ART or original bundle parity evidence.",
+  "methods": [
+    {
+      "code_sha256": "94fbbdd98855a2dbad48a7fa535a581c49a5cd4f1c4556426df4d431fd4baaaf",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "LM2/J;->onClick()V"
+    },
+    {
+      "code_sha256": "322fa0acc6f6be5e60b9ed85a56ebf7810706e8f2cf0dbfdeed3cb0761afaa28",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "LM2/J;->onStartListening()V"
+    },
+    {
+      "code_sha256": "4faaa95f752fa056d59433bcc6884425a2799c2f8777242323706a8deff20e84",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "LM2/J;->onStopListening()V"
+    },
+    {
+      "code_sha256": "b494bff36cfbdeeb26aa3e06130f84d9d0cd519c1677cf9e3c52f134173ddceb",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->d0(LF2/g;LF2/h;)Z"
+    },
+    {
+      "code_sha256": "5af478904a2c2e5be08127e9fa3ec7fc168c697820a51724331f9f0698f067bc",
+      "dex": "classes.dex",
+      "flags": 2,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->f0(Ljava/lang/String;Ljava/lang/String;ZZZZ)Z"
+    },
+    {
+      "code_sha256": "0127192c80942e9e7cd99ec02797bd6f12ea03f3a1c9d4e3bef8ea2d57bbfe95",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->g0(Ljava/lang/String;Z)Lcom/joaomgcd/common/tasker/ActionFireResult;"
+    },
+    {
+      "code_sha256": "607308cb207e3df7c67a5ef50756796d0bf241b8c5e7dda302d373fc5b214281",
+      "dex": "classes.dex",
+      "flags": 9,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->h(Landroid/content/Context;Ljava/lang/String;)Lcom/joaomgcd/common/tasker/ActionFireResult;"
+    },
+    {
+      "code_sha256": "0a3083f38e9e6e1109ef6b4f7e958145bc6cf6b2541f9b1336cc953477c6d4fd",
+      "dex": "classes.dex",
+      "flags": 9,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->i(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Z)Lcom/joaomgcd/common/tasker/ActionFireResult;"
+    },
+    {
+      "code_sha256": "c90464aeaa10d8c55538846c54571646fb2e6cfe20a2e1b27ea25fe3901a7c47",
+      "dex": "classes.dex",
+      "flags": 4,
+      "method": "Lcom/joaomgcd/autonotification/activity/ActivityConfigNotify;->onActivityResult(IILandroid/content/Intent;)V"
+    },
+    {
+      "code_sha256": "287f456f0ffc073677834595fa0df77861a71e1b60f2a1332242584ad54271ef",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentInterceptNotification;->getInvertApp()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "8e74b45730bc4764b2213532ed37c11cb91d019dfcfae437d45e61c2d019a99e",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentInterceptNotification;->getInvertCategoryName()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "51cbb2fbf60e6f6f2028b8de3d94e3af485e6ad071b316f2ddae25d3b52d6f75",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentInterceptNotification;->getInvertPackage()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "469566a317009a4fb11014c75282e529f736ceab2f70396f31815b7009b8fc2d",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentInterceptNotification;->getInvertText()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "4a83bcacff7ab7e0bfcd11cd713ddc4f8ae8faced54befbb25a56a0b82ea0213",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentInterceptNotification;->getInvertTitle()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "c3c50c4e10691d4ab8d89468d41c9c579d510d61864d310f6ac0d399e160d9bb",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentInterceptNotification;->matchesNotificationType(Lcom/joaomgcd/autonotification/InterceptedNotification;)Z"
+    },
+    {
+      "code_sha256": "287f456f0ffc073677834595fa0df77861a71e1b60f2a1332242584ad54271ef",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptActions;->getInvertApp()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "52e5cad1dd55a1be819cfc523226eb5be94bcf5e58411b54635cb80d365b8020",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptActions;->getInvertCategoryName()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "51cbb2fbf60e6f6f2028b8de3d94e3af485e6ad071b316f2ddae25d3b52d6f75",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptActions;->getInvertPackage()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "469566a317009a4fb11014c75282e529f736ceab2f70396f31815b7009b8fc2d",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptActions;->getInvertText()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "4a83bcacff7ab7e0bfcd11cd713ddc4f8ae8faced54befbb25a56a0b82ea0213",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptActions;->getInvertTitle()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "870cd9d40618e91205f0f98c92c353b4ae68eeabcf43137c85c6ce63a1f1e137",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptActions;->matchesNotificationType(Lcom/joaomgcd/autonotification/InterceptedNotification;)Z"
+    },
+    {
+      "code_sha256": "287f456f0ffc073677834595fa0df77861a71e1b60f2a1332242584ad54271ef",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptReply;->getInvertApp()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "52e5cad1dd55a1be819cfc523226eb5be94bcf5e58411b54635cb80d365b8020",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptReply;->getInvertCategoryName()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "51cbb2fbf60e6f6f2028b8de3d94e3af485e6ad071b316f2ddae25d3b52d6f75",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptReply;->getInvertPackage()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "469566a317009a4fb11014c75282e529f736ceab2f70396f31815b7009b8fc2d",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptReply;->getInvertText()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "4a83bcacff7ab7e0bfcd11cd713ddc4f8ae8faced54befbb25a56a0b82ea0213",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptReply;->getInvertTitle()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "870cd9d40618e91205f0f98c92c353b4ae68eeabcf43137c85c6ce63a1f1e137",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationInterceptReply;->matchesNotificationType(Lcom/joaomgcd/autonotification/InterceptedNotification;)Z"
+    },
+    {
+      "code_sha256": "70b8ed676f065b53eeea21b28d870bb2d860cb8889b88cc09545489e7dd78c96",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationQuery;->fillLocalVarsAndValues(Ljava/util/HashMap;)V"
+    },
+    {
+      "code_sha256": "9c4d2d5e400fbb151f2e89d36cf3f9d5cdfe8fd87eed096974857a7991a7f0b8",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/service/ServiceNotificationIntercept;->onDestroy()V"
+    },
+    {
+      "code_sha256": "c08f9a44899a3924a35c2803edccdc6e26fc67460022cefbac7085c662b9de24",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/service/ServiceNotificationIntercept;->onListenerConnected()V"
+    },
+    {
+      "code_sha256": "b9daf17b0c27eff3686703b3c2ef3d6bc1a4333a0b546529acc474acb47c18ff",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/service/ServiceNotificationIntercept;->onListenerDisconnected()V"
+    },
+    {
+      "code_sha256": "dbc7042d25c90b9e5be483aa93fed7d9ebba51091599c4d92d1cc3c78a99a214",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/service/ServiceNotificationIntercept;->onNotificationPosted(Landroid/service/notification/StatusBarNotification;)V"
+    },
+    {
+      "code_sha256": "14ffad74381a8ca8aeafa0f72c1cab65299e3a75595ed197040493612c7e2cc4",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/service/ServiceNotificationIntercept;->onNotificationRemoved(Landroid/service/notification/StatusBarNotification;Landroid/service/notification/NotificationListenerService$RankingMap;I)V"
+    },
+    {
+      "code_sha256": "c9749f9abdeedf6f1b88cca99c3078babee8a012eea0d79e6712da59861f20d5",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/service/ServiceToastIntercept;->onAccessibilityEvent(Landroid/view/accessibility/AccessibilityEvent;)V"
+    },
+    {
+      "code_sha256": "2d7ab1aee7920b96cacf243f4a779743b71769acf48bd4c127eac301b519b2c3",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;->onCreateOptionsMenu(Landroid/view/Menu;)Z"
+    },
+    {
+      "code_sha256": "99d56d2e1f97ea1bf46027f9a70ab0a21013f81893639d6f4e5926c44b99897a",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;->onOptionsItemSelected(Landroid/view/MenuItem;)Z"
+    },
+    {
+      "code_sha256": "e8d13384a7af2dc7ff2b83434502c8db4f490695f67ba1fdf1733360cb3e1da8",
+      "dex": "classes.dex",
+      "flags": 4,
+      "method": "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;->cancelAndFinish()V"
+    },
+    {
+      "code_sha256": "1137f2b37b9f4a4d813adec19315cee2d8e50350cffadbdcfd575c5531980e4e",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;->finishWithTaskerIntent()Z"
+    },
+    {
+      "code_sha256": "763cdfe43f6a47018c37891477c28367dd3580b1a7af314f70a398e0adb9a8de",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;->getRelevantVariableListToShowInTag()[Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "ba191b324b5f97b5a0e5ac242731c7849b4dfc1d8eeb507b5e50dafe550e509e",
+      "dex": "classes.dex",
+      "flags": 4,
+      "method": "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;->getTaskerIntentFromValues()Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;"
+    },
+    {
+      "code_sha256": "37ee2c5a00e034a5b2709aad76edb731d2d2301105b6e574040fdbfd8aff6f73",
+      "dex": "classes.dex",
+      "flags": 2,
+      "method": "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;->setResultOkAndFinish(Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;)V"
+    },
+    {
+      "code_sha256": "beb1b316c1a44f4835fa2156f8020e88e1351573f78a05fd60f61d3fc7ded819",
+      "dex": "classes2.dex",
+      "flags": 2,
+      "method": "Lcom/joaomgcd/common8/NotificationInfo;->K(ILandroid/app/Notification;Z)Landroid/app/Notification;"
+    },
+    {
+      "code_sha256": "a971095356c0bd1e16f0de291e123ae06b33bb4e2849633654e11a7a04fc3024",
+      "dex": "classes2.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common8/NotificationInfo;->getId()Ljava/lang/String;"
+    }
+  ],
+  "native_test_id_helper": {
+    "code_sha256": "e80f0943b51d3be76b3f16c26b318e907ade7376945925fc9f42292b706bfb85",
+    "dex": "classes2.dex",
+    "flags": 9,
+    "method": "Lcom/joaomgcd/common8/NotificationInfo;->getIdInt(Ljava/lang/String;)Ljava/lang/Integer;"
+  },
+  "query_helper_methods": [
+    {
+      "code_sha256": "99a6e9114ad901a3d9c74fa22980215ce53d8f5f423ce3ab17d692aa9345c75d",
+      "dex": "classes.dex",
+      "flags": 9,
+      "method": "Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;->addArrayVariable(Ljava/util/HashMap;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;)V"
+    },
+    {
+      "code_sha256": "9ac7ea89f592ebf5ff8696b880fa51c9a68b66f25a27a63db4f1314e83e5137f",
+      "dex": "classes.dex",
+      "flags": 9,
+      "method": "Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;->getLocalVarAndValuesJSON(Landroid/content/Context;Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/String;"
+    }
+  ],
+  "r18_fields": [
+    {
+      "dex": "classes.dex",
+      "field": "b",
+      "flags": 0,
+      "owner": "Lcom/joaomgcd/autonotification/InterceptedNotification;",
+      "type": "Lcom/joaomgcd/autonotification/f;"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "c",
+      "flags": 0,
+      "owner": "Lcom/joaomgcd/autonotification/InterceptedNotification;",
+      "type": "Lcom/joaomgcd/autonotification/f;"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "d",
+      "flags": 0,
+      "owner": "Lcom/joaomgcd/autonotification/InterceptedNotification;",
+      "type": "Lcom/joaomgcd/autonotification/f;"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "e",
+      "flags": 0,
+      "owner": "Lcom/joaomgcd/autonotification/InterceptedNotification;",
+      "type": "Lcom/joaomgcd/autonotification/f;"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "f",
+      "flags": 0,
+      "owner": "Lcom/joaomgcd/autonotification/InterceptedNotification;",
+      "type": "Lcom/joaomgcd/autonotification/f;"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "i",
+      "flags": 0,
+      "owner": "Lcom/joaomgcd/autonotification/InterceptedNotification;",
+      "type": "Lcom/joaomgcd/autonotification/b;"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "k",
+      "flags": 0,
+      "owner": "Lcom/joaomgcd/autonotification/InterceptedNotification;",
+      "type": "Lcom/joaomgcd/autonotification/f;"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "l",
+      "flags": 0,
+      "owner": "Lcom/joaomgcd/autonotification/InterceptedNotification;",
+      "type": "Lcom/joaomgcd/autonotification/f;"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "u",
+      "flags": 2,
+      "owner": "Lcom/joaomgcd/autonotification/InterceptedNotification;",
+      "type": "Landroid/service/notification/StatusBarNotification;"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "a",
+      "flags": 2,
+      "owner": "Lcom/joaomgcd/autonotification/g;",
+      "type": "Ljava/lang/String;"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "m",
+      "flags": 0,
+      "owner": "Lcom/joaomgcd/autonotification/intent/IntentNotificationQuery;",
+      "type": "Lw2/s;"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "a",
+      "flags": 2,
+      "owner": "Lw2/m;",
+      "type": "Ljava/lang/String;"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "b",
+      "flags": 2,
+      "owner": "Lw2/m;",
+      "type": "Ljava/lang/String;"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "c",
+      "flags": 2,
+      "owner": "Lw2/m;",
+      "type": "Ljava/lang/String;"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "d",
+      "flags": 2,
+      "owner": "Lw2/m;",
+      "type": "Ljava/lang/String;"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "e",
+      "flags": 2,
+      "owner": "Lw2/m;",
+      "type": "Ljava/lang/String;"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "f",
+      "flags": 2,
+      "owner": "Lw2/m;",
+      "type": "Z"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "g",
+      "flags": 2,
+      "owner": "Lw2/m;",
+      "type": "Lcom/joaomgcd/autonotification/intent/IntentNotificationQuery;"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "h",
+      "flags": 2,
+      "owner": "Lw2/m;",
+      "type": "Z"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "i",
+      "flags": 2,
+      "owner": "Lw2/m;",
+      "type": "Ljava/util/ArrayList;"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "j",
+      "flags": 2,
+      "owner": "Lw2/m;",
+      "type": "Z"
+    }
+  ],
+  "r18_methods": [
+    {
+      "code_sha256": "7d088ab76670e5ad942a33bcdb129f1666549ea5f4bd533cb101b3b28f0f537f",
+      "dex": "classes.dex",
+      "flags": 9,
+      "method": "Landroidx/core/app/n;->b([Landroidx/core/app/n;Landroid/content/Intent;Landroid/os/Bundle;)V"
+    },
+    {
+      "code_sha256": "704a5d0d88866236840ea6efa3c5a02e3c480d4b6458cbdb05a5d38f6f540a3b",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationButton1Action()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "76c3217e236e73616b29e041bede0be5d60838c7ea56c7a478648b955d6a682f",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationButton2Action()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "ab7f1dd156de84b21b091745521f4b4fc9bd93b6d4fd868215da18dec6b8eb89",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationButton3Action()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "d322eb4b9becd5b5d0d26dbd1139953f5f7cdd6f4c7bb92cdebb842c69262355",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationButton4Action()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "befe51bafa0a69d6dfbc479ebd6234de6b813bf26164de7ff4594ddcab71bd87",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationButton5Action()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "feb0674a49b72614da2f673db7fa96f2ed9ab4e8cb5307a4fed646b410d78653",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationContentAction()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "71a727d04f369ab3732a68bbcdd449960e3f547c1305e0ff72695b9c532edf96",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationDismissAction()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "f3ef9b167eba8692f9e5069c97609af8a38e3175b5d602f1bda368e84eaf2578",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationReply()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "3937288cf3671899cedb72ef7d9fec4bd3d9c4bc66d0cf027bbfeeb72a217b73",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/b;->f(Landroid/content/Context;Lcom/joaomgcd/autonotification/b$a;)Lcom/joaomgcd/common/tasker/ActionFireResult;"
+    },
+    {
+      "code_sha256": "931bc4d6b3fd59139123b946df9a7e17eb865a3b2183375b8c4d18e73930f4bb",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/f;->e(Landroid/content/Context;Lcom/joaomgcd/autonotification/f$b;)Lcom/joaomgcd/common/tasker/ActionFireResult;"
+    },
+    {
+      "code_sha256": "8de174799bc2d81fdc6cbfdb688f186e5f9c43e3aa9cadfef994e952cb0a4d07",
+      "dex": "classes.dex",
+      "flags": 17,
+      "method": "Lcom/joaomgcd/autonotification/f;->f()Landroid/app/PendingIntent;"
+    },
+    {
+      "code_sha256": "67da8b9fe90fc2a78e0c0e2a0beb9a962340c7476f7ecfc3ba20cf217a45a684",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/g;->c()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "07c76ba5cc39b6d00e9be8e004bb37bea3772aac4614e5ce20ef787b7f136881",
+      "dex": "classes.dex",
+      "flags": 2,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationQuery;->U(Ljava/util/HashMap;Ljava/util/ArrayList;[Ljava/lang/String;)V"
+    },
+    {
+      "code_sha256": "41a7721add47bafaf91ed1a9230902dfadb08df04e2ef027f7a27a2ce9138726",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationQuery;->fire()Lcom/joaomgcd/common/tasker/ActionFireResult;"
+    },
+    {
+      "code_sha256": "fb68a3031482541bfcd3473ff14705948607d688d60403beee27c3dce656f894",
+      "dex": "classes.dex",
+      "flags": 2,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationQuery;->u(Ljava/util/ArrayList;Ljava/lang/String;LO2/e;)V"
+    },
+    {
+      "code_sha256": "587c427a9dc1a334ff14cab94acc5c5209092764d05ba406a09090a7015bc822",
+      "dex": "classes.dex",
+      "flags": 25,
+      "method": "Lcom/joaomgcd/common/i1;->G0(Landroid/app/PendingIntent;)V"
+    },
+    {
+      "code_sha256": "e34ed490762167a3694995c5dd771805e579d0e4dbcaa2148a32e355b489b6e3",
+      "dex": "classes.dex",
+      "flags": 9,
+      "method": "Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;->addArrayVariable(Ljava/util/HashMap;Ljava/lang/String;Ljava/util/List;)V"
+    },
+    {
+      "code_sha256": "ecd68fc3d3eecedee2f37a9f0b4cd1404b523c9e8f63592042ff9f8dd50835ae",
+      "dex": "classes2.dex",
+      "flags": 17,
+      "method": "Lp3/b;->d()Landroid/app/PendingIntent;"
+    },
+    {
+      "code_sha256": "1f1e3f2210d2265d3e737fa75c9067a0370985f07178fdd8e52026f0205eafe8",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lw2/s;->h()Lw2/s;"
+    },
+    {
+      "code_sha256": "19ec3fd6678c202d5e913cf5e5977fe82ae0824a0ebcd4a18fcac427b3108499",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lw2/s;->j(Landroid/content/Context;Lw2/m;)Lw2/s;"
+    }
+  ],
+  "r19_fields": [
+    {
+      "dex": "classes.dex",
+      "field": "isJson",
+      "flags": 2,
+      "owner": "Lcom/joaomgcd/common/tasker/TaskerVariableClass;",
+      "type": "Z"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "method",
+      "flags": 2,
+      "owner": "Lcom/joaomgcd/common/tasker/TaskerVariableClass;",
+      "type": "Ljava/lang/reflect/Method;"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "multiple",
+      "flags": 2,
+      "owner": "Lcom/joaomgcd/common/tasker/TaskerVariableClass;",
+      "type": "Z"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "originalName",
+      "flags": 2,
+      "owner": "Lcom/joaomgcd/common/tasker/TaskerVariableClass;",
+      "type": "Ljava/lang/String;"
+    }
+  ],
+  "r19_getters": {
+    "getAppName": [
+      "app",
+      false,
+      false,
+      null,
+      null
+    ],
+    "getCancelledOrCreated": [
+      "status",
+      false,
+      false,
+      null,
+      null
+    ],
+    "getChannelId": [
+      "categoryid",
+      false,
+      false,
+      26,
+      null
+    ],
+    "getChannelImportance": [
+      "categoryimportance",
+      false,
+      false,
+      26,
+      null
+    ],
+    "getChannelName": [
+      "categoryname",
+      false,
+      false,
+      26,
+      null
+    ],
+    "getChannelSound": [
+      "categorysound",
+      false,
+      false,
+      26,
+      null
+    ],
+    "getExtraInfo": [
+      "extrainfo",
+      false,
+      false,
+      null,
+      null
+    ],
+    "getExtrasJson": [
+      "extras",
+      false,
+      true,
+      null,
+      null
+    ],
+    "getHasMediaSessionString": [
+      "hasmediasession",
+      false,
+      false,
+      21,
+      null
+    ],
+    "getNotificationBackgroundImage": [
+      "backgroundimage",
+      false,
+      false,
+      21,
+      null
+    ],
+    "getNotificationButton1Action": [
+      "button1action",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationButton1Icon": [
+      "button1icon",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationButton1Text": [
+      "button1text",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationButton2Action": [
+      "button2action",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationButton2Icon": [
+      "button2icon",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationButton2Text": [
+      "button2text",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationButton3Action": [
+      "button3action",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationButton3Icon": [
+      "button3icon",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationButton3Text": [
+      "button3text",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationButton4Action": [
+      "button4action",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationButton4Icon": [
+      "button4icon",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationButton4Text": [
+      "button4text",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationButton5Action": [
+      "button5action",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationButton5Icon": [
+      "button5icon",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationButton5Text": [
+      "button5text",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationColor": [
+      "color",
+      false,
+      false,
+      21,
+      null
+    ],
+    "getNotificationContentAction": [
+      "touchaction",
+      false,
+      false,
+      null,
+      null
+    ],
+    "getNotificationConversation": [
+      "conversation",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationDismissAction": [
+      "dismissaction",
+      false,
+      false,
+      null,
+      null
+    ],
+    "getNotificationGroup": [
+      "group",
+      false,
+      false,
+      21,
+      null
+    ],
+    "getNotificationINFO_TEXT": [
+      "infotext",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationIcon": [
+      "statusbaricon",
+      false,
+      false,
+      null,
+      null
+    ],
+    "getNotificationIdString": [
+      "id",
+      false,
+      false,
+      null,
+      null
+    ],
+    "getNotificationKey": [
+      "key",
+      false,
+      false,
+      21,
+      null
+    ],
+    "getNotificationLARGE_ICON": [
+      "icon",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationLARGE_ICON_BIG": [
+      "bigicon",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationMediaButtonNames": [
+      "mediabutton_names",
+      true,
+      false,
+      19,
+      null
+    ],
+    "getNotificationMediaButtonsActions": [
+      "mediabutton_actions",
+      true,
+      false,
+      19,
+      null
+    ],
+    "getNotificationNumber": [
+      "number",
+      false,
+      false,
+      null,
+      null
+    ],
+    "getNotificationPEOPLE": [
+      "people",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationPICTURE": [
+      "picture",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationPROGRESS": [
+      "progress",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationPROGRESS_INDETERMINATE": [
+      "progressindeterminate",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationPROGRESS_MAX": [
+      "progressmax",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationPackageName": [
+      "package",
+      false,
+      false,
+      null,
+      null
+    ],
+    "getNotificationPriority": [
+      "priority",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationReply": [
+      "replyaction",
+      false,
+      false,
+      21,
+      null
+    ],
+    "getNotificationSHOW_CHRONOMETER": [
+      "showchronometer",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationSHOW_WHEN": [
+      "when",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationSMALL_ICON": [
+      "statusbaricon",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationSUB_TEXT": [
+      "subtext",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationSUMMARY_TEXT": [
+      "summarytext",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationSortKey": [
+      "sortkey",
+      false,
+      false,
+      21,
+      null
+    ],
+    "getNotificationSummary": [
+      "summary",
+      false,
+      false,
+      null,
+      null
+    ],
+    "getNotificationTEXT": [
+      "text",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationTEXT_BIG": [
+      "textbig",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationTEXT_LINES": [
+      "textlines",
+      true,
+      false,
+      19,
+      null
+    ],
+    "getNotificationTITLE": [
+      "title",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationTITLE_BIG": [
+      "titlebig",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getNotificationTag": [
+      "tag",
+      false,
+      false,
+      null,
+      null
+    ],
+    "getNotificationText": [
+      "text",
+      false,
+      false,
+      18,
+      18
+    ],
+    "getNotificationTickerText": [
+      "ticker",
+      false,
+      false,
+      null,
+      null
+    ],
+    "getNotificationTitle": [
+      "title",
+      false,
+      false,
+      18,
+      18
+    ],
+    "getNotificationWHEN": [
+      "whentime",
+      false,
+      false,
+      19,
+      null
+    ],
+    "getReasonCancelledString": [
+      "cancelreason",
+      false,
+      false,
+      26,
+      null
+    ],
+    "getReasonCancelledText": [
+      "cancelreasontext",
+      false,
+      false,
+      26,
+      null
+    ],
+    "getReplyChoices": [
+      "replychoices",
+      true,
+      false,
+      21,
+      null
+    ],
+    "getUserId": [
+      "userid",
+      false,
+      false,
+      21,
+      null
+    ],
+    "isPersistent": [
+      "persistent",
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "r19_methods": [
+    {
+      "code_sha256": "831c287d7584838dd6b05eab10fcaa9d4ebfcc8493cf8e317c1070f261ce08ef",
+      "dex": "classes.dex",
+      "flags": 17,
+      "method": "LF2/A0;->a(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
+    },
+    {
+      "code_sha256": "7eb5ad4d24626ee1c153b76f97a5f12120c0b1e336fc0ea8cc2cffe121012135",
+      "dex": "classes.dex",
+      "flags": 17,
+      "method": "LF2/z0;->a(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
+    },
+    {
+      "code_sha256": "17196c8e82585e6e5d812c669b25dc2e0b33ec3e730143aec7c0747228259d5c",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getAppName()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "220702cae870433bed5c8d1089c724ba7764baa5b8918ec007fe063fec1a9bd0",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getCancelledOrCreated()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "46766373e5c18f8fd77c8c4228a8ba79d2060a0a9b56e3bba79660ae99d38f1b",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getChannelId()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "50cbd168419a0bc1cb974401e869d0a4dc684f911ff04c6c22254291b5dc9e4f",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getChannelImportance()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "46a87e5f6123e4cd60191950e51f2d1c80acaad12aedabccd7fa86afbf30721c",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getChannelName()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "668e18ec83bb4579805aa7b976ea1c6ab906634b4ca6342c0e96ff710417e984",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getChannelSound()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "94fca700e1265ba7317b45f9c3742ade5fbeca6faed1541517c70843174b7e7c",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getExtraInfo()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "7cfd2001fca1406d7638271a2921c30458743ac2077d3f31676a5787b7b67c14",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getExtrasJson()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "fb6a1250c780f2853ff56694438f14a4e73890bd492a397a9fc77cdc2ceaa1a8",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getHasMediaSessionString()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "d36a7edcd3429eb372e4c3ff4fa43dbd32c191b9e5441fc3605b0e6c89d1134d",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationBackgroundImage()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "704a5d0d88866236840ea6efa3c5a02e3c480d4b6458cbdb05a5d38f6f540a3b",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationButton1Action()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "edc578905a2747517f591ef3c9594aa4e5582f12debc5c432f865d3c73426889",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationButton1Icon()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "5c9224bac1a050e5d3364ec5824f17f3555af01b7e2f0d056d334b6e88c903bd",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationButton1Text()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "76c3217e236e73616b29e041bede0be5d60838c7ea56c7a478648b955d6a682f",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationButton2Action()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "ba6d3eee3b55a444517c69be5d545995098c5c62271a3b7a216e08fd9b90b47b",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationButton2Icon()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "7e33ac30294c012c7821f5db72649e2c7573955b0d301d154e0faab4fda3d9fe",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationButton2Text()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "ab7f1dd156de84b21b091745521f4b4fc9bd93b6d4fd868215da18dec6b8eb89",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationButton3Action()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "28e9ceeaccce17673e16c013b355db70c0278210b1567e5f58ba561dbf1935de",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationButton3Icon()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "054d27a7125dc521f8e9f50f81a0cc42d9e451a5a9d29da62d42aaa4d83e1c5c",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationButton3Text()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "d322eb4b9becd5b5d0d26dbd1139953f5f7cdd6f4c7bb92cdebb842c69262355",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationButton4Action()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "11a42682462fd081da651687ff7c5b90701fb9a874b0b82895b0de2c5a7ec1de",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationButton4Icon()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "360a582a5b32de6e2487ca53464be303817124b6588877c0733791139bfe46f5",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationButton4Text()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "befe51bafa0a69d6dfbc479ebd6234de6b813bf26164de7ff4594ddcab71bd87",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationButton5Action()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "1538bdb8660b288dad1f63f1e45e8bf502105876b0d886188b8998c6da16d940",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationButton5Icon()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "9cdee36e60f873d56ccb6cfbfeb94c3624362f85bba9ac64e469a3fd9264519f",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationButton5Text()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "270adc6eacb47d93db99f23ce2488b3af44eb5f2d1f705736ffc0c2ce24c16f0",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationColor()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "feb0674a49b72614da2f673db7fa96f2ed9ab4e8cb5307a4fed646b410d78653",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationContentAction()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "c7bf5b4df05d62c23f9ecd80f9b488c234999969e8c42140d5091efba1481574",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationConversation()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "71a727d04f369ab3732a68bbcdd449960e3f547c1305e0ff72695b9c532edf96",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationDismissAction()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "53469e3be8d966c610c8ce25a4eb93d584f797da39a2e0bf48a6e97f41a4b554",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationGroup()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "12eb3b2d8b43461eee1c7b54f7b265d4631199f4909ab005c66a0bfb34fb4c55",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationINFO_TEXT()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "2533a754f2c29e40d0c1886c275cc7b0089c2aa79f5e57b895f1a374ec007ecc",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationIcon()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "2e6f25584679c808f69c3db77d7028498bd1775e8f5ecb74d349ceb3bd26454f",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationIdString()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "ae4508ee5336d2ad4d5344c49b5b2c7527be8ff89cd40712228c5c2041e80344",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationKey()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "1107ae95b0322c3497d27121e0e80d71f55731879348e4c1a119765aa9234402",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationLARGE_ICON()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "b556c5e48f079551874f5d2d940267c5fedeffe49d63d81df393a1c9ce8b107d",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationLARGE_ICON_BIG()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "cc41123b0cea3d3e8c8c0f8c0809ee1f2054c907d8bb2f386f49d49f0dfb3f09",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationMediaButtonNames()[Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "5735d38c5dc100dc57994de287a55fa9164bdae72632765d9857f02160f86fd8",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationMediaButtonsActions()[Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "dbccf9c23d5eb17d7e01c70664dae6b5d79ff0eb293772eccc4f31fc24c10514",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationNumber()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "8ea19b50ddf92e7742ca4c9d040b2866083b8c0ccead7fd196711748bf6b5456",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationPEOPLE()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "fd8764f964628c088fefdbaffc720275c8ac76c311ad5e8573804b0e2b0f230d",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationPICTURE()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "072f237827e140eea02984d58f36123457c398985df582ce4b5d925020bd59ef",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationPROGRESS()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "d31c5a7e7b5e2f75594f16205cc4246d18d7538dbb14a8d404c251a90ac99b4d",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationPROGRESS_INDETERMINATE()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "f723b21d57ec9b93f25e58fe7321044055f129885a7c8ed0307e33e8bec66a97",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationPROGRESS_MAX()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "0815cd71f07df882e331db9e3fb367ac1a56b0919883537396169672f38ae96c",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationPackageName()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "67b6414496479e505a3c9a534bcd50e4f923785184a6179818505b8ea42cd4ba",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationPriority()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "f3ef9b167eba8692f9e5069c97609af8a38e3175b5d602f1bda368e84eaf2578",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationReply()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "d4dc2bf448278dabe99110c03199a270d9a9a98735e7633f2911fb6603c4ecbb",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationSHOW_CHRONOMETER()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "eacf3c6bd714438787f60929646985250f4799112d9cd58580d9892a4e611fcf",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationSHOW_WHEN()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "bb73c20d6b520bc5b5bb62f7567a2362807a8d0ac612fcf765ccf86d8aca6344",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationSMALL_ICON()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "cd9f332864264d80f55a3de20fe445320fd1530ac3b815bc8e64bd5f264deb64",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationSUB_TEXT()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "ebac13f428f47fe0a9d97d8df07f874524e56d88f2e8524d2172bdcf16650069",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationSUMMARY_TEXT()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "b94350737c88de013af07a1612cd790d649b655532829a0679cc49804be8d9be",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationSortKey()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "979bae5181ce52ee80533b2f8ea0d3915dadaa382a17a400d2154ffb27d16046",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationSummary()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "e0dc510e8ee8319d6f27afbab26f196e18b4ad862600f313471a05be72f786ac",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationTEXT()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "a521e26981f0c8f3391d900b315b34ecb6d22f0aef793324de19aaf6a46abdef",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationTEXT_BIG()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "3154580155bbb22f2ab00f834fdeb5a1107f1d0f0e9c1ba6ce6982f56ce19754",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationTEXT_LINES()[Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "49bef8fe039633ee660955168b862655511a2cfe9500481497f3e2f7021cbac1",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationTITLE()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "20bee50f1dc6776b6c2eef9eb5d2dfca13ff96f2872f34ac6a28a1507627549f",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationTITLE_BIG()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "b60785f96363b15a28b27caf781820890dd80600d82f4e1b595e9ea30a05ca79",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationTag()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "7c19b855f27f33f32ad3a96edc31dbf07b5a2490eff65938361157c87d698201",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationText()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "3a755efd8f5817965b1d2626bffd74642b06e8ff0ac41c5d98e8d069746c9d0c",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationTickerText()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "0e75bc877fa3f0323b28ca9c11189d17ac990edbae497c11c3ae02ab0be7f58a",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationTitle()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "a911e5c15748a9fe8e8d1cf3776e56d4faee8220e7853f5ae2d6a8abb7db1c13",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getNotificationWHEN()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "9f8dd1aabd963b26a95e20a29cb221058d0737230e8101cdbf13e0c7762e05ce",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getReasonCancelledString()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "de8ba0d8b2d17cac914488d4a6c841b8c69781e60fb152e2499de1bc33dfd845",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getReasonCancelledText()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "d99b4584a88864d7d789cfc328a2d1b2591641c09a7b889ca80e637d93f3552f",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getReplyChoices()[Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "fa9a697c54cd2a75be59e048c69489fe7b5f6201e0b178c886cb14cd72bd3360",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->getUserId()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "4858d5c9a7b9a69d0aed4db4ed8207598601925966b8e09a5bcbe54dee53aca5",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->isPersistent()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "bbbcf9ebc0355a20fa97c3fba0ba01b497acfe871902006829d6469004b860c4",
+      "dex": "classes.dex",
+      "flags": 9,
+      "method": "Lcom/joaomgcd/common/Util;->w1([Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "6a54eb9e9a80e4cbf6524f9ad26ec590f8ce6eaa0f002fe0deda254586581322",
+      "dex": "classes.dex",
+      "flags": 9,
+      "method": "Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;->getLocalVarAndValues(Landroid/content/Context;Ljava/lang/String;Ljava/lang/Object;Ljava/util/ArrayList;)Ljava/util/HashMap;"
+    },
+    {
+      "code_sha256": "99d13e59a2797cdac69e7f26ceab37dd5d94eb477e1282247cb5c78b4d2bf969",
+      "dex": "classes.dex",
+      "flags": 9,
+      "method": "Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;->getLocalVarAndValues(Landroid/content/Context;Ljava/lang/String;Ljava/lang/Object;Ljava/util/ArrayList;Ljava/lang/Object;)Ljava/util/HashMap;"
+    },
+    {
+      "code_sha256": "f0fc4ba763f6621661ceecc4f87372ba555f5ee28ac3a6a25f8fb67dbb1cbc00",
+      "dex": "classes.dex",
+      "flags": 9,
+      "method": "Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;->getLocalVarAndValues(Lcom/joaomgcd/common/tasker/IntentTaskerPlugin$GetLocalVarAndValuesArgs;)Ljava/util/HashMap;"
+    },
+    {
+      "code_sha256": "1c404ab358d4bba4da860d0b3f68083cb7e2a5da28ca245ee8c5cc69a739bc24",
+      "dex": "classes.dex",
+      "flags": 4105,
+      "method": "Lcom/joaomgcd/common/tasker/IntentTaskerPluginHelper$Companion;->a(Ljava/lang/String;)Lorg/json/JSONArray;"
+    },
+    {
+      "code_sha256": "7d5b2318e9368dd71968a7f019e05ddd391a64b50b2b83039362639262c15c90",
+      "dex": "classes.dex",
+      "flags": 4105,
+      "method": "Lcom/joaomgcd/common/tasker/IntentTaskerPluginHelper$Companion;->b(Ljava/lang/String;)Lorg/json/JSONObject;"
+    },
+    {
+      "code_sha256": "aef9ae4de31c2d0bcd2ade62099e06a701dab7b89c68bdf81b9532668e86f6cc",
+      "dex": "classes.dex",
+      "flags": 26,
+      "method": "Lcom/joaomgcd/common/tasker/IntentTaskerPluginHelper$Companion;->getLocalVarAndValuesJSON$getSingleObject(Landroid/content/Context;Ljava/lang/String;Ljava/lang/Object;Ljava/util/ArrayList;Ljava/lang/Object;)Lorg/json/JSONObject;"
+    },
+    {
+      "code_sha256": "7cd1be4f5a0477c58b958afaa1b95801638746b5a9d66a914aa4df3dd8291d46",
+      "dex": "classes.dex",
+      "flags": 17,
+      "method": "Lcom/joaomgcd/common/tasker/IntentTaskerPluginHelper$Companion;->getLocalVarAndValuesJSON(Lcom/joaomgcd/common/tasker/IntentTaskerPlugin$GetLocalVarAndValuesArgs;)Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "2cf330608b6802a647b53645a8510ee3132cdee0c5ef1f04f201871c8ab11c9c",
+      "dex": "classes.dex",
+      "flags": 4121,
+      "method": "Lcom/joaomgcd/common/tasker/IntentTaskerPluginKt;->access$set(Lorg/json/JSONObject;Ljava/lang/String;Ljava/lang/Object;)V"
+    },
+    {
+      "code_sha256": "5e0375296c4a81768d1726e45a3a5414c01cfefd1c4fb2de6e2a68262b029974",
+      "dex": "classes.dex",
+      "flags": 26,
+      "method": "Lcom/joaomgcd/common/tasker/IntentTaskerPluginKt;->set(Lorg/json/JSONObject;Ljava/lang/String;Ljava/lang/Object;)V"
+    },
+    {
+      "code_sha256": "9b785fc9e4704cb997fe1c2878918b15e0f48f29e74c3f5a8542dfe4ef4fae93",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/tasker/TaskerVariableClass;->getMethod()Ljava/lang/reflect/Method;"
+    },
+    {
+      "code_sha256": "4d6a123dc4eda5649e57bd408a54658a00eec136c25c3609c0a7b0a0dcd208f5",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/tasker/TaskerVariableClass;->getOriginalName()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "d84f023ac8383b65fbe12a5fe86d2e971c3d01e6ace871aa94edce6cb655a37a",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/tasker/TaskerVariableClass;->getValue(Ljava/lang/Object;)Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "838db7eca23efae5775a22d9a6cc359a265969ca4b19a0552e9ee7dda78f6981",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/tasker/TaskerVariableClass;->getValueArray(Ljava/lang/Object;)[Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "d91fd49a937565ea2cce548ed3c8a591aada6ca1f8fc2c4482cd8d6a25068328",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/tasker/TaskerVariableClass;->getValueCalendar(Ljava/lang/Object;)Ljava/util/Calendar;"
+    }
+  ],
+  "r20_table_fixture_resources": {
+    "2131755349": "config_Title",
+    "2131755528": "id"
+  },
+  "r21_tag_methods": [
+    {
+      "code_sha256": "fee43b33ecf599d4e5cf92203d211f88b47a858fecc2ad55818d13d8b9f83143",
+      "dex": "classes2.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common8/NotificationInfo;->getContext()Landroid/content/Context;"
+    },
+    {
+      "code_sha256": "13ff1382f68ef5f8e5af1dc1ab36e0ef1e1cf1ac59440752f1ed070f5a0db7ff",
+      "dex": "classes2.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common8/NotificationInfo;->getTag()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "dc3caed168cceed5a693ba88b2f7262c2eae6ebbbc6053250ab8637b20be75d8",
+      "dex": "classes2.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common8/NotificationInfo;->getTimeout()Ljava/lang/Long;"
+    }
+  ],
+  "r22_methods": [
+    {
+      "code_sha256": "e9065189e9602d8adad69c11e9da7e6f43e1f19f978ba9a0783f326c33d117d1",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->K()Landroid/os/Bundle;"
+    },
+    {
+      "code_sha256": "4841ca2db09b2c92b2b846f8e88f84540d9601309378726666ccdf941b30e658",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationQuery;->B()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "3ae45e09e444ea2dc575849cb848b0d8b025972cf8b9aa3117dd15a241702f1a",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/intent/IntentNotificationQuery;->R()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "0d85b25485862ef93e061a643fa3fb9e399b7c9861ae8138fc438abf4d369f93",
+      "dex": "classes.dex",
+      "flags": 25,
+      "method": "Lcom/joaomgcd/common/Q0;->b(Ljava/lang/Object;)Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "a5504d5519a935b10189d04810ba7aa6114198a03b09e831e1f9d324c0289f60",
+      "dex": "classes.dex",
+      "flags": 25,
+      "method": "Lcom/joaomgcd/common/i1;->Y0(Landroid/os/Bundle;[Ljava/lang/Class;)Ljava/util/Map;"
+    }
+  ],
+  "r22_query_selector_resources": {
+    "2131755236": [
+      "config_GetAsJson",
+      "GetAsJson"
+    ],
+    "2131755342": [
+      "config_TextNames",
+      "TextNames"
+    ]
+  },
+  "reply_helper_methods": [
+    {
+      "code_sha256": "5e64da206a1d94fc3ccddf5bc9bfa1bbc999ab28f18f67b847a7e2caf0c26571",
+      "dex": "classes2.dex",
+      "flags": 9,
+      "method": "Lcom/joaomgcd/support/util/NotificationReply;->reply(Landroid/content/Context;Lp3/b;Ljava/lang/String;ZLO2/b;)Lcom/joaomgcd/common/tasker/ActionFireResult;"
+    }
+  ],
+  "resource_ids": {
+    "2131755839": "tasker_input_backgroundColor",
+    "2131755840": "tasker_input_bigIconCommand",
+    "2131755842": "tasker_input_blockAppName",
+    "2131755844": "tasker_input_blockId",
+    "2131755845": "tasker_input_blockPriority",
+    "2131755848": "tasker_input_blockText",
+    "2131755850": "tasker_input_blockTitle",
+    "2131755852": "tasker_input_cellHeight",
+    "2131755854": "tasker_input_cellWidth",
+    "2131755869": "tasker_input_commandPrefix",
+    "2131755873": "tasker_input_commands",
+    "2131755885": "tasker_input_imageBackground",
+    "2131755887": "tasker_input_imageSize",
+    "2131755925": "tasker_input_snoozeNotificationKey",
+    "2131755931": "tasker_input_tableBigIcon",
+    "2131755932": "tasker_input_tableColumns",
+    "2131755937": "tasker_input_tableStatusBarIcon",
+    "2131755939": "tasker_input_tableTextAlignmentManual",
+    "2131755941": "tasker_input_tableTexts",
+    "2131755943": "tasker_input_textColor",
+    "2131755944": "tasker_input_textSize",
+    "2131755946": "tasker_input_textsRowSeparator",
+    "2131755948": "tasker_input_textsSeparator",
+    "2131755952": "tasker_input_tileNumberManual",
+    "2131755969": "tasker_input_updateTexts"
+  },
+  "rule_boundary_methods": [
+    {
+      "code_sha256": "76a0e7427d1db44585f122ff8a061360d89fd828451c592ddd989b2e2a549674",
+      "dex": "classes.dex",
+      "flags": 4105,
+      "method": "LN2/c;->a(Lcom/joaomgcd/autonotification/snooze/json/InputSnooze;Lcom/joaomgcd/autonotification/InterceptedNotification;)Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "09a6c18c974f385202e80aa92104743c8d1d4636f562d8a54a2f37dac238d58d",
+      "dex": "classes.dex",
+      "flags": 9,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->j0(Landroid/content/Context;Landroid/service/notification/StatusBarNotification;)Z"
+    }
+  ],
+  "schema": "autonexus.an-editor.apk-baseline.v1",
+  "semantic_methods": [
+    {
+      "code_sha256": "78d99c096c10c4723cd19851d888aa4cff11bf8affd294ec658a2c5dd8a8ca37",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->I()[Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "acb98b6094e2e7e7127b3277f5c55a6fb968d0dc9e4189a7b526f28b0d201cc0",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->J()[Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "003ed2e1e74ac72a2569911fa58c5b64148094a1aebb5ac3681c344a4cbc520d",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->N()[Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "9ef31e9464487d8edb75b49b09868969bd95150cb85167bdc23dae6bc218428f",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->Q()[Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "795e8a56e426a35f75fa43e05eb85300df024dad6f9bf0068a4878c5d9a9028b",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->j()V"
+    },
+    {
+      "code_sha256": "c1e618f84398f48760012dc8278ff9458f9a74c0a211949197777562136007c9",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autonotification/block/BlockFilterForDB;->getBlocked()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "333592d0184d7302414ecdc8d3aa0fa6c8c97b395fe941639714ace774d6ba52",
+      "dex": "classes.dex",
+      "flags": 17,
+      "method": "Lcom/joaomgcd/autonotification/i;->k(Landroid/content/Context;Ljava/lang/String;Lcom/joaomgcd/autonotification/g$a;)Lcom/joaomgcd/common/tasker/ActionFireResult;"
+    },
+    {
+      "code_sha256": "4c8e829b99a2429f32498d8d0a3ea6cb6637e75488f566412f37dbad5f4193cd",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lz2/d;->getExactPackage()Ljava/lang/Boolean;"
+    },
+    {
+      "code_sha256": "29e8809f74596b681e516f29b85d2e5b517a00d9ee02dd978758278dc4b8e4ac",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lz2/d;->getPackageName()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "98dd04cba97b0f64e2b19040316db44058537769388b3724f216653687a76037",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lz2/d;->i()Z"
+    }
+  ],
+  "serializer_input_methods": [
+    {
+      "code_sha256": "ce69c6dbfc40b17666d65790fed2c2f445ece1d6e36670e9bcddd7d2d8b43e13",
+      "dex": "classes.dex",
+      "flags": 9,
+      "method": "Lcom/joaomgcd/common/L;->c(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "70a38cc7b3c9408007cafc629919a42a25c9b81bbb74b642c554f043d419b344",
+      "dex": "classes.dex",
+      "flags": 9,
+      "method": "Lcom/joaomgcd/common/L;->f(Landroid/content/Context;Ljava/lang/String;)Z"
+    },
+    {
+      "code_sha256": "e6cbace81ca6e0d232fdcd2e1d952609faff05db265288507dc55e04604e0420",
+      "dex": "classes.dex",
+      "flags": 9,
+      "method": "Lcom/joaomgcd/common/L;->g(Landroid/content/Context;Ljava/lang/String;Z)Z"
+    },
+    {
+      "code_sha256": "b8a133b55b6ae50c8f3253d6b98f458a08f82cf64da0b614004240f93252b080",
+      "dex": "classes.dex",
+      "flags": 9,
+      "method": "Lcom/joaomgcd/common/L;->o(Landroid/content/Context;Ljava/lang/String;Ljava/util/Set;)Ljava/util/Set;"
+    },
+    {
+      "code_sha256": "555ae731dcc83f05d0dcb8cb9270bf33e2ac9072dc22db7a65bebabc8f4d49d5",
+      "dex": "classes.dex",
+      "flags": 9,
+      "method": "Lcom/joaomgcd/common/L;->s(Landroid/content/Context;)Landroid/content/SharedPreferences;"
+    },
+    {
+      "code_sha256": "11de74527164a6f2a8caa8d599e5fa1409f065feb2ae18348a606fbf4a08c7fe",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle$10;->doForCheckBoxPreference(Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;Ljava/lang/String;Landroid/preference/CheckBoxPreference;)V"
+    },
+    {
+      "code_sha256": "e6e0b90a31aed02b1932b17e9246c0a81d7e9fe373a6dc26f1ff797c29887b5e",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle$10;->doForEditTextPreference(Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;Ljava/lang/String;Landroid/preference/EditTextPreference;)V"
+    },
+    {
+      "code_sha256": "e6e0b90a31aed02b1932b17e9246c0a81d7e9fe373a6dc26f1ff797c29887b5e",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle$10;->doForListPreference(Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;Ljava/lang/String;Landroid/preference/ListPreference;)V"
+    },
+    {
+      "code_sha256": "62e3fa0100694d6376c7045fac5ba847417dec48523964de724cbe08e4fa1f40",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle$10;->doForMultiSelectListPreference(Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;Ljava/lang/String;Landroid/preference/MultiSelectListPreference;)V"
+    },
+    {
+      "code_sha256": "e6e0b90a31aed02b1932b17e9246c0a81d7e9fe373a6dc26f1ff797c29887b5e",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle$10;->doForRingtonePreference(Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;Ljava/lang/String;Landroid/preference/RingtonePreference;)V"
+    },
+    {
+      "code_sha256": "e6e0b90a31aed02b1932b17e9246c0a81d7e9fe373a6dc26f1ff797c29887b5e",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle$10;->doForSystemIconPreference(Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;Ljava/lang/String;Landroid/preference/Preference;)V"
+    },
+    {
+      "code_sha256": "834f206bed6280de5667a3f5b7414ad8fb4691344ea76b7bfcae3ee566e37eb6",
+      "dex": "classes.dex",
+      "flags": 4,
+      "method": "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;->doForPref(Lcom/joaomgcd/common/tasker/PreferenceActivitySingle$DoDependendingOnPrefType;Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;Ljava/lang/String;)Landroid/preference/Preference;"
+    }
+  ],
+  "serializer_output_methods": [
+    {
+      "code_sha256": "5dc188ad13598174e8563174f45421e501171dd37476fb2da71743af83139f50",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;->getExtraBundle()Landroid/os/Bundle;"
+    },
+    {
+      "code_sha256": "e4168142bd16db4582e79cfcbce49411520d95d6efe25d2efc76f1f4d1f64e12",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;->getKeyCodeList()Ljava/util/List;"
+    },
+    {
+      "code_sha256": "1f13a99d98e167b2efca696be274b598814634bd73ca5e392bb1da587fe6dafd",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;->setTaskerValue(Ljava/lang/String;Ljava/lang/String;)V"
+    },
+    {
+      "code_sha256": "eca6990b9adb3ae813908e4b4c4550ea79e992ce7ac031de4ce3ab8d6105d2f2",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;->setTaskerValue(Ljava/lang/String;Ljava/lang/String;Z)V"
+    },
+    {
+      "code_sha256": "39d097cd4ecebf820f55ee344e4d26beb032c249cd49040d1a79e9428d0c5682",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;->setTaskerValue(Ljava/lang/String;Ljava/util/ArrayList;)V"
+    },
+    {
+      "code_sha256": "824fb09d51740e2db012aa1b5ab7a18836efac56daa252052472e5b9a98bf490",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;->setTaskerValue(Ljava/lang/String;Ljava/util/Set;)V"
+    },
+    {
+      "code_sha256": "eae848e65267ddb95d67e5b773b301f2b9bb3d4ee612a5fe269e5300f133d562",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;->setTaskerValue(Ljava/lang/String;Z)V"
+    },
+    {
+      "code_sha256": "c2cacf8cdb0a41d78e9a0230dd725fbe768c2ebcbc57dcca198480ca1c9b8426",
+      "dex": "classes.dex",
+      "flags": 2,
+      "method": "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;->doForAllPrefs(ZLcom/joaomgcd/common/tasker/PreferenceActivitySingle$DoDependendingOnPrefType;)Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;"
+    }
+  ],
+  "table_parser_methods": [
+    {
+      "code_sha256": "b10f5cb1e220232092fcb148d189d039883ab6bef2fa15c8d80b33e9ba1b361c",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "LI2/c;->b(Lcom/joaomgcd/autonotification/notificationtable/json/InputNotificationTable;)LI2/a;"
+    },
+    {
+      "code_sha256": "a1af879ecab7fd16ad479e4cc6f5d714e9a4e3b40045334f4ae6c0e573ed13dc",
+      "dex": "classes.dex",
+      "flags": 9,
+      "method": "Lcom/joaomgcd/common/Util;->R(Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "f5ab224c69c67b836fdbcf7ed172e7fce45313ade13889c42547d88f4992f3cc",
+      "dex": "classes.dex",
+      "flags": 9,
+      "method": "Lcom/joaomgcd/common/Util;->T(Ljava/lang/String;Ljava/lang/String;)Ljava/util/ArrayList;"
+    },
+    {
+      "code_sha256": "96411ddd7069a2ecd0928ae33d13047363c69933c5b2d5387257e36a4bdbd94f",
+      "dex": "classes.dex",
+      "flags": 9,
+      "method": "Lcom/joaomgcd/common/Util;->V(Ljava/lang/String;Ljava/lang/String;ZZ)Ljava/util/ArrayList;"
+    },
+    {
+      "code_sha256": "919075cd8ccbcfcc1df9ed16b688e59ab14240af38ed2415357fd515fc58eb2c",
+      "dex": "classes2.dex",
+      "flags": 9,
+      "method": "Lcom/joaomgcd/common8/NotificationInfoTable;->getForTable(Lcom/joaomgcd/common8/NotificationInfoTable$b;I[Ljava/lang/String;[Ljava/lang/String;Ljava/lang/Boolean;)Lcom/joaomgcd/common8/NotificationInfo;"
+    }
+  ]
+}

@@ -33,8 +33,12 @@ fun AnPanel() {
     var review by remember { mutableStateOf<AnTrace.Review?>(null) }
     var importStatus by remember { mutableStateOf("No trace imported. Runtime formatting and listener state UNKNOWN.") }
     var restore by remember { mutableStateOf<Boolean?>(null) }
+    var editor by remember { mutableStateOf<Boolean?>(null) }
+    var editorStatus by remember { mutableStateOf("Checking local editor policy…") }
     var restoreStatus by remember { mutableStateOf("Checking local policy…") }
     LaunchedEffect(Unit) {
+        editor = withContext(Dispatchers.IO) { AnEditorPolicy.read(context) }
+        editorStatus = when (editor) { true -> "Requested; runtime hook state unknown until original process restarts"; false -> "Off; original editor unchanged on next process start"; null -> "Policy unavailable; fails closed" }
         restore = withContext(Dispatchers.IO) { AnRestoreSettings.read(context) }
         restoreStatus = if (restore == true) "Restoration requested; live SystemUI status UNKNOWN" else "Observe only; no shade mutation"
     }
@@ -79,6 +83,21 @@ fun AnPanel() {
                     busy = false
                 }
             }) { Text("Verify installed AutoNotification") }
+            Text("Enhanced original editors · Foundation", style = MaterialTheme.typography.titleMedium)
+            Text(editorStatus)
+            Switch(checked = editor == true, enabled = editor != null && !busy, onCheckedChange = { enabled ->
+                busy = true
+                scope.launch {
+                    val saved = withContext(Dispatchers.IO) {
+                        (!enabled || PinnedTargets.exact(context, AnIdentity.target)) && AnEditorPolicy.write(context, enabled)
+                    }
+                    if (saved) editor = enabled
+                    editorStatus = if (!saved) "Policy unchanged: exact APK or settings unavailable" else "Policy saved; save or discard any open drafts, then restart the original app process to apply"
+                    busy = false
+                }
+            })
+            Text("Independent of HTML restoration. After enabling, open an original Tasker configuration and choose AutoNexus · Enhanced editor. Original fields, drafts, presets and native result verification. No automatic restart, action execution or notification data export.")
+            AnPresetPanel()
             Text("Optional AxionOS HTML restoration", style = MaterialTheme.typography.titleMedium)
             Text(restoreStatus)
             Switch(checked = restore == true, enabled = restore != null && !busy, onCheckedChange = { enabled ->

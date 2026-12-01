@@ -36,12 +36,19 @@ class AnRestoreSettingsProvider : ContentProvider() {
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle {
         val c = context ?: throw SecurityException("Unavailable")
         val uid = Binder.getCallingUid()
-        val target = AnSystemIdentity.target
-        if (method != AnRestoreSettings.METHOD || arg != null || extras != null || callingPackage != target.pkg ||
+        val target = when (method) {
+            AnRestoreSettings.METHOD -> AnSystemIdentity.target
+            AnEditorPolicy.METHOD -> AnIdentity.target
+            else -> throw SecurityException("Unauthorized settings request")
+        }
+        if (arg != null || extras != null || callingPackage != target.pkg ||
             c.packageManager.getPackagesForUid(uid)?.toSet() != setOf(target.pkg) ||
-            !AnSystemIdentity.compatibleBuild() || PinnedTargets.uid(c, target) != uid)
+            (method == AnRestoreSettings.METHOD && !AnSystemIdentity.compatibleBuild()) || PinnedTargets.uid(c, target) != uid)
             throw SecurityException("Unauthorized settings request")
-        return AnRestoreSettings.read(c)?.let(AnRestoreSettings::encode) ?: Bundle()
+        return when (method) {
+            AnEditorPolicy.METHOD -> AnEditorPolicy.read(c)?.let(AnEditorPolicy::encode) ?: Bundle()
+            else -> AnRestoreSettings.read(c)?.let(AnRestoreSettings::encode) ?: Bundle()
+        }
     }
     override fun query(uri: Uri, projection: Array<out String>?, selection: String?, selectionArgs: Array<out String>?, sortOrder: String?): Cursor? = denied()
     override fun getType(uri: Uri): String? = denied()

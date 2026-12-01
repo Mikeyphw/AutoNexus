@@ -50,12 +50,16 @@ open class NotificationTemplateViewWrapper(root:View):NotificationViewWrapper(ro
 class NotificationBigTextTemplateViewWrapper(root:View):NotificationTemplateViewWrapper(root){@JvmField var mBigtext=ImageFloatingTextView("")}
 '''
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--systemui',type=Path,required=True);p.add_argument('--apk',type=Path,required=True);p.add_argument('--vector',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--evidence',type=Path);p.add_argument('--hf02-evidence',type=Path);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--systemui',type=Path);p.add_argument('--apk',type=Path);p.add_argument('--vector',type=Path);p.add_argument('--compile-only',action='store_true',help='Compile source and isolated stubs only; no APK identity or callback qualification');p.add_argument('--output',type=Path,required=True);p.add_argument('--evidence',type=Path);p.add_argument('--hf02-evidence',type=Path);a=p.parse_args()
     if a.hf02_evidence and not a.evidence: raise ValueError('HF02 requires historical evidence too')
     if not __debug__:raise ValueError('Assertions required')
-    inventory(a.systemui);an_inventory(a.apk)
+    if a.compile_only:
+        if any((a.systemui,a.apk,a.vector,a.evidence,a.hf02_evidence)):p.error('compile-only cannot accept evidence inputs')
+    else:
+        if not all((a.systemui,a.apk,a.vector)):p.error('full fixture requires systemui, apk and vector')
+        inventory(a.systemui);an_inventory(a.apk)
     src=Path(__file__).resolve().parents[2]/'app/src/main/java/io/github/mikeyphw/autonexus'
-    files=[src/'diagnostics'/'BoundedTraceInput.kt']+[src/'autonotification'/n for n in ('AnIdentity.kt','AnTrace.kt','AnEvidenceInput.kt','AnSpanRestore.kt','AnSystemIdentity.kt','AnRestoreSettings.kt','AnShadeHooks.kt')]+[src/'termuxtasker'/n for n in ('PinnedTargets.kt','ScopedRuntimeTrace.kt','TraceProtocol.kt','ResultLengthObservation.kt')]+[Path(__file__).with_name('AnShadeQualification.kt')]
+    files=[src/'diagnostics'/'BoundedTraceInput.kt']+[src/'autonotification'/n for n in ('AnIdentity.kt','AnTrace.kt','AnEvidenceInput.kt','AnSpanRestore.kt','AnSystemIdentity.kt','AnEditorPolicy.kt','AnRestoreSettings.kt','AnShadeHooks.kt')]+[src/'termuxtasker'/n for n in ('PinnedTargets.kt','ScopedRuntimeTrace.kt','TraceProtocol.kt','ResultLengthObservation.kt')]+[Path(__file__).with_name('AnShadeQualification.kt')]
     if a.output.exists():raise ValueError('Fresh output required')
     with tempfile.TemporaryDirectory(prefix='autonexus-an-shade-') as directory:
         tmp=Path(directory);stubs={n:STUBS[n] for n in ('callbacks.kt','content.kt','db.kt','net.kt','os.kt','pm.kt')}
@@ -63,8 +67,11 @@ def main():
         stubs.update({'app.kt':EXTRA['app.kt'],'xposed.kt':EXTRA['xposed.kt'],'spanned.kt':SPANS,'styles.kt':'package android.text.style\nclass StyleSpan(val style:Int)\nclass ForegroundColorSpan(val foregroundColor:Int)\nclass UnderlineSpan\nclass StrikethroughSpan\nclass URLSpan\n','typeface.kt':'package android.graphics\nobject Typeface{const val BOLD=1;const val ITALIC=2;const val BOLD_ITALIC=3}\n','view.kt':'package android.view\nopen class View {var parent:Any?=null}\n','textview.kt':'package android.widget\nopen class TextView(var text:CharSequence):android.view.View()\n','floating.kt':'package com.android.internal.widget\nclass ImageFloatingTextView(text:CharSequence):android.widget.TextView(text)\n','sbn.kt':'package android.service.notification\nclass StatusBarNotification(val packageName:String,val uid:Int,val user:android.os.UserHandle,val notification:android.app.Notification)\n','entry.kt':'package com.android.systemui.statusbar.notification.collection\nclass EntryAdapter(private val sbn:android.service.notification.StatusBarNotification){fun getSbn()=sbn}\n','bar.kt':'package com.android.systemui.plugins.statusbar\nclass StatusBarStateController(private val state:Int){fun getState()=state}\n','row.kt':ROW,'wrappers.kt':WRAPPERS})
         for name,source in stubs.items():
             path=tmp/name;path.write_text(source);files.append(path)
-        sd=tmp/'system.der';sd.write_bytes(system_cert(a.systemui));ad=tmp/'plugin.der';ad.write_bytes(certificate(a.apk));bad=tmp/'bad.apk';b=a.systemui.read_bytes();bad.write_bytes(b[:-1]+bytes([b[-1]^1]))
         subprocess.run(['kotlinc',*map(str,files),'-jvm-target','17','-include-runtime','-d',str(a.output)],check=True,timeout=240)
+        if a.compile_only:
+            print('AN_HTML_COMPILE_ONLY_PASS; SIGNED_APK_AND_CALLBACKS_NOT_RUN')
+            return
+        sd=tmp/'system.der';sd.write_bytes(system_cert(a.systemui));ad=tmp/'plugin.der';ad.write_bytes(certificate(a.apk));bad=tmp/'bad.apk';b=a.systemui.read_bytes();bad.write_bytes(b[:-1]+bytes([b[-1]^1]))
         subprocess.run(['java','-jar',str(a.output),'model',str(a.vector),*([str(a.evidence)] if a.evidence else []),*([str(a.hf02_evidence)] if a.hf02_evidence else [])],check=True,timeout=60)
         for mode in ('wrong-build','wrong-cert','wrong-bytes','missing-abi','disabled','spoof-provider','provider-error','supported'):
             subprocess.run(['java','-jar',str(a.output),mode,str(bad if mode=='wrong-bytes' else a.systemui),str(sd),str(a.apk),str(ad)],check=True,timeout=35)
