@@ -10,6 +10,19 @@ ROOT=Path(__file__).resolve().parents[1]
 AN=ROOT/'app/src/main/java/io/github/mikeyphw/autonexus/autonotification'
 
 class AnFoundationContract(unittest.TestCase):
+    def test_open_field_dispatch_is_not_nested_under_recent_visit(self):
+        # Hosted Android Lint SuspiciousIndentation in PR #6 (run 46562136410).
+        # Recording a recent field is optional; dispatch is a separate statement.
+        ui=(AN/'AnEnhancedEditor.kt').read_text()
+        body=ui.split('        fun openField(entry: Entry) {',1)[1].split('        fun field(entry: Entry)',1)[0]
+        visit=next(line for line in body.splitlines() if 'drafts.visitField(entry.key)' in line)
+        dispatch=next(line for line in body.splitlines() if 'if (pref is EditTextPreference && liveText().containsKey(entry.key)' in line)
+        fallback=next(line for line in body.splitlines() if 'else native(entry)' in line)
+        self.assertEqual(len(visit)-len(visit.lstrip()),12)
+        self.assertEqual(len(dispatch)-len(dispatch.lstrip()),12)
+        self.assertEqual(len(fallback)-len(fallback.lstrip()),12)
+        self.assertLess(body.index(visit),body.index(dispatch))
+
     def test_r21_confirmed_transaction_history_is_not_discarded(self):
         model=(AN/'AnEditorModel.kt').read_text();ui=(AN/'AnEnhancedEditor.kt').read_text()
         self.assertIn('val original = if (prior != null) prior.original else change.original',model)

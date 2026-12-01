@@ -415,15 +415,15 @@ internal object AnEnhancedEditor {
             if (drafts.form() != null || drafts.importDraft() != null) return message(activity, "Continue or discard the unfinished form or import first.")
             if (entry.key.isNotBlank() && inventory.count { it.key == entry.key } == 1) drafts.visitField(entry.key)
 
-                if (pref is EditTextPreference && liveText().containsKey(entry.key) && value(pref).orEmpty().length <= AnEditorModel.MAX_TEXT) {
-                    val saved = drafts.snapshot().singleOrNull { it.key == entry.key }
-                    if (saved != null && drafts.state(saved, liveText()) != AnDraftSession.State.PENDING) {
-                        message(activity, "Original changed. Review or discard the stale draft before editing.")
-                    } else fieldDraft(activity, entry, family, drafts, saved?.draft) { raw ->
-                        if (stage(entry, raw)) { renderLater?.invoke(); true } else false
-                    }
-                } else if (!nativeControlsAllowed(activity, drafts, liveText()) && pref !is EditTextPreference) message(activity, "Resolve outstanding drafts before opening an original non-text control.")
-                else native(entry)
+            if (pref is EditTextPreference && liveText().containsKey(entry.key) && value(pref).orEmpty().length <= AnEditorModel.MAX_TEXT) {
+                val saved = drafts.snapshot().singleOrNull { it.key == entry.key }
+                if (saved != null && drafts.state(saved, liveText()) != AnDraftSession.State.PENDING) {
+                    message(activity, "Original changed. Review or discard the stale draft before editing.")
+                } else fieldDraft(activity, entry, family, drafts, saved?.draft) { raw ->
+                    if (stage(entry, raw)) { renderLater?.invoke(); true } else false
+                }
+            } else if (!nativeControlsAllowed(activity, drafts, liveText()) && pref !is EditTextPreference) message(activity, "Resolve outstanding drafts before opening an original non-text control.")
+            else native(entry)
         }
         fun field(entry: Entry) {
             val pref = entry.preference
