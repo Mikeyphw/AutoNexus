@@ -6,8 +6,8 @@
 
 | Domain | Reference package/version | Implemented behavior |
 |---|---|---|
-| AutoNotification | `com.joaomgcd.autonotification` 4.3.14 / 182 | **AN-F0 + AN-F1-HTML:** exact-APK observations; optional pinned SystemUI span restoration and Vector ZIP import |
-| AutoInput | `com.joaomgcd.autoinput` 3.0.12 / 104 | Package status and inert scope only; no UI/gesture changes |
+| AutoNotification | `com.joaomgcd.autonotification` 4.3.14 / 182 | **AN-F0 + AN-F1A–D:** exact-APK observations, original enhanced editors, native diagnostics, typed transactions and owned disposable fixtures; optional pinned SystemUI span restoration |
+| AutoInput | `com.joaomgcd.autoinput` 3.0.12 / 104 | **AI-F0:** exact-APK read-only action/query/gesture/service/editor observation and redacted trace import; no action or editor mutation |
 | AutoTools | `com.joaomgcd.autotools` 2.3.19 / 197 | Package status and inert scope only; no editor/JSON changes |
 | Termux:Tasker | `com.termux.tasker` 0.9.0 / 1002, exact F-Droid signing certificate | **TT-F0:** read-only IPC-stage traces and companion readiness diagnostics. **TT-E1:** in-process, signer/version-gated enhanced editor covering all eight original fields |
 
@@ -17,7 +17,7 @@ The AutoNexus Material 3 companion shows independent private, versioned **staged
 
 **TT-F0 trace** records only fixed receiver/dispatch/result/callback stages, local outcomes and durations in the LSPosed manager's logs. Neither the editor nor the trace logs command paths, arguments, stdin/stdout, Tasker variables or secret data. Tracing does not establish Tasker host acknowledgment.
 
-**Not implemented:** the rest of AutoNotification AN-F1 (redesigned editors, listener and other enhancements), AutoInput/AutoTools behavior, shared hardening and release signing. AN-F1-HTML is a bounded optional SystemUI rendering repair candidate, not full AN-F1 acceptance. TT-F0/F1 includes host/Termux observations, a scoped opt-in boot-window timeout extension, improved editor and bounded diagnostics; it does not replay commands. See [TT implementation](docs/TERMUX_TASKER_IMPLEMENTATION.md) and the [four full domain roadmaps](docs/ROADMAP_INDEX.md).
+**Not implemented:** AutoInput AI-F1 full editors and reliability layer, AutoTools behavior, conditional further SystemUI/root adapters, shared hardening and release signing. AN-F1A–D are merged; integrated physical acceptance remains outstanding. AN-F1-HTML is a bounded optional SystemUI rendering repair candidate, not full AN-F1 acceptance. TT-F0/F1 includes host/Termux observations, a scoped opt-in boot-window timeout extension, improved editor and bounded diagnostics; it does not replay commands. See [AutoInput AI-F0 implementation](docs/AUTOINPUT_IMPLEMENTATION.md), [TT implementation](docs/TERMUX_TASKER_IMPLEMENTATION.md) and the [four full domain roadmaps](docs/ROADMAP_INDEX.md).
 
 ## Build and hosted checks
 
