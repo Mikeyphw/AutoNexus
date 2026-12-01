@@ -170,7 +170,7 @@ METHODS = {
 }
 
 
-def dex_methods(b, name):
+def dex_methods(b, name, methods=METHODS):
     if b[:4] != b'dex\n' or u32(b, 32) != len(b):
         raise ValueError('invalid DEX')
     cache = {}
@@ -188,7 +188,7 @@ def dex_methods(b, name):
         ret, args = u32(b, p + 4), u32(b, p + 8)
         args = ''.join(typ(u16(b, args + 4 + j * 2)) for j in range(u32(b, args))) if args else ''
         return typ(owner) + '->' + string(key) + '(' + args + ')' + typ(ret)
-    targets = {m.split('->')[0] for m in METHODS}
+    targets = {m.split('->')[0] for m in methods}
     for i in range(u32(b, 96)):
         p = u32(b, 100) + 32 * i
         if typ(u32(b, p)) not in targets:
@@ -207,7 +207,7 @@ def dex_methods(b, name):
                 delta, p = leb(b, p); idx += delta
                 flags, p = leb(b, p); code, p = leb(b, p)
                 m = method(idx)
-                if m in METHODS:
+                if m in methods:
                     if not code:
                         raise ValueError('method has no implementation')
                     end = code + 16 + 2 * u32(b, code + 12)

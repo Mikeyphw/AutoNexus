@@ -1,0 +1,859 @@
+package io.github.mikeyphw.autonexus.autonotification
+
+import android.app.AlertDialog
+import android.os.Build
+import android.content.Intent
+import android.preference.CheckBoxPreference
+import android.preference.EditTextPreference
+import android.preference.ListPreference
+import android.preference.MultiSelectListPreference
+import android.preference.Preference
+import android.preference.PreferenceActivity
+import android.preference.PreferenceGroup
+import android.preference.PreferenceManager
+import android.preference.RingtonePreference
+import android.preference.PreferenceScreen
+import android.text.Editable
+import android.text.Html
+import android.text.TextWatcher
+import android.text.Spannable
+import android.text.style.ForegroundColorSpan
+import android.graphics.Color
+import android.text.InputFilter
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import android.view.View
+import android.view.ContextThemeWrapper
+import android.content.res.Configuration
+import java.lang.reflect.Method
+import java.util.IdentityHashMap
+import org.json.JSONObject
+
+/** In-process UI; no new Tasker bundle or sidecar. Native preference dialogs retain all target callbacks. */
+@Suppress("DEPRECATION")
+internal object AnEnhancedEditor {
+    private data class Entry(val preference: Preference, val screen: PreferenceScreen, val path: String) {
+        val key get() = preference.key.orEmpty()
+        val label get() = preference.title?.toString()?.take(160)?.ifBlank { key } ?: key
+    }
+    private fun entries(root: PreferenceScreen): List<Entry>? {
+        val result = ArrayList<Entry>()
+        val seen = IdentityHashMap<Preference, Boolean>()
+        fun visit(group: PreferenceGroup, screen: PreferenceScreen, path: String, depth: Int): Boolean {
+            if (depth > 20 || group.preferenceCount > AnEditorModel.MAX_FIELDS || seen.put(group, true) != null) return false
+            for (i in 0 until group.preferenceCount) {
+                val pref = group.getPreference(i) ?: return false
+                if (pref is PreferenceGroup) {
+                    val nextPath = (path + " / " + (pref.title?.toString() ?: pref.key.orEmpty()).take(160)).take(1024)
+                    // A clickable nested PreferenceScreen may have native help/side effects; keep an original entry too.
+                    if (pref is PreferenceScreen) result += Entry(pref, screen, path)
+                    if (!visit(pref, if (pref is PreferenceScreen) pref else screen, nextPath, depth + 1)) return false
+                } else {
+                    if (seen.put(pref, true) != null) return false
+                    result += Entry(pref, screen, path)
+                }
+                if (result.size > AnEditorModel.MAX_FIELDS) return false
+            }
+            return true
+        }
+        return result.takeIf { visit(root, root, "", 0) }
+    }
+    private fun value(pref: Preference): String? = when (pref) {
+        is EditTextPreference -> pref.text
+        is CheckBoxPreference -> pref.isChecked.toString()
+        is ListPreference -> pref.entry?.toString() ?: pref.value
+        is MultiSelectListPreference -> "${pref.values?.size ?: 0} selected"
+        else -> null
+    }
+    private fun px(a: PreferenceActivity, dp: Int) = (dp * a.resources.displayMetrics.density + .5f).toInt()
+    // Only injected views use this Material dialog theme. Original native controls keep their own theme.
+    private fun editorTheme(a: PreferenceActivity): Int =
+        if ((a.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES)
+            android.R.style.Theme_Material_Dialog_Alert else android.R.style.Theme_Material_Light_Dialog_Alert
+    private fun themed(a: PreferenceActivity) = ContextThemeWrapper(a, editorTheme(a))
+    private fun builder(a: PreferenceActivity) = AlertDialog.Builder(a, editorTheme(a))
+    private fun column(a: PreferenceActivity) = LinearLayout(themed(a)).apply { orientation = LinearLayout.VERTICAL; setPadding(px(a, 16), px(a, 8), px(a, 16), px(a, 12)) }
+    private fun text(a: PreferenceActivity, container: LinearLayout, body: CharSequence, large: Boolean = false): TextView =
+        TextView(themed(a)).apply { this.text = body; textSize = if (large) 19f else 15f; if (large && Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true; setPadding(0, px(a, 6), 0, px(a, 6)); container.addView(this) }
+    private fun button(a: PreferenceActivity, container: LinearLayout, label: String, action: () -> Unit): Button =
+        Button(themed(a)).apply { text = label; setAllCaps(false); minimumHeight = px(a, 48); setOnClickListener { try { action() } catch (_: Throwable) { message(a, "Original editor remains available. Enhanced operation unavailable.") } }; container.addView(this) }
+    private fun labelInput(label: TextView, input: EditText) {
+        input.id = View.generateViewId()
+        label.labelFor = input.id
+    }
+    private fun message(a: PreferenceActivity, body: String) {
+        if (!a.isFinishing && !a.isDestroyed) builder(a).setMessage(body).setPositiveButton("OK", null).show()
+    }
+    /** Back keeps in-memory drafts; only explicit discard callbacks remove them. Outside touch is disabled. */
+    private fun preserveOnBack(dialog: AlertDialog, refreshed: () -> Unit = {}) {
+        dialog.setCancelable(true)
+        dialog.setCanceledOnTouchOutside(false)
+        dialog.setOnCancelListener { refreshed() }
+    }
+    private fun scroll(a: PreferenceActivity, content: LinearLayout) = ScrollView(themed(a)).apply { isFillViewport = true; addView(content) }
+    private fun watcher(change: () -> Unit) = object : TextWatcher {
+        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+        override fun afterTextChanged(s: Editable?) { change() }
+    }
+    private fun originalClick(method: Method, activity: PreferenceActivity, entry: Entry, draft: String? = null) {
+        // Use the original Preference.performClick: it runs original onClick, change listeners, dialogs and hierarchy callbacks.
+        if (activity.isFinishing || activity.isDestroyed) return
+        val live = entries(activity.preferenceScreen ?: return) ?: return
+        if (live.none { it.preference === entry.preference && it.screen === entry.screen } || !entry.preference.isEnabled || !entry.preference.isSelectable) {
+            message(activity, "The original field changed or is disabled. Reopen the enhanced editor."); return
+        }
+        // Native specialized controls and original-dialog entry can change the effective result
+        // without staging text. Retire any deferred result before dispatch, even on cancellation.
+        AnDraftLifecycle.invalidateNativeResult(activity)
+        method.invoke(entry.preference, entry.screen)
+        if (draft != null) {
+            val preference = entry.preference as? EditTextPreference ?: return
+            // Fill the live original dialog, never set a stored preference. The user must press its native OK.
+            val originalDialog = preference.dialog
+            if (originalDialog?.isShowing == true && preference.editText.isShown) preference.editText.setText(draft)
+            else message(activity, "The original field did not open a text dialog; draft was not applied.")
+        }
+    }
+    private fun currentText(activity: PreferenceActivity): Map<String, String?> {
+        val root = activity.preferenceScreen ?: return emptyMap()
+        return (entries(root) ?: return emptyMap()).filter { it.key.isNotBlank() }
+            .groupBy { it.key }.mapNotNull { (key, candidates) ->
+                val pref = candidates.singleOrNull()?.preference as? EditTextPreference ?: return@mapNotNull null
+                key to pref.text
+            }.toMap()
+    }
+    private fun warnLost(activity: PreferenceActivity) {
+        val recovering=AnDraftLifecycle.recoveryInProgress(activity)
+        builder(activity).setTitle(if(recovering) "Encrypted draft recovery in progress" else "Unconfirmed drafts unavailable")
+            .setMessage(if(recovering) "The opted-in encrypted draft is being authenticated. Native Save remains blocked; close this warning and reopen Enhanced editor to check recovery. Acknowledge only to abandon recovery." else "An earlier enhanced draft no longer exists in memory, or encrypted recovery was unavailable, invalid or expired. No values were restored. Original saved settings remain authoritative. Review the original editor before saving.")
+            .setNegativeButton("Keep warning", null)
+            .setPositiveButton("Acknowledge lost drafts") { _, _ -> AnDraftLifecycle.acknowledgeLoss(activity) }.show()
+    }
+    /** A native Save must never silently discard a staged change. No original result is constructed here. */
+    fun guardSave(activity: PreferenceActivity): Boolean {
+        if (AnDraftLifecycle.isNativeEditorRetired(activity)) return true
+        if (AnDraftLifecycle.lostDraft(activity)) {
+            try { warnLost(activity) } catch (_: Exception) { /* Known lost draft: native Save must remain guarded. */ }
+            return true
+        }
+        val drafts = AnDraftLifecycle.existing(activity) ?: return false
+        if (AnDraftLifecycle.recoveryReviewRequired(activity)) {
+            try { builder(activity).setTitle("Recovered draft requires review")
+                .setMessage("An encrypted draft was restored, not applied. Review the original values and staged fields before returning to original Save.")
+                .setNegativeButton("Close",null).setPositiveButton("Review recovered draft") { _,_ -> open(activity) }.show() } catch (_: Exception) { }
+            return true
+        }
+        if (!drafts.hasChanges()) {
+            val plan = drafts.confirmedPlan() ?: return false
+            if (plan.ready(currentText(activity)) && storedLinkedText(activity, plan)?.let(plan::ready) == true) return false
+            message(activity, "A previously confirmed field or dependency changed. Review the transaction before Save; no Tasker result was returned.")
+            return true
+        }
+        try {
+            val current = currentText(activity)
+            drafts.reconcile(current)
+            if (!drafts.hasChanges()) return false
+            if (linkedReady(activity, drafts, current)) return false
+            if (drafts.linkedReadyForNativeSave(current)) {
+                message(activity, "The displayed original values and the native serializer storage disagree. Reopen and confirm the original fields before Save. No configuration was returned.")
+                return true
+            }
+            builder(activity).setTitle("Unconfirmed enhanced drafts")
+                .setMessage("Original Save has not run. Review and confirm the drafts, or discard them and press the original Save again.")
+                .setNegativeButton("Continue editing", null)
+                .setNeutralButton("Review drafts") { _, _ -> open(activity) }
+                .setPositiveButton("Discard unconfirmed drafts") { _, _ ->
+                    if (!discardDrafts(activity, drafts, currentText(activity))) message(activity, "A linked change has already been confirmed in the original editor. Complete the linked plan or restore the original fields before discarding it.")
+                }.show()
+        } catch (_: Exception) { /* A broken hierarchy or dialog must not authorize silent draft loss. */ }
+        return true
+    }
+    // Exact APK serializer $10 reads these six types via common.L's default SharedPreferences
+    // helpers, not the preference widget values. No getAll(), arbitrary key scan or writes.
+    private fun storedLinkedText(activity: PreferenceActivity, plan: AnDraftSession.LinkedPlan): Map<String, String?>? = try {
+        val inventory = entries(activity.preferenceScreen ?: error("missing hierarchy")) ?: error("invalid hierarchy")
+        val keys = plan.changes.map { it.key } + plan.witnesses.keys
+        val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
+        keys.associateWith { key ->
+            val pref = inventory.singleOrNull { it.key == key }?.preference ?: error("missing or ambiguous field")
+            check(pref.javaClass == EditTextPreference::class.java)
+            prefs.getString(key, null)
+        }
+    } catch (_: Exception) { null }
+    private fun linkedReady(activity: PreferenceActivity, drafts: AnDraftSession, current: Map<String, String?>): Boolean {
+        val plan = drafts.transactionPlan() ?: return false
+        return drafts.linkedReadyForNativeSave(current) && plan.ready(current) && storedLinkedText(activity, plan)?.let(plan::ready) == true
+    }
+    private fun linkedRestored(activity: PreferenceActivity, drafts: AnDraftSession, current: Map<String, String?>): Boolean {
+        val plan = drafts.linkedPlan() ?: return true
+        return plan.unchanged(current) && storedLinkedText(activity, plan)?.let(plan::unchanged) == true
+    }
+    private fun discardDrafts(activity: PreferenceActivity, drafts: AnDraftSession, current: Map<String, String?>): Boolean {
+        if (!linkedRestored(activity, drafts, current) || !drafts.clear(current)) return false
+        AnDraftLifecycle.invalidateNativeResult(activity)
+        return true
+    }
+    private fun nativeControlsAllowed(activity: PreferenceActivity, drafts: AnDraftSession, current: Map<String, String?>): Boolean {
+        drafts.reconcile(current)
+        return !drafts.hasChanges() || linkedReady(activity, drafts, current)
+    }
+    /** Compare native widget and exact serializer input values before/after serialization and at
+     * result handoff. Bounded length-framed UTF-16 preserves even unpaired code units. No preference
+     * values, digest, native result contents or unrelated default-preference keys are exported. */
+    fun nativeSaveFingerprint(activity: PreferenceActivity): String? {
+        val inventory = entries(activity.preferenceScreen ?: return null) ?: return null
+        val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        val valueKeys = HashSet<String>()
+        var total = 0L
+        fun add(value: String?): Boolean {
+            if (value != null && value.length > AnEditorModel.MAX_TEXT) return false
+            total += (value?.length ?: 0) * 2L + 4L
+            if (total > 1_048_576) return false
+            digest.update(java.nio.ByteBuffer.allocate(4).putInt(value?.length ?: -1).array())
+            if (value != null) for (c in value) {
+                digest.update((c.code ushr 8).toByte()); digest.update(c.code.toByte())
+            }
+            return true
+        }
+        fun addSet(values: Set<String>?): Boolean {
+            if (values == null || values.size > 256 || !add(values.size.toString())) return false
+            return values.sorted().all(::add)
+        }
+        for (entry in inventory) {
+            val p = entry.preference
+            if (!add(entry.key) || !add(p.javaClass.name)) return null
+            // Original doForPref uses exact class equality, not instanceof.
+            val kind = when (p.javaClass) {
+                EditTextPreference::class.java, ListPreference::class.java, RingtonePreference::class.java -> "string"
+                CheckBoxPreference::class.java -> "boolean"
+                MultiSelectListPreference::class.java -> "set"
+                else -> if (p.javaClass.name == "com.joaomgcd.systemicons.SystemIconPreference") "string" else continue
+            }
+            if (entry.key.isBlank() || !valueKeys.add(entry.key) || !add(kind)) return null
+            when (p.javaClass) {
+                EditTextPreference::class.java -> if (!add((p as EditTextPreference).text)) return null
+                ListPreference::class.java -> if (!add((p as ListPreference).value)) return null
+                CheckBoxPreference::class.java -> if (!add((p as CheckBoxPreference).isChecked.toString())) return null
+                MultiSelectListPreference::class.java -> if (!addSet((p as MultiSelectListPreference).values)) return null
+            }
+            when (kind) {
+                "string" -> if (!add(prefs.getString(entry.key, null))) return null
+                "boolean" -> if (!add(prefs.getBoolean(entry.key, false).toString())) return null
+                "set" -> if (!addSet(prefs.getStringSet(entry.key, emptySet()))) return null
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it.toInt() and 255) }
+    }
+    private enum class SerializedType { STRING, BOOLEAN, SET }
+    private fun serializedType(p: Preference): SerializedType? = when (p.javaClass) {
+        EditTextPreference::class.java, ListPreference::class.java, RingtonePreference::class.java -> SerializedType.STRING
+        CheckBoxPreference::class.java -> SerializedType.BOOLEAN
+        MultiSelectListPreference::class.java -> SerializedType.SET
+        else -> if (p.javaClass.name == "com.joaomgcd.systemicons.SystemIconPreference") SerializedType.STRING else null
+    }
+    fun isSerializedType(p: Preference): Boolean = serializedType(p) != null
+
+    /** The exact native dispatch roster (not all visible preferences) is authoritative. Validate
+     * each observed field against the original storage and typed output. Ordered array bytes
+     * participate in the handoff witness even though the original input is an unordered Set.
+     * Only a bounded digest is retained, and no unknown bundle keys or metadata are read. */
+    fun nativeOutputFingerprint(activity: PreferenceActivity, result: Any?): String? = try {
+        val roster = AnDraftLifecycle.nativeOutputFields(activity, result) ?: error("unobserved serializer roster")
+        val inventory = entries(activity.preferenceScreen ?: error("missing hierarchy")) ?: error("invalid hierarchy")
+        val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
+        val bundle = (result as? Intent)?.getBundleExtra("com.twofortyfouram.locale.intent.extra.BUNDLE") ?: error("missing result bundle")
+        val linked = AnDraftLifecycle.existing(activity)?.linkedPlan()
+        check(linked == null || (linked.changes.map { it.key } + linked.witnesses.keys).all(roster::containsKey))
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        var size = 0L
+        fun add(value: String?) {
+            check(value == null || value.length <= AnEditorModel.MAX_TEXT)
+            size += (value?.length ?: 0) * 2L + 4L
+            check(size <= 1_048_576)
+            digest.update(java.nio.ByteBuffer.allocate(4).putInt(value?.length ?: -1).array())
+            if (value != null) for (c in value) { digest.update((c.code ushr 8).toByte()); digest.update(c.code.toByte()) }
+        }
+        for ((key, identity) in roster.toSortedMap()) {
+            val pref = inventory.singleOrNull { it.key == key }?.preference ?: error("ambiguous or missing field")
+            check(identity.get() === pref)
+            val kind = serializedType(pref) ?: error("unsupported field")
+            check(bundle.containsKey(key))
+            val actual = bundle.get(key)
+            add(key); add(kind.name)
+            when (kind) {
+                SerializedType.STRING -> {
+                    val expected = prefs.getString(key, null)
+                    check((actual == null || actual is String) && actual == expected)
+                    add(expected)
+                }
+                SerializedType.BOOLEAN -> {
+                    check(actual is Boolean && actual == prefs.getBoolean(key, false))
+                    add(actual.toString())
+                }
+                SerializedType.SET -> {
+                    val expected = prefs.getStringSet(key, emptySet()) ?: error("missing set")
+                    check(actual is Array<*> && actual.javaClass == Array<String>::class.java && actual.size <= 256 && expected.size <= 256)
+                    val values = actual.map { it as? String ?: error("invalid array item") }
+                    check(values.size == expected.size && values.toSet() == expected)
+                    add(values.size.toString()); values.forEach(::add)
+                }
+            }
+        }
+        digest.digest().joinToString("") { "%02x".format(it.toInt() and 255) }
+    } catch (_: Exception) { null }
+
+    /** Read only the exact linked text keys in the original Locale plugin bundle. Never invoke
+     * the native lazy bundle creator, inspect unrelated output keys, or rewrite the result. */
+    fun nativeResultMatchesPlan(activity: PreferenceActivity, result: Any?): Boolean {
+        val drafts = AnDraftLifecycle.existing(activity) ?: return true
+        if (!drafts.transactionConsistent()) return false
+        val plan = drafts.transactionPlan() ?: return true
+        return try {
+            val bundle = (result as? Intent)?.getBundleExtra("com.twofortyfouram.locale.intent.extra.BUNDLE") ?: return false
+            val expected = plan.changes.associate { it.key to it.draft } + plan.witnesses
+            if (expected.size > AnEditorModel.MAX_FIELDS) return false
+            expected.all { (key, value) ->
+                if (!bundle.containsKey(key)) false else {
+                    val actual = bundle.get(key)
+                    (actual == null || actual is String) && value == actual
+                }
+            }
+        } catch (_: Exception) { false }
+    }
+    /** Guard the final native result, including a permission or warning callback deferred after Save.
+     * Result identity, current input fingerprint and linked output fields must all agree. */
+    fun guardNativeResult(activity: PreferenceActivity, result: Any?): Boolean {
+        if (guardSave(activity)) {
+            if (AnDraftLifecycle.needsResultFence(activity)) AnDraftLifecycle.invalidateNativeResult(activity)
+            return true
+        }
+        if (!AnDraftLifecycle.needsResultFence(activity)) return false
+        if (!AnDraftLifecycle.resultAllowed(activity, result, nativeSaveFingerprint(activity), nativeOutputFingerprint(activity, result)) || !nativeResultMatchesPlan(activity, result)) {
+            AnDraftLifecycle.rejectNativeResult(activity, result)
+            message(activity, "An earlier original Save result is no longer current. Review the editor and press original Save again. No Tasker result was returned.")
+            return true
+        }
+        // Final handoff is single-use. A retry requires a fresh original Save, not an old callback.
+        AnDraftLifecycle.invalidateNativeResult(activity)
+        return false
+    }
+    fun open(activity: PreferenceActivity) {
+        val family = AnEditorModel.family(activity.javaClass.name) ?: return
+        if (AnDraftLifecycle.lostDraft(activity)) return warnLost(activity)
+        val root = activity.preferenceScreen ?: return
+        val inventory = entries(root) ?: return message(activity, "Preference hierarchy not supported; use original editor.")
+        // Resolve native click API before displaying the enhanced UI; no mutation through guessed APIs.
+        val click = try { Preference::class.java.getDeclaredMethod("performClick", PreferenceScreen::class.java).apply { isAccessible = true } }
+            catch (_: Throwable) { return message(activity, "Native preference click API unavailable; use original editor.") }
+        val cancel = try {
+            val base = Class.forName("com.joaomgcd.common.tasker.PreferenceActivitySingle", false, activity.javaClass.classLoader)
+            base.getDeclaredMethod("cancelAndFinish").also {
+                check(base.isInstance(activity) && it.returnType == Void.TYPE && !java.lang.reflect.Modifier.isStatic(it.modifiers))
+                it.isAccessible = true
+            }
+        } catch (_: Exception) { null }
+        val drafts = AnDraftLifecycle.session(activity) ?: return message(activity, "Draft session unavailable; use original editor.")
+        fun liveText() = currentText(activity)
+        drafts.reconcile(liveText())
+        val content = column(activity)
+        text(activity, content, "$family · Enhanced editor", true)
+        text(activity, content, "Stage multiple text drafts without changing original fields. Review and confirm each in its native dialog, then use original Save. Starting confirmation locks a multi-field group until every field is confirmed or its original value restored. Staged drafts survive rotation in this process. Optional encrypted process-restart recovery is off by default. Detached drafts expire after 30 minutes; active drafts do not expire. No action is executed here.")
+        if (AnDraftLifecycle.recoveryReviewRequired(activity)) {
+            text(activity,content,"Encrypted draft recovered. Original native values may have changed; nothing has been written. Review all staged or unfinished values before native Save.",true)
+            button(activity,content,"Acknowledge recovered draft review") {
+                builder(activity).setMessage("Keep the recovered draft for native review? This does not apply any values or bypass the draft Save guard.")
+                    .setNegativeButton("Continue review",null).setPositiveButton("Keep recovered draft") { _,_ -> AnDraftLifecycle.acknowledgeRecoveryReview(activity) }.show()
+            }
+        }
+        val recoveryStatus=text(activity,content,"Process restart recovery · ${AnDraftLifecycle.recoveryStatus(activity).name.lowercase(java.util.Locale.ROOT).replace('_',' ')}")
+        button(activity,content,"Refresh recovery status") { recoveryStatus.text="Process restart recovery · ${AnDraftLifecycle.recoveryStatus(activity).name.lowercase(java.util.Locale.ROOT).replace('_',' ')}" }
+        button(activity,content,"Enable encrypted draft recovery") {
+            builder(activity).setTitle("Opt in to encrypted draft recovery?")
+                .setMessage("Android saved instance state may contain up to 48 KiB of your staged configuration encrypted with a key bound to this app on this device. No raw values are saved, exported or logged. Recovery is limited to 30 minutes after Android saves state; force-stop, missing state or unavailable keys may still lose drafts. You can disable recovery to retire its key.")
+                .setNegativeButton("Keep memory only",null).setPositiveButton("Enable") { _,_ ->
+                    if(AnDraftLifecycle.enableRecovery(activity)) recoveryStatus.text="Preparing device-bound draft key · refresh status"
+                    else message(activity,"Recovery key setup unavailable or already enabled. No raw draft was persisted.")
+                }.show()
+        }
+        button(activity,content,"Disable encrypted draft recovery") {
+            builder(activity).setMessage("Stop saving encrypted draft contents and retire this draft's recovery key? Current in-memory edits remain. Key removal is verified asynchronously; earlier Android saved state expires after 30 minutes even if key removal is unavailable.")
+                .setNegativeButton("Keep recovery",null).setPositiveButton("Disable") { _,_ ->
+                    if(AnDraftLifecycle.disableRecovery(activity)) recoveryStatus.text="Recovery disabled · key retirement pending; refresh status"
+                    else recoveryStatus.text="Recovery status · ${AnDraftLifecycle.recoveryStatus(activity).name}"
+                }.show()
+        }
+        val searchLabel = text(activity, content, "Search original fields")
+        val search = EditText(themed(activity)).apply { hint = "Search title, key or section"; setSingleLine(true); filters = arrayOf(InputFilter.LengthFilter(128)); content.addView(this) }
+        labelInput(searchLabel, search)
+        var selectedSection: String? = drafts.navigation().first?.takeIf { section -> inventory.any { AnEditorModel.section(family, it.key) == section } }
+        val sectionControl = text(activity, content, "Original fields · ${selectedSection ?: "all sections"}")
+        val draftStatus = text(activity, content, "")
+        val sectionPicker = button(activity, content, "Browse original sections") {}
+        val list = column(activity).apply { setPadding(0, 0, 0, 0); content.addView(this) }
+        var page = drafts.navigation().second
+        lateinit var dialog: AlertDialog
+        fun native(entry: Entry, draft: String? = null) {
+            dialog.dismiss()
+            originalClick(click, activity, entry, draft)
+        }
+        var renderLater: (() -> Unit)? = null
+        fun stage(entry: Entry, raw: String): Boolean {
+            val current = liveText()
+            if (!current.containsKey(entry.key) || !entry.preference.isEnabled || !entry.preference.isSelectable || entries(activity.preferenceScreen ?: return false)?.singleOrNull { it.key == entry.key }?.preference !== entry.preference) return false
+            return drafts.stage(entry.key, current[entry.key], raw)
+        }
+        fun openField(entry: Entry) {
+            val pref = entry.preference
+            if (activity.isFinishing || activity.isDestroyed || !pref.isEnabled || !pref.isSelectable ||
+                entries(activity.preferenceScreen ?: return)?.none { it.preference === pref && it.screen === entry.screen && it.key == entry.key } != false)
+                return message(activity, "Original control changed or is unavailable. Reopen the editor.")
+            if (drafts.form() != null || drafts.importDraft() != null) return message(activity, "Continue or discard the unfinished form or import first.")
+            if (entry.key.isNotBlank() && inventory.count { it.key == entry.key } == 1) drafts.visitField(entry.key)
+
+            if (pref is EditTextPreference && liveText().containsKey(entry.key) && value(pref).orEmpty().length <= AnEditorModel.MAX_TEXT) {
+                val saved = drafts.snapshot().singleOrNull { it.key == entry.key }
+                if (saved != null && drafts.state(saved, liveText()) != AnDraftSession.State.PENDING) {
+                    message(activity, "Original changed. Review or discard the stale draft before editing.")
+                } else fieldDraft(activity, entry, family, drafts, saved?.draft) { raw ->
+                    if (stage(entry, raw)) { renderLater?.invoke(); true } else false
+                }
+            } else if (!nativeControlsAllowed(activity, drafts, liveText()) && pref !is EditTextPreference) message(activity, "Resolve outstanding drafts before opening an original non-text control.")
+            else native(entry)
+        }
+        fun field(entry: Entry) {
+            val pref = entry.preference
+            val label = entry.label.ifBlank { "Original control" }
+            val b = button(activity, list, label + (if (entry.path.isNotBlank()) " · ${entry.path.trimStart(' ', '/')}" else "")) { openField(entry) }
+            b.isEnabled = pref.isEnabled && pref.isSelectable
+            val raw = value(pref)
+            if (raw != null) text(activity, list, raw.take(160) + if (raw.length > 160) "…" else "")
+            drafts.snapshot().singleOrNull { it.key == entry.key }?.let { text(activity, list, "Draft: ${it.draft.take(160)}") }
+        }
+        fun render() {
+            list.removeAllViews()
+            drafts.reconcile(liveText())
+            val pending = drafts.snapshot().size
+            draftStatus.text = when {
+                drafts.restoringBaseline() -> if ((drafts.restorationComplete(liveText()) && linkedRestored(activity, drafts, liveText()))) "Original values restored · finish discard in review" else "Restoring original values · Save guarded"
+                linkedReady(activity, drafts, liveText()) -> "All staged fields confirmed · return to original Save"
+                drafts.form() != null || drafts.scratch() != null || drafts.importDraft() != null -> "Unfinished draft · review before Save"
+                drafts.linkedPlan() != null -> "$pending pending native field(s) · linked changes protected"
+                pending > 0 -> "$pending staged field(s) · review / confirm"
+                drafts.confirmedPlan() != null -> "Confirmed groups remain provisional · restore whole transaction or original Save"
+                else -> "No pending enhanced drafts · original editor owns current values"
+            }
+            val query = search.text.toString().take(128)
+            val shown = inventory.filter { e -> (selectedSection == null || AnEditorModel.section(family, e.key) == selectedSection) && listOf(e.label, e.key, e.path, AnEditorModel.section(family, e.key)).any { it.contains(query, ignoreCase = true) } }
+            val ordered = shown.sortedBy { AnEditorModel.section(family, it.key) }
+            val pages = ((ordered.size + 31) / 32).coerceAtLeast(1)
+            page = page.coerceIn(0, pages - 1)
+            if (query.isBlank()) drafts.navigate(selectedSection, page)
+            text(activity, list, "${shown.size} of ${inventory.size} original controls · page ${page + 1}/$pages")
+            if (page > 0) button(activity, list, "Previous fields") { page--; render() }
+            if (page + 1 < pages) button(activity, list, "More fields") { page++; render() }
+            for ((section, rows) in ordered.drop(page * 32).take(32).groupBy { AnEditorModel.section(family, it.key) }) {
+                text(activity, list, section, true)
+                rows.forEach { field(it) }
+            }
+        }
+        renderLater = { render() }
+        sectionPicker.setOnClickListener {
+            val sections = column(activity)
+            val counts = inventory.groupingBy { AnEditorModel.section(family, it.key) }.eachCount().toSortedMap()
+            lateinit var chooser: AlertDialog
+            fun select(section: String?) { selectedSection = section; sectionControl.text = "Original fields · ${section ?: "all sections"}"; page = 0; drafts.navigate(section, 0); chooser.dismiss(); render() }
+            button(activity, sections, "All sections (${inventory.size})") { select(null) }
+            for ((section, count) in counts) button(activity, sections, "$section ($count)") { select(section) }
+            chooser = builder(activity).setTitle("Original sections").setView(scroll(activity, sections)).setPositiveButton("Close", null).create(); chooser.show()
+        }
+        button(activity, content, "Recent and favorite fields") {
+            val nav = column(activity)
+            text(activity,nav,"Only this editor session's uniquely keyed original controls are listed. No values or navigation history are written to disk. Visit a field before marking it as a favorite.")
+            lateinit var panel: AlertDialog
+            fun showRows() {
+                nav.removeAllViews()
+                text(activity,nav,"Favorites and recent original fields",true)
+                text(activity,nav,"Process-local only. Opening a field still uses all draft and native control guards.")
+                val favorites=drafts.favoriteFields()
+                val keys=(favorites + drafts.recentFields()).distinct()
+                if(keys.isEmpty()) text(activity,nav,"Visit an original field to add it here.")
+                for(key in keys) {
+                    val entry=inventory.singleOrNull { it.key == key }
+                    if(entry == null) { text(activity,nav,"A previously visited control is unavailable."); continue }
+                    text(activity,nav,(if(key in favorites) "Favorite · " else "Recent · ")+entry.label+" · "+key)
+                    button(activity,nav,"Open ${entry.label} · $key") { panel.dismiss(); openField(entry) }
+                    button(activity,nav,if(key in favorites) "Remove favorite · $key" else "Add favorite · $key") {
+                        if(drafts.toggleFavorite(key)) showRows() else message(activity,"Favorite limit or unavailable field.")
+                    }
+                }
+            }
+            showRows(); panel=builder(activity).setTitle("Original field navigation").setView(scroll(activity,nav)).setPositiveButton("Close",null).create(); panel.show()
+        }
+        val unfinished = drafts.scratch()
+        if (unfinished != null) {
+            text(activity, content, "Unfinished field recovered in memory. It is not staged or saved.")
+            button(activity, content, "Continue unfinished field") {
+                val recovered = drafts.scratch() ?: return@button message(activity, "No unfinished field remains.")
+                val e = inventory.singleOrNull { it.key == recovered.key }
+                if (e == null || e.preference !is EditTextPreference || currentText(activity)[e.key] != recovered.original || !currentText(activity).containsKey(e.key))
+                    message(activity, "Original field changed; discard the unfinished field before continuing.")
+                else fieldDraft(activity, e, family, drafts, drafts.snapshot().singleOrNull { it.key == e.key }?.draft) { raw -> if (stage(e, raw)) { render(); true } else false }
+            }
+            button(activity, content, "Discard unfinished field") { drafts.scratch()?.let { drafts.discardScratch(it.key) }; dialog.dismiss(); open(activity) }
+        }
+        drafts.form()?.let { recovered ->
+            text(activity, content, "Unfinished ${recovered.kind.name.lowercase(java.util.Locale.ROOT)} form recovered in memory. Not staged or saved.")
+            text(activity, content, "This structured form belongs to a later editor extension. No native values will be changed; explicitly discard it or keep it for review.")
+            button(activity, content, "Discard unfinished structured form") {
+                drafts.discardForm(recovered.kind); dialog.dismiss(); open(activity)
+            }
+        }
+        button(activity, content, "Review / confirm drafts") {
+            if (drafts.form() != null || drafts.importDraft() != null || drafts.scratch() != null) return@button message(activity, "Continue or discard the unfinished field, form or import before confirming staged fields.")
+            drafts.reconcile(liveText())
+            val form = column(activity)
+            val pending = drafts.snapshot()
+            text(activity, form, "${pending.size} staged changes. Each native field must be confirmed individually. Only original Save completes Tasker configuration.")
+            val linked = drafts.linkedPlan()
+            if (linked != null) {
+                text(activity, form, "Linked native changes · ${if (linkedReady(activity, drafts, liveText())) "all fields confirmed; use original Save" else "native confirmation incomplete"}", true)
+                text(activity, form, "These staged fields are linked. Discard is only available while all original values are restored. Original Save is guarded until the complete plan agrees.")
+                for ((key, expected) in linked.witnesses) if (!liveText().containsKey(key) || liveText()[key] != expected)
+                    text(activity, form, "Original dependency changed: ${inventory.singleOrNull { it.key == key }?.label ?: key}. Restore it in the original editor.")
+            }
+            lateinit var review: AlertDialog
+            if (drafts.restoringBaseline()) {
+                val live = liveText()
+                val stored = linked?.let { storedLinkedText(activity, it) }
+                val outstanding = linked?.changes.orEmpty().filter { change ->
+                    !live.containsKey(change.key) || live[change.key] != change.original ||
+                        stored == null || !stored.containsKey(change.key) || stored[change.key] != change.original
+                }
+                text(activity, form, "Restore original values · ${outstanding.size} remaining", true)
+                text(activity, form, "Use native dialogs to restore each exact original value. Native Save is blocked, including after all values are restored, until you explicitly finish discard. No bulk write is performed.")
+                for (change in outstanding) {
+                    val live = liveText()
+                    val entry = inventory.singleOrNull { it.key == change.key }
+                    val seen = live[change.key]
+                    text(activity, form, entry?.label ?: change.key, true)
+                    if (entry != null && change.original != null && live.containsKey(change.key) && seen in listOf(change.original,change.draft)) {
+                        button(activity, form, "Restore ${entry.label} in native field") {
+                            val now = liveText()
+                            if (!drafts.restoringBaseline() || !now.containsKey(change.key) || now[change.key] != seen)
+                                message(activity, "Original field changed; reopen review.")
+                            else { review.dismiss(); native(entry, change.original) }
+                        }
+                    } else text(activity, form, "Exact original value is unset, the field is unavailable, or it changed outside this transaction. An empty string is not equivalent to unset. Review in the original editor; no substitute write is attempted.")
+                }
+                if (outstanding.isEmpty()) button(activity, form, "Finish discard after restoration") {
+                    val now = liveText()
+                    if (drafts.restorationComplete(now) && discardDrafts(activity, drafts, now)) {
+                        AnDraftLifecycle.invalidateNativeResult(activity); review.dismiss(); render()
+                    } else message(activity, "Original values changed again; reopen review.")
+                }
+                button(activity, form, "Resume applying drafts") {
+                    if (drafts.resumeConfirmation()) { AnDraftLifecycle.invalidateNativeResult(activity); review.dismiss(); render() }
+                }
+                review = builder(activity).setTitle("Restore original values").setView(scroll(activity, form)).setPositiveButton("Continue editing", null).create()
+                review.show(); return@button
+            }
+            if (linked != null) button(activity, form, "Restore group and discard") {
+                if (drafts.requestRestoration()) {
+                    AnDraftLifecycle.invalidateNativeResult(activity); review.dismiss(); dialog.dismiss(); open(activity)
+                } else message(activity, "Restoration unavailable; review unfinished drafts first.")
+            }
+            for (change in pending) {
+                val state = drafts.state(change, liveText())
+                val entry = inventory.singleOrNull { it.key == change.key }
+                text(activity, form, "${entry?.label ?: change.key} · $state", true)
+                text(activity, form, "Original: ${change.original?.take(160) ?: "(unset)"}\nDraft: ${change.draft.take(160)}")
+                if (state == AnDraftSession.State.PENDING && entry != null) button(activity, form, "Confirm in native field") {
+                    if (drafts.restoringBaseline() || drafts.state(change, liveText()) != AnDraftSession.State.PENDING) message(activity, "Original field changed or restoration is active; no update applied.")
+                    else { drafts.protectStagedGroup(); review.dismiss(); native(entry, change.draft) }
+                }
+                if (state == AnDraftSession.State.STALE && linked?.owns(change.key) == true && entry != null) {
+                    text(activity, form, "The native field changed outside this transaction. Review the original value manually; no prefilled restoration will overwrite it.")
+                    button(activity, form, "Review changed field in original editor") { review.dismiss(); native(entry) }
+                }
+                if (linked?.owns(change.key) != true) button(activity, form, "Discard this draft") { drafts.discard(change.key); review.dismiss(); render() }
+            }
+            linked?.changes?.filter { drafts.state(it, liveText()) == AnDraftSession.State.APPLIED }?.forEach { change ->
+                val entry = inventory.singleOrNull { it.key == change.key }
+                val stored = linked?.let { storedLinkedText(activity, it) }
+                val persisted = stored?.containsKey(change.key) == true && stored[change.key] == change.draft
+                text(activity, form, "${entry?.label ?: change.key} · ${if (persisted) "confirmed natively" else "display/storage mismatch"}", true)
+                if (!persisted && entry != null) button(activity, form, "Reconfirm in native field") {
+                    if (drafts.state(change, liveText()) == AnDraftSession.State.APPLIED) { review.dismiss(); native(entry, change.draft) }
+                    else message(activity, "Original field changed again; reopen review.")
+                }
+                if (entry != null && change.original != null) button(activity, form, "Restore original value in native field") {
+                    if (drafts.state(change, liveText()) == AnDraftSession.State.APPLIED) { review.dismiss(); native(entry, change.original) }
+                    else message(activity, "Original field changed again; reopen review.")
+                } else text(activity, form, "Original value was unset; only the native editor can restore that state exactly.")
+            }
+            review = builder(activity).setTitle("Draft review").setView(scroll(activity, form)).setPositiveButton("Continue editing", null).create()
+            review.show()
+        }
+        button(activity, content, "Continue from confirmed native values") {
+            if (!linkedReady(activity, drafts, liveText())) return@button message(activity, "Confirm every linked field before continuing with a new editing group.")
+            builder(activity).setTitle("Keep confirmed original values?")
+                .setMessage("These values remain provisional until native Save. Continuing keeps the earliest transaction baseline while permitting another editing group. Use Restore whole transaction to review all previously confirmed groups; original Cancel alone does not restore scratch storage.")
+                .setNegativeButton("Keep current review", null)
+                .setPositiveButton("Keep values and continue") { _, _ ->
+                    if (linkedReady(activity, drafts, liveText()) && drafts.acceptConfirmedBaseline(liveText())) {
+                        AnDraftLifecycle.invalidateNativeResult(activity)
+                        dialog.dismiss(); open(activity)
+                    } else message(activity, "Original fields changed; review again before continuing.")
+                }.show()
+        }
+        if (drafts.confirmedPlan() != null) button(activity, content, "Restore whole transaction") {
+            if (drafts.requestTransactionRestoration(liveText())) {
+                AnDraftLifecycle.invalidateNativeResult(activity); dialog.dismiss(); open(activity)
+            } else message(activity, "A field, dependency or unfinished draft conflicts with the transaction. Review the original editor; no automatic overwrite was attempted.")
+        }
+        button(activity, content, "Return to original Save") {
+            if (guardSave(activity)) return@button
+            // The native activity's own Save (including license, validation and result) is authoritative.
+            dialog.dismiss()
+        }
+        button(activity, content, "Discard all unconfirmed drafts") {
+            builder(activity).setMessage("Discard only staged drafts? Previously confirmed original fields are unchanged.")
+                .setNegativeButton("Continue editing", null).setPositiveButton("Discard drafts") { _, _ ->
+                    if (discardDrafts(activity, drafts, liveText())) render() else message(activity, "Restore confirmed linked fields in the original editor before discarding the group.")
+                }.show()
+        }
+        // Foundation: original fields, strict text presets and local-only generic preview.
+        if (family == "Compose") {
+            if (drafts.importDraft() != null) text(activity, content, "Unfinished Notify import recovered in memory. Review or discard it before saving.")
+            button(activity, content, "Notify text presets / import") {
+                notifyImport(activity, drafts) { dialog.dismiss(); open(activity) }
+            }
+            if (AnPresetTransfer.available) {
+                val state = AnPresetTransfer.state(activity)
+                text(activity, content, "Preset document: ${state?.name?.lowercase()?.replace('_', ' ') ?: "not selected"}. Selected files are temporary; reopen Enhanced editor after picking. Nothing is staged before review.")
+                if (state == AnPresetTransfer.State.READY) {
+                    button(activity, content, "Review selected preset document") {
+                        if (drafts.hasChanges()) return@button message(activity, "Confirm or discard outstanding drafts first.")
+                        val raw = AnPresetTransfer.raw(activity) ?: return@button
+                        notifyImport(activity, drafts, raw) { dialog.dismiss(); open(activity) }
+                    }
+                    button(activity, content, "Discard selected document") { AnPresetTransfer.discard(activity); dialog.dismiss(); open(activity) }
+                } else button(activity, content, "Choose preset document") {
+                    if (drafts.hasChanges()) return@button message(activity, "Confirm or discard outstanding drafts first.")
+                    if (AnPresetTransfer.request(activity)) dialog.dismiss()
+                    else message(activity, "Document picker unavailable or a request is already pending.")
+                }
+            }
+        }
+        button(activity, content, "Simulated preview / field inspector") { preview(activity, family, inventory, drafts) }
+        search.addTextChangedListener(watcher { page = 0; render() })
+        render()
+        val main = builder(activity).setView(scroll(activity, content)).setNegativeButton("Original editor", null)
+            .setPositiveButton("Return to Save", null)
+        if (cancel != null) main.setNeutralButton("Cancel task", null)
+        dialog = main.create()
+        preserveOnBack(dialog)
+        dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            if (!guardSave(activity)) dialog.dismiss()
+        }
+        if (cancel != null) dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+            val confirmation = builder(activity).setTitle("Cancel this Tasker configuration?")
+                .setMessage("Discard this whole configuration without returning a successful Tasker result. This calls the original Cancel action. Native scratch preferences and any side effects from earlier native dialogs are not rolled back; the original saved Tasker task is not replaced.")
+                .setNegativeButton("Continue editing", null)
+            if (drafts.confirmedPlan() != null) confirmation.setNeutralButton("Review full restoration") { _,_ ->
+                if (drafts.requestTransactionRestoration(liveText())) { AnDraftLifecycle.invalidateNativeResult(activity); dialog.dismiss(); open(activity) }
+                else message(activity,"Transaction has stale or unfinished fields; review before restoring.")
+            }
+            confirmation.setPositiveButton("Cancel configuration") { _, _ ->
+                    if (!activity.isFinishing && !activity.isDestroyed && !AnDraftLifecycle.isNativeEditorRetired(activity)) {
+                        // Preserve fail-closed result fencing before calling the original cancellation entry.
+                        // Do not rewrite shared preferences or manufacture a Tasker result.
+                        AnDraftLifecycle.invalidateNativeResult(activity)
+                        try {
+                            cancel.invoke(activity)
+                            if (activity.isFinishing || activity.isDestroyed) { AnDraftLifecycle.retireNativeEditor(activity); dialog.dismiss() }
+                            else message(activity, "Original cancellation did not finish. Review the original editor.")
+                        } catch (_: Exception) { message(activity, "Original cancellation failed. No successful result was returned by the enhanced editor.") }
+                    }
+                }.show()
+        }
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener {
+            if (nativeControlsAllowed(activity, drafts, liveText())) dialog.dismiss()
+            else builder(activity).setMessage("Unconfirmed drafts remain in memory. Native Save does not include them. Review before saving, or discard them.")
+                .setNegativeButton("Continue editing", null)
+                .setNeutralButton("Keep drafts") { _, _ -> dialog.dismiss() }
+                .setPositiveButton("Discard drafts") { _, _ ->
+                    if (discardDrafts(activity, drafts, liveText())) dialog.dismiss() else message(activity, "Restore confirmed linked fields in the original editor before discarding the group.")
+                }.show()
+        }
+    }
+    private fun fieldDraft(activity: PreferenceActivity, entry: Entry, family: String, drafts: AnDraftSession, existing: String? = null, transfer: (String) -> Boolean) {
+        if (drafts.linkedPlan() != null) return message(activity, "Complete or restore the linked changes first.")
+        if (drafts.form() != null || drafts.importDraft() != null) return message(activity, "Continue or discard the unfinished form or import first.")
+        val baseline = (entry.preference as? EditTextPreference)?.text
+        if ((baseline?.length ?: 0) > AnEditorModel.MAX_TEXT) return message(activity, "Use the original field for this value.")
+        val scratch = drafts.scratch()
+        if (scratch != null && (scratch.key != entry.key || scratch.original != baseline)) return message(activity, "Continue or discard the unfinished field first.")
+        val initial = scratch?.draft ?: existing ?: baseline.orEmpty()
+        val content = column(activity)
+        val fieldLabel = text(activity, content, entry.label, true)
+        val input = EditText(themed(activity)).apply { setText(initial); setSingleLine(false); minLines = 2; filters = arrayOf(InputFilter.LengthFilter(AnEditorModel.MAX_TEXT)); content.addView(this) }
+        labelInput(fieldLabel, input)
+        val warning = text(activity, content, "")
+        val preview = text(activity, content, "")
+        val marks = mutableListOf<ForegroundColorSpan>()
+        val html = family in setOf("Compose", "Public version", "Buttons", "Table") &&
+            entry.key.contains(Regex("text|title|subtext|ticker", RegexOption.IGNORE_CASE))
+        fun refresh() {
+            val raw = input.text.toString()
+            val parsed = if (html) AnAuthoringTools.html(raw) else null
+            warning.text = (AnEditorModel.warnings(entry.key, raw) +
+                (parsed?.unsupported?.takeIf { it > 0 }?.let { listOf("$it unsupported tags shown literally; saved source unchanged") } ?: emptyList())).joinToString("\n")
+            // No WebView, image getter, URL span, network, or actual notification.
+            preview.text = parsed?.let { Html.fromHtml(it.markup, Html.FROM_HTML_MODE_LEGACY) } ?: ""
+            for (mark in marks) input.text.removeSpan(mark)
+            marks.clear()
+            parsed?.tagRanges?.forEach { range ->
+                val mark = ForegroundColorSpan(Color.rgb(60, 140, 210))
+                input.text.setSpan(mark, range.first, range.last + 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                marks += mark
+            }
+        }
+        if (html) {
+            text(activity, content, "Simulated Android text preview; actual notification template may differ.")
+            for ((label, left, right) in listOf(Triple("Bold", "<b>", "</b>"), Triple("Italic", "<i>", "</i>"), Triple("Underline", "<u>", "</u>"), Triple("Strike", "<s>", "</s>"))) {
+                button(activity, content, label) { wrap(input, left, right) }
+            }
+            button(activity, content, "Text color") {
+                val colorForm = column(activity)
+                val hex = EditText(themed(activity)).apply { setText("#FF4444"); setSingleLine(true); filters = arrayOf(InputFilter.LengthFilter(7)); colorForm.addView(this) }
+                val contrast = text(activity, colorForm, "")
+                fun checkColor() {
+                    val c = hex.text.toString()
+                    val light = AnAuthoringTools.contrast(c, true)
+                    val dark = AnAuthoringTools.contrast(c, false)
+                    contrast.text = if (light == null || dark == null) "Enter #RRGGBB" else "Contrast vs white ${"%.2f".format(java.util.Locale.ROOT, light)} · black ${"%.2f".format(java.util.Locale.ROOT, dark)}; 4.5:1 recommended for normal text. Color unchanged."
+                }
+                hex.addTextChangedListener(watcher { checkColor() }); checkColor()
+                val picker = builder(activity).setTitle("Foreground color").setView(colorForm).setNegativeButton("Cancel", null).setPositiveButton("Insert", null).create()
+                picker.show(); picker.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                    val c = hex.text.toString()
+                    if (AnAuthoringTools.validColor(c)) { wrap(input, "<font color=\"$c\">", "</font>"); picker.dismiss() }
+                }
+            }
+        }
+        input.addTextChangedListener(watcher {
+            val raw = input.text.toString()
+            if (raw == (existing ?: baseline.orEmpty())) drafts.discardScratch(entry.key)
+            else drafts.keepScratch(AnEditorModel.Change(entry.key, baseline, raw))
+            refresh()
+        })
+        refresh()
+        val dialog = builder(activity).setTitle(entry.label).setView(scroll(activity, content))
+            .setNegativeButton("Discard edits") { _, _ -> drafts.discardScratch(entry.key) }.setPositiveButton("Stage draft", null).create()
+        preserveOnBack(dialog)
+        dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val draft = input.text.toString()
+            if (draft.length > AnEditorModel.MAX_TEXT || (entry.preference as? EditTextPreference)?.text != baseline) {
+                warning.text = "Draft too large or original value changed; reopen the field."
+            } else { try { if (transfer(draft)) { drafts.discardScratch(entry.key); dialog.dismiss() } else warning.text = "Draft refused: field identity, baseline or session limit." } catch (_: Throwable) { warning.text = "Draft unavailable; original field unchanged." } }
+        }
+    }
+    private fun wrap(input: EditText, left: String, right: String) {
+        val start = minOf(input.selectionStart, input.selectionEnd).coerceIn(0, input.length())
+        val end = maxOf(input.selectionStart, input.selectionEnd).coerceIn(start, input.length())
+        if (input.length() + left.length + right.length > AnEditorModel.MAX_TEXT) return
+        val value = left + input.text.subSequence(start, end) + right
+        input.text.replace(start, end, value)
+        input.setSelection(start + left.length + end - start)
+    }
+    private fun preview(activity: PreferenceActivity, family: String, entries: List<Entry>, drafts: AnDraftSession) {
+        val content = column(activity)
+        text(activity, content, "Simulated configuration, not a posted notification or actual query result", true)
+        val values = entries.filter { it.key.isNotEmpty() }.groupBy { it.key }.mapNotNull { (k, es) ->
+            es.singleOrNull()?.let { e -> value(e.preference)?.takeIf { it.length <= AnEditorModel.MAX_TEXT }?.let { k to it } }
+        }.toMap().toMutableMap()
+        val live = currentText(activity)
+        for (change in drafts.snapshot()) if (drafts.state(change, live) == AnDraftSession.State.PENDING) values[change.key] = change.draft
+        if (family in setOf("Compose", "Public version")) {
+            val html = values["UseHTML"] == "true"
+            for (k in listOf("config_notification_title", "config_notification_text", "TitleExpanded", "TextExpanded", "config_notification_subtext")) {
+                values[k]?.let { raw -> text(activity, content, k); text(activity, content, if (html) AnAuthoringTools.html(raw)?.let { Html.fromHtml(it.markup, Html.FROM_HTML_MODE_LEGACY) } ?: raw else raw, k.contains("title", true)) }
+            }
+        } else {
+            val json = JSONObject()
+            // Explicit view of current native configuration. Never call Query or inspect active notifications.
+            var size = 0
+            for ((key, raw) in values) { if (size + key.length + raw.length > AnEditorModel.MAX_DRAFT_CHARS) break; json.put(key, raw); size += key.length + raw.length }
+            text(activity, content, json.toString(2))
+        }
+        builder(activity).setTitle("Preview").setView(scroll(activity, content)).setPositiveButton("Close", null).show()
+    }
+    private fun notifyImport(activity: PreferenceActivity, drafts: AnDraftSession, selected: String? = null, refreshed: () -> Unit) {
+        val recovered = drafts.importDraft()
+        if (recovered == null && drafts.hasChanges()) return message(activity, "Confirm or discard outstanding drafts before starting a Notify import.")
+        val inventory = entries(activity.preferenceScreen ?: return) ?: return message(activity, "Original preference hierarchy unavailable.")
+        val roster = AnEditorModel.notifySections.values.flatten().toSet()
+        val fields = inventory.groupBy { it.key }.mapNotNull { (key, candidates) ->
+            val entry = candidates.singleOrNull() ?: return@mapNotNull null
+            val pref = entry.preference as? EditTextPreference ?: return@mapNotNull null
+            if (key !in roster || !pref.isEnabled || !pref.isSelectable || (pref.text?.length ?: 0) > AnEditorModel.MAX_TEXT) null else key to entry
+        }.toMap()
+        val baseline = recovered?.baseline ?: fields.mapValues { (_, entry) -> (entry.preference as EditTextPreference).text }
+        val limit = AnEditorModel.MAX_DRAFT_CHARS - baseline.entries.sumOf { it.key.length + (it.value?.length ?: 0) }
+        if (baseline.isEmpty() || limit < AnEditorModel.IMPORT_HEADER.length + 2 || (selected?.length ?: 0) > limit) return message(activity, "No bounded original Notify text fields are available for import, or selected text exceeds the remaining limit.")
+        val content = column(activity)
+        text(activity, content, "Notify text templates · original fields only", true)
+        text(activity, content, "An editable template or pasted text is staged for review, never saved or executed automatically. The format is ${AnEditorModel.IMPORT_HEADER} on the first line, then exact key=value pairs, one per line. Use escaped newline, carriage return, tab or backslash (\\n, \\r, \\t, \\\\). Omitted fields stay unchanged; an explicit empty value is staged as empty text.")
+        val input = EditText(themed(activity)).apply {
+            setSingleLine(false); minLines = 6; filters = arrayOf(InputFilter.LengthFilter(limit))
+            setText(recovered?.raw ?: selected.orEmpty()); content.addView(this)
+        }
+        val status = text(activity, content, "")
+        fun refresh(): Boolean {
+            val raw = input.text.toString()
+            if (!drafts.keepImport(raw, baseline)) { status.text = "Import exceeds the draft limit or another draft is active. No changes staged."; return false }
+            val parsed = AnEditorModel.parseNotifyImport(raw)
+            val unavailable = parsed?.keys?.filter { it !in fields || it !in baseline }.orEmpty()
+            status.text = when {
+                raw.isEmpty() -> "Choose a template or enter import text."
+                parsed == null -> "Invalid format, duplicate/unknown key, unsupported escape, or value limit. No changes staged."
+                unavailable.isNotEmpty() -> "Unavailable or disabled original fields: ${unavailable.joinToString()}. No changes staged."
+                else -> "${parsed.size} valid original text fields: ${parsed.keys.joinToString()}. Review before native confirmation."
+            }
+            return parsed != null && unavailable.isEmpty()
+        }
+        for ((label, template) in AnEditorModel.notifyPresets) button(activity, content, "Template · $label") {
+            if (template.length > limit) return@button message(activity, "Template exceeds the remaining import limit.")
+            if (input.text.isEmpty()) input.setText(template)
+            else builder(activity).setMessage("Replace the unfinished import text with this template?")
+                .setNegativeButton("Cancel", null).setPositiveButton("Replace template") { _, _ -> input.setText(template) }.show()
+        }
+        input.addTextChangedListener(watcher { refresh() }); refresh()
+        if (selected != null && AnPresetTransfer.raw(activity) == selected && drafts.importDraft()?.raw == selected) AnPresetTransfer.discard(activity)
+        val dialog = builder(activity).setTitle("Notify text import").setView(scroll(activity, content))
+            .setNegativeButton("Keep draft") { _, _ -> refreshed() }
+            .setNeutralButton("Discard import") { _, _ -> drafts.discardImport(); refreshed() }
+            .setPositiveButton("Stage imported fields", null).create()
+        preserveOnBack(dialog, refreshed); dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            if (activity.isDestroyed || activity.isFinishing || !dialog.isShowing || !refresh()) return@setOnClickListener
+            val parsed = AnEditorModel.parseNotifyImport(input.text.toString()) ?: return@setOnClickListener
+            val live = entries(activity.preferenceScreen ?: return@setOnClickListener) ?: return@setOnClickListener
+            if (parsed.keys.any { key ->
+                    val candidate = live.singleOrNull { it.key == key }
+                    candidate == null || candidate.preference !== fields[key]?.preference || candidate.screen !== fields[key]?.screen ||
+                        !candidate.preference.isEnabled || !candidate.preference.isSelectable
+                } || !drafts.stageImport(currentText(activity))) {
+                status.text = "Original field changed, is unavailable, or the draft limit was exceeded. No changes staged."
+            } else { dialog.dismiss(); refreshed() }
+        }
+    }
+}

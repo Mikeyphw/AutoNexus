@@ -4,6 +4,7 @@ import de.robv.android.xposed.IXposedHookLoadPackage
 import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.callbacks.XC_LoadPackage
 import io.github.mikeyphw.autonexus.autonotification.AnHooks
+import io.github.mikeyphw.autonexus.autonotification.AnFullHooks
 import io.github.mikeyphw.autonexus.autonotification.AnShadeHooks
 import io.github.mikeyphw.autonexus.autonotification.AnSystemIdentity
 import io.github.mikeyphw.autonexus.core.DomainRegistry
@@ -28,6 +29,7 @@ class AutoNexusEntry : IXposedHookLoadPackage {
         // Version+signer gated observational hooks; no behavioral modification or command replay.
         if (domain == Domain.TERMUX_TASKER) ReadOnlyTraceHooks.arm(lpparam)
         if (domain == Domain.AUTO_NOTIFICATION) AnHooks.arm(lpparam)
+        if (domain == Domain.AUTO_NOTIFICATION) AnFullHooks.arm(lpparam)
         if (!RuntimeGate.mayInstallBehaviorHook(lpparam.packageName)) return
         // Intentionally empty: no hooks can be registered until a reviewed milestone.
     }
