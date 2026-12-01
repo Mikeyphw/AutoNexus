@@ -291,8 +291,8 @@ foundation. This split is not an additional Android module or removal of promise
 | Overlay | Scope | State |
 |---|---|---|
 | AN-F1A + HF01 | Enhanced generic editor, native save fence, drafts and presets | PR #6 merged; PR and main Android source gate passed |
-| AN-F1B | Native match/selection/result/dispatch observations, stored rule diagnostics, bounded Query source and JSON witnesses, branch-aware cache/view attribution, explicit metadata/timeline export | Implemented; local fixtures, signed APK ABI and separate native delivery qualification required |
-| AN-F1C | Specialized Notify/HTML/Buttons/Table/Channels/Tiles/Toast and dashboard editors | Deferred; retained R22 source |
+| AN-F1B | Native match/selection/result/dispatch observations, stored rule diagnostics, bounded Query source and JSON witnesses, branch-aware cache/view attribution, explicit metadata/timeline export | PR #7 merged; exact PR head Android source gate passed (46649759139) |
+| AN-F1C | Specialized Notify/HTML/Buttons/Table/Channels/Tiles/Toast and dashboard editors | Integrated on merged AN-F1B; hosted Android and physical acceptance tracked separately |
 | AN-F1D | Advanced native typed transactions, disposable fixtures and owned cleanup | Deferred; retained R22 source |
 
 AN-F1B observes existing calls; it never posts or cancels notifications or
@@ -306,3 +306,11 @@ getter execution, source object identity and serializer result. Pre-existing
 cache population, transformed objects and unobserved paths remain unknown.
 Actual Android rendering, lifecycle, responsiveness and release acceptance are
 not proved by host doubles. No AN-F2/AN-F3 expansion.
+
+AN-F1C retains native Tasker fields and original preference callbacks. Structured
+Notify, button and Table drafts use the existing bounded review/save contract;
+channel and tile fields resolve by signed-APK resource title and exact live widget
+identity, refusing ambiguous or stale bindings. Observed channel, tile and toast
+state stays distinct from requested settings and simulated previews. Companion
+settings links never grant permissions. Advanced transaction ownership, disposable
+notification fixtures and their cleanup remain AN-F1D.

@@ -510,13 +510,24 @@ internal object AnEnhancedEditor {
                     message(activity, "Original field changed; discard the unfinished field before continuing.")
                 else fieldDraft(activity, e, family, drafts, drafts.snapshot().singleOrNull { it.key == e.key }?.draft) { raw -> if (stage(e, raw)) { render(); true } else false }
             }
-            button(activity, content, "Discard unfinished field") { drafts.scratch()?.let { drafts.discardScratch(it.key) }; dialog.dismiss(); open(activity) }
+            button(activity, content, "Discard unfinished field") { drafts.scratch()?.let { drafts.discardScratch(it.key) }; dialog.dismiss(); open(activity, health) }
         }
         drafts.form()?.let { recovered ->
             text(activity, content, "Unfinished ${recovered.kind.name.lowercase(java.util.Locale.ROOT)} form recovered in memory. Not staged or saved.")
-            text(activity, content, "This structured form belongs to a later editor extension. No native values will be changed; explicitly discard it or keep it for review.")
+            button(activity, content, "Continue unfinished structured form") {
+                when (recovered.kind) {
+                    AnDraftSession.FormKind.TABLE -> if (family == "Table") tableDesigner(activity, inventory, drafts) { render(); dialog.dismiss(); open(activity, health) }
+                    AnDraftSession.FormKind.RULE -> if (family in setOf("Block", "Snooze")) ruleDesigner(activity, family, inventory, drafts) { render(); dialog.dismiss(); open(activity, health) }
+                    AnDraftSession.FormKind.TABLE_STYLE -> if (family == "Table") tableStyleDesigner(activity, inventory, drafts) { render(); dialog.dismiss(); open(activity, health) }
+                    AnDraftSession.FormKind.NOTIFY_SECTION -> if (family == "Compose") recovered.scope?.let { section -> notifySection(activity, inventory, drafts, section) { render(); dialog.dismiss(); open(activity, health) } }
+                    AnDraftSession.FormKind.FILTER_SECTION -> if (family == recovered.scope && family in AnEditorModel.filterEditors) filterSection(activity, inventory, drafts, family) { render(); dialog.dismiss(); open(activity, health) }
+                    AnDraftSession.FormKind.INDEXED_ACTIONS -> if (family == "Compose" || family == "Public version") indexedActions(activity, inventory, drafts) { render(); dialog.dismiss(); open(activity, health) }
+                    AnDraftSession.FormKind.BUTTON_SECTION -> if (family == "Buttons") buttonSection(activity, inventory, drafts) { render(); dialog.dismiss(); open(activity, health) }
+                    AnDraftSession.FormKind.DYNAMIC_SECTION -> if (family == recovered.scope && family in AnEditorModel.dynamicEditorResources) dynamicSection(activity, inventory, drafts, family) { render(); dialog.dismiss(); open(activity, health) }
+                }
+            }
             button(activity, content, "Discard unfinished structured form") {
-                drafts.discardForm(recovered.kind); dialog.dismiss(); open(activity)
+                drafts.discardForm(recovered.kind); dialog.dismiss(); open(activity, health)
             }
         }
         button(activity, content, "Review / confirm drafts") {
@@ -570,7 +581,7 @@ internal object AnEnhancedEditor {
             }
             if (linked != null) button(activity, form, "Restore group and discard") {
                 if (drafts.requestRestoration()) {
-                    AnDraftLifecycle.invalidateNativeResult(activity); review.dismiss(); dialog.dismiss(); open(activity)
+                    AnDraftLifecycle.invalidateNativeResult(activity); review.dismiss(); dialog.dismiss(); open(activity, health)
                 } else message(activity, "Restoration unavailable; review unfinished drafts first.")
             }
             for (change in pending) {
@@ -613,13 +624,13 @@ internal object AnEnhancedEditor {
                 .setPositiveButton("Keep values and continue") { _, _ ->
                     if (linkedReady(activity, drafts, liveText()) && drafts.acceptConfirmedBaseline(liveText())) {
                         AnDraftLifecycle.invalidateNativeResult(activity)
-                        dialog.dismiss(); open(activity)
+                        dialog.dismiss(); open(activity, health)
                     } else message(activity, "Original fields changed; review again before continuing.")
                 }.show()
         }
         if (drafts.confirmedPlan() != null) button(activity, content, "Restore whole transaction") {
             if (drafts.requestTransactionRestoration(liveText())) {
-                AnDraftLifecycle.invalidateNativeResult(activity); dialog.dismiss(); open(activity)
+                AnDraftLifecycle.invalidateNativeResult(activity); dialog.dismiss(); open(activity, health)
             } else message(activity, "A field, dependency or unfinished draft conflicts with the transaction. Review the original editor; no automatic overwrite was attempted.")
         }
         button(activity, content, "Return to original Save") {
@@ -633,11 +644,19 @@ internal object AnEnhancedEditor {
                     if (discardDrafts(activity, drafts, liveText())) render() else message(activity, "Restore confirmed linked fields in the original editor before discarding the group.")
                 }.show()
         }
-        // Foundation: original fields, strict text presets and local-only generic preview.
+        // Specialized authoring tools are explicit, local-only and never execute a Tasker action.
         if (family == "Compose") {
+            text(activity, content, "Notify composer · edit original text fields by section", true)
+            for (section in AnEditorModel.notifySections.keys) {
+                button(activity, content, "Compose · $section") { notifySection(activity, inventory, drafts, section) { render() } }
+                button(activity, content, "Native controls · $section") {
+                    notifyNativeControls(activity, section, drafts, click) { dialog.dismiss() }
+                }
+            }
+            text(activity, content, "Native controls use original switches, selectors and pickers. Confirm or discard text drafts first. Preview is simulated; Save remains original.")
             if (drafts.importDraft() != null) text(activity, content, "Unfinished Notify import recovered in memory. Review or discard it before saving.")
             button(activity, content, "Notify text presets / import") {
-                notifyImport(activity, drafts) { dialog.dismiss(); open(activity) }
+                notifyImport(activity, drafts) { dialog.dismiss(); open(activity, health) }
             }
             if (AnPresetTransfer.available) {
                 val state = AnPresetTransfer.state(activity)
@@ -646,9 +665,9 @@ internal object AnEnhancedEditor {
                     button(activity, content, "Review selected preset document") {
                         if (drafts.hasChanges()) return@button message(activity, "Confirm or discard outstanding drafts first.")
                         val raw = AnPresetTransfer.raw(activity) ?: return@button
-                        notifyImport(activity, drafts, raw) { dialog.dismiss(); open(activity) }
+                        notifyImport(activity, drafts, raw) { dialog.dismiss(); open(activity, health) }
                     }
-                    button(activity, content, "Discard selected document") { AnPresetTransfer.discard(activity); dialog.dismiss(); open(activity) }
+                    button(activity, content, "Discard selected document") { AnPresetTransfer.discard(activity); dialog.dismiss(); open(activity, health) }
                 } else button(activity, content, "Choose preset document") {
                     if (drafts.hasChanges()) return@button message(activity, "Confirm or discard outstanding drafts first.")
                     if (AnPresetTransfer.request(activity)) dialog.dismiss()
@@ -658,7 +677,49 @@ internal object AnEnhancedEditor {
         }
         button(activity, content, "Simulated preview / field inspector") { preview(activity, family, inventory, drafts) }
         button(activity, content, "Service health / channels / tiles") { diagnostics(activity, health, inventory) }
-        if (family in setOf("Intercept", "Intercept event", "Actions", "Reply", "Query", "Snooze", "Block")) {
+        if (family in setOf("Compose", "Public version")) button(activity, content, "Button / action rows") {
+            indexedActions(activity, inventory, drafts) { render() }
+        }
+        if (family == "Buttons") {
+            button(activity, content, "Buttons · layout, content and commands") { buttonSection(activity, inventory, drafts) { render() } }
+            button(activity, content, "Buttons · native selectors and assets") {
+                nativeControlPanel(activity, "Buttons", AnEditorModel.buttonNativeControls, drafts, click) { dialog.dismiss() }
+            }
+        }
+        if (family == "Table") {
+            button(activity, content, "Table grid designer") { tableDesigner(activity, inventory, drafts) { render() } }
+            button(activity, content, "Table layout, colors and assets") { tableStyleDesigner(activity, inventory, drafts) { render() } }
+            button(activity, content, "Open original Table asset and channel controls") {
+                val assetEntries = AnAuthoringTools.tableStyleFields.filter { it.kind == AnAuthoringTools.TableStyleKind.REFERENCE }
+                    .mapNotNull { dynamicText(activity, inventory, it.id) }
+                val channel = inventory.singleOrNull { it.key == "tableChannelId" && it.preference.javaClass == EditTextPreference::class.java }
+                val controls = (assetEntries + listOfNotNull(channel)).distinctBy { it.key }
+                if (controls.isEmpty()) return@button message(activity, "Original asset/channel text controls unavailable; use original editor.")
+                nativeControlPanel(activity, "Table asset and channel fields", controls.map { AnEditorModel.NativeControl(it.key, it.preference.javaClass.name) }, drafts, click) { dialog.dismiss() }
+            }
+        }
+        AnEditorModel.filterEditors[family]?.let { spec ->
+            button(activity, content, "$family · visual criteria and fields") { filterSection(activity, inventory, drafts, family) { render() } }
+            button(activity, content, "$family · native flags and selectors") { nativeControlPanel(activity, family, spec.controls, drafts, click) { dialog.dismiss() } }
+        }
+        if (family in setOf("Block", "Snooze")) button(activity, content, "Rule scope / overlap preview") { ruleDesigner(activity, family, inventory, drafts) { render() } }
+        if (family in AnEditorModel.dynamicEditorResources) {
+            button(activity, content, "$family · visual fields") { dynamicSection(activity, inventory, drafts, family) { render() } }
+            button(activity, content, "$family · original selectors and controls") {
+                val roster = AnEditorModel.dynamicEditorResources.getValue(family).mapNotNull { id ->
+                    val e = dynamicEntry(activity, inventory, id) ?: return@mapNotNull null
+                    val widget = e.preference.javaClass.name
+                    if (widget !in setOf("android.preference.Preference", "android.preference.CheckBoxPreference", "android.preference.ListPreference", "android.preference.MultiSelectListPreference", "android.preference.RingtonePreference", "com.joaomgcd.systemicons.SystemIconPreference")) return@mapNotNull null
+                    AnEditorModel.NativeControl(e.key, widget, id)
+                }.distinctBy { it.key }
+                if (roster.isEmpty()) return@button message(activity, "No uniquely resolved original selectors; use original editor.")
+                nativeControlPanel(activity, family, roster, drafts, click) { dialog.dismiss() }
+            }
+            button(activity, content, "$family · observed state") { diagnostics(activity, health, inventory) }
+        }
+        if (family == "Toasts") button(activity, content, "Toasts · accessibility and event observations") { diagnostics(activity, health, inventory) }
+        if (family == "Quick Settings") button(activity, content, "Select original tile (1–40)") { tileSelector(activity, inventory, drafts, health) { render() } }
+        if (family in setOf("Intercept", "Intercept event", "Actions", "Reply", "Query", "Snooze", "Block", "Cancel", "Toasts")) {
             button(activity, content, "Filter sample and explanation") { filterSample(activity, family, inventory, drafts) }
         }
         if (family in setOf("Block", "Snooze")) button(activity, content, "Stored rule inspection") { storedRules(activity, health) }
@@ -683,7 +744,7 @@ internal object AnEnhancedEditor {
                 .setMessage("Discard this whole configuration without returning a successful Tasker result. This calls the original Cancel action. Native scratch preferences and any side effects from earlier native dialogs are not rolled back; the original saved Tasker task is not replaced.")
                 .setNegativeButton("Continue editing", null)
             if (drafts.confirmedPlan() != null) confirmation.setNeutralButton("Review full restoration") { _,_ ->
-                if (drafts.requestTransactionRestoration(liveText())) { AnDraftLifecycle.invalidateNativeResult(activity); dialog.dismiss(); open(activity) }
+                if (drafts.requestTransactionRestoration(liveText())) { AnDraftLifecycle.invalidateNativeResult(activity); dialog.dismiss(); open(activity, health) }
                 else message(activity,"Transaction has stale or unfinished fields; review before restoring.")
             }
             confirmation.setPositiveButton("Cancel configuration") { _, _ ->
@@ -812,6 +873,163 @@ internal object AnEnhancedEditor {
         }
         builder(activity).setTitle("Preview").setView(scroll(activity, content)).setPositiveButton("Close", null).show()
     }
+    /** APK-pinned resource IDs and literal Table parser; staged changes remain native-owned. */
+    private fun tableDesigner(activity: PreferenceActivity, inventory: List<Entry>, drafts: AnDraftSession, refreshed: () -> Unit) {
+        val kind = AnDraftSession.FormKind.TABLE
+        if (drafts.linkedPlan() != null || drafts.importDraft() != null) return message(activity, "Review the existing linked Table change or import before starting another grid.")
+        if (drafts.scratch() != null || drafts.form()?.kind?.let { it != kind } == true)
+            return message(activity, "Continue or discard the other unfinished draft first.")
+        fun byTitle(id: Int) = dynamicText(activity, inventory, id)
+        val texts = byTitle(2131755941) ?: return message(activity, "Original Table text field not uniquely resolved; use original editor.")
+        val cellEntry = byTitle(2131755948)
+        val rowEntry = byTitle(2131755946)
+        val columnEntry = byTitle(2131755932)
+        val commandEntry = byTitle(2131755873)
+        val updateEntry = byTitle(2131755969)
+        if (cellEntry == null || rowEntry == null || columnEntry == null || commandEntry == null || updateEntry == null)
+            return message(activity, "Original Table layout, commands or update fields not uniquely resolved; use original editor.")
+        val layout = listOf(texts, cellEntry, rowEntry, columnEntry, commandEntry, updateEntry)
+        val current = currentText(activity)
+        if (layout.map { it.key }.toSet().size != layout.size || layout.any { !current.containsKey(it.key) }) return message(activity, "Table field identities are ambiguous; use original editor.")
+        val existing = drafts.snapshot().associateBy { it.key }
+        if (layout.any { entry -> existing[entry.key]?.let { drafts.state(it, current) != AnDraftSession.State.PENDING } == true })
+            return message(activity, "Table drafts have stale original values. Review before editing.")
+        fun raw(e: Entry) = existing[e.key]?.draft ?: current[e.key].orEmpty()
+        if (raw(updateEntry).isNotEmpty()) return message(activity, "Update Texts can override the regular grid. Clear or edit Update Texts in the original editor first.")
+        val raw = raw(texts); val cell = raw(cellEntry); val row = raw(rowEntry)
+        val nativeColumns = raw(columnEntry).toIntOrNull()
+        val table = AnAuthoringTools.table(raw, cell, row, nativeColumns) ?: return message(activity, "Unsupported native layout: unresolved values, regex row separator, trailing empty cells, irregular explicit rows or size limit. Use original Table fields.")
+        val commands = table.decodeCommands(raw(commandEntry)) ?: return message(activity, "Commands are unresolved or exceed the text cell count. Use native Table fields; no commands were moved.")
+        val cols = table.columns
+        val bound = layout.associate { it.key to current[it.key] }
+        val effective = layout.associate { it.key to (existing[it.key]?.draft ?: current[it.key]) }
+        if (bound.values.any { (it?.length ?: 0) > AnEditorModel.MAX_TEXT } || effective.values.any { (it?.length ?: 0) > AnEditorModel.MAX_TEXT })
+            return message(activity, "Original Table values exceed enhanced editor limits; use native fields.")
+        val recovered = drafts.form()
+        if (recovered != null && (!recovered.matches(kind, bound, effective) || recovered.commandRows == null))
+            return message(activity, "Original or staged Table fields changed; discard the unfinished form before editing.")
+        val content = column(activity)
+        text(activity, content, "Literal input order (Rows As Columns may transpose the actual notification). Text or image references and matching commands are edited together. No image is fetched or command executed. Fill the final cell; native parsing drops trailing empty cells.")
+        text(activity, content, if (row.isEmpty()) "Fixed-width mode: Number of Columns controls row breaks." else "Explicit row-separator mode: native first-row width controls layout when a separator occurs; otherwise original Number of Columns applies.")
+        val status = text(activity, content, "")
+        val grid = column(activity).apply { content.addView(this) }
+        var fields: List<List<EditText>> = emptyList()
+        var commandFields: List<List<EditText>> = emptyList()
+        var columns = recovered?.columns ?: cols
+        fun read() = fields.map { cells -> cells.map { it.text.toString() } }
+        fun readCommands() = commandFields.map { cells -> cells.map { it.text.toString() } }
+        fun remember(): Boolean {
+            val rows = read(); val editedCommands = readCommands()
+            if (rows == table.rows && editedCommands == commands && columns == cols) { drafts.discardForm(kind); return true }
+            return drafts.keepForm(AnDraftSession.FormDraft(kind, bound, effective, rows, columns, editedCommands))
+        }
+        fun showRows(rows: List<List<String>>, commandRows: List<List<String>>) {
+            grid.removeAllViews()
+            status.text = "${rows.size} rows · $columns columns · ${rows.sumOf { it.size }} text/command pairs"
+            val textsByRow = ArrayList<List<EditText>>()
+            val commandsByRow = ArrayList<List<EditText>>()
+            rows.forEachIndexed { i, cells ->
+                text(activity, grid, "Row ${i + 1}", true)
+                val t = ArrayList<EditText>(); val c = ArrayList<EditText>()
+                cells.forEachIndexed { j, item ->
+                    t += EditText(themed(activity)).apply { hint = "Row ${i + 1}, column ${j + 1} · text or image"; setText(item); filters = arrayOf(InputFilter.LengthFilter(1024)); grid.addView(this) }
+                    c += EditText(themed(activity)).apply { hint = "Row ${i + 1}, column ${j + 1} · command (optional)"; setText(commandRows[i][j]); filters = arrayOf(InputFilter.LengthFilter(1024)); grid.addView(this) }
+                }
+                textsByRow += t; commandsByRow += c
+            }
+            fields = textsByRow; commandFields = commandsByRow
+            (fields.flatten() + commandFields.flatten()).forEach { it.addTextChangedListener(watcher { if (!remember()) status.text = "Unfinished form exceeds draft bounds." }) }
+        }
+        fun resize(rd: Int, cd: Int) {
+            val before = read(); val beforeCommands = readCommands()
+            val after = AnAuthoringTools.resizeGrid(before, rd, cd)
+            val afterCommands = AnAuthoringTools.resizeGrid(beforeCommands, rd, cd)
+            if (after == null || afterCommands == null || before.any { it.size != columns }) { status.text = "Cannot resize irregular grid or exceed size bounds."; return }
+            fun applyResize() { columns += cd; showRows(after, afterCommands); if (!remember()) status.text = "Unfinished form exceeds draft bounds." }
+            if (rd < 0 || cd < 0) builder(activity).setMessage("Remove the last ${if (rd < 0) "row" else "column"} and its matching commands from this draft? No original setting changes.")
+                .setNegativeButton("Cancel", null).setPositiveButton("Remove") { _, _ -> applyResize() }.show()
+            else applyResize()
+        }
+        button(activity, content, "Add row") { resize(1, 0) }
+        button(activity, content, "Remove last row") { resize(-1, 0) }
+        button(activity, content, "Add column") { resize(0, 1) }
+        button(activity, content, "Remove last column") { resize(0, -1) }
+        showRows(recovered?.rows ?: table.rows, recovered?.commandRows ?: commands)
+        val error = text(activity, content, "")
+        val dialog = builder(activity).setTitle("Table grid designer").setView(scroll(activity, content)).setNegativeButton("Discard") { _, _ -> drafts.discardForm(kind); refreshed() }.setPositiveButton("Stage Table drafts", null).create()
+        preserveOnBack(dialog, refreshed)
+        dialog.show(); dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val rows = read(); val editedCommands = readCommands()
+            val encoded = if (rows == table.rows && columns == cols) raw else if (columns == cols && rows.map { it.size } == table.rows.map { it.size }) table.encode(rows) else table.encodeGrid(rows, columns)
+            val candidateColumns = if (row.isEmpty() && columns != cols) columns else nativeColumns
+            val reparsed = encoded?.let { AnAuthoringTools.table(it, cell, row, candidateColumns) }
+            val oldCommandRaw = raw(commandEntry)
+            val encodedCommands = if (reparsed?.decodeCommands(oldCommandRaw) == editedCommands) oldCommandRaw else table.encodeCommands(editedCommands, rows)
+            val live = currentText(activity)
+            val currentEntries = entries(activity.preferenceScreen ?: return@setOnClickListener)
+            if (!liveDraftOwner(activity, drafts) || !unchangedEffective(drafts, effective, current) || encoded == null || encodedCommands == null || reparsed?.rows != rows || reparsed.decodeCommands(encodedCommands) != editedCommands || (encoded.isEmpty() && encodedCommands.isNotEmpty()) || layout.any { !live.containsKey(it.key) || live[it.key] != current[it.key] || currentEntries?.singleOrNull { e -> e.key == it.key }?.preference !== it.preference })
+                error.text = "Native layout or command alignment is ambiguous, a trailing cell is empty, or original values changed. No changes applied."
+            else {
+                val desired = effective.toMutableMap()
+                if (encoded != raw) desired[texts.key] = encoded
+                if (encodedCommands != raw(commandEntry)) desired[commandEntry.key] = encodedCommands
+                if (row.isEmpty() && columns != cols) desired[columnEntry.key] = columns.toString()
+                val changes = layout.mapNotNull { e -> desired[e.key]?.takeIf { it != current[e.key] }?.let { AnEditorModel.Change(e.key, current[e.key], it) } }
+                val changedKeys = changes.map { it.key }.toSet()
+                val witnesses = bound.filterKeys { it !in changedKeys }
+                val canStage = (changes.isEmpty() && layout.none { existing.containsKey(it.key) }) || (changes.isNotEmpty() && layout.all { it.preference.isEnabled && it.preference.isSelectable || it.key !in changedKeys } && drafts.stageLinked(changes, witnesses, live))
+                if (canStage) { drafts.discardForm(kind); dialog.dismiss(); refreshed() }
+                else error.text = "Linked draft group refused; nothing staged."
+            }
+        }
+    }
+    private fun notifyNativeControls(activity: PreferenceActivity, section: String, drafts: AnDraftSession, click: Method, closeParent: () -> Unit) {
+        val roster = AnEditorModel.notifyNativeSections[section] ?: return
+        nativeControlPanel(activity, "Notify · $section", roster, drafts, click, closeParent)
+    }
+    private fun controlState(pref: Preference): Any? = when (pref) {
+        is CheckBoxPreference -> pref.isChecked
+        is ListPreference -> pref.value
+        is MultiSelectListPreference -> pref.values?.let { if (it.size <= 256 && it.all { v -> v.length <= 512 }) it.toSet() else null }
+        else -> value(pref)
+    }
+    private fun nativeControlPanel(activity: PreferenceActivity, section: String, roster: List<AnEditorModel.NativeControl>, drafts: AnDraftSession, click: Method, closeParent: () -> Unit) {
+        if (!nativeControlsAllowed(activity, drafts, currentText(activity))) return message(activity, "Confirm or discard outstanding drafts in the original editor before opening native controls.")
+        fun resolve(spec: AnEditorModel.NativeControl): Entry? {
+            val root = activity.preferenceScreen ?: return null
+            val inventory = entries(root) ?: return null
+            val candidate = if (spec.resourceId != null) dynamicEntry(activity, inventory, spec.resourceId) else inventory.singleOrNull { it.key == spec.key }
+            return candidate?.takeIf { it.key == spec.key && it.preference.javaClass.name == AnEditorModel.nativeWidgetClass(spec.widget) }
+        }
+        val content = column(activity)
+        val resolved = roster.map { it to resolve(it) }
+        text(activity, content, "$section · ${resolved.count { it.second != null }}/${roster.size} native controls", true)
+        text(activity, content, "These controls are not staged. Opening one invokes its original behavior, which may immediately change a setting. The original editor owns Save and Discard.")
+        lateinit var panel: AlertDialog
+        for ((spec, entry) in resolved) {
+            if (entry == null) { text(activity, content, "Unavailable or ambiguous: ${spec.key}"); continue }
+            val state = controlState(entry.preference)
+            val control = button(activity, content, "Original · ${entry.label}") {
+                if (!nativeControlsAllowed(activity, drafts, currentText(activity))) return@button message(activity, "Outstanding drafts must be resolved first.")
+                builder(activity).setTitle("Open original control?")
+                    .setMessage("${entry.label} may change the original configuration immediately. Continue using the original control?")
+                    .setNegativeButton("Cancel", null).setPositiveButton("Open original control") { _, _ ->
+                        val now = resolve(spec)
+                        if (!liveDraftOwner(activity, drafts) || !panel.isShowing || !nativeControlsAllowed(activity, drafts, currentText(activity)) || now == null || now.preference !== entry.preference || now.screen !== entry.screen ||
+                            !now.preference.isEnabled || !now.preference.isSelectable || controlState(now.preference) != state || (now.preference is MultiSelectListPreference && state == null)) {
+                            message(activity, "Original control changed; reopen the section. No action invoked.")
+                        } else {
+                            panel.dismiss(); closeParent()
+                            try { originalClick(click, activity, now) } catch (_: Exception) { message(activity, "Original control could not be opened. Review the original editor.") }
+                        }
+                    }.show()
+            }
+            control.isEnabled = entry.preference.isEnabled && entry.preference.isSelectable
+            value(entry.preference)?.let { text(activity, content, it.take(160)) }
+        }
+        panel = builder(activity).setTitle("Native · $section").setView(scroll(activity, content)).setPositiveButton("Close", null).create()
+        panel.show()
+    }
     private fun notifyImport(activity: PreferenceActivity, drafts: AnDraftSession, selected: String? = null, refreshed: () -> Unit) {
         val recovered = drafts.importDraft()
         if (recovered == null && drafts.hasChanges()) return message(activity, "Confirm or discard outstanding drafts before starting a Notify import.")
@@ -870,6 +1088,257 @@ internal object AnEnhancedEditor {
                 } || !drafts.stageImport(currentText(activity))) {
                 status.text = "Original field changed, is unavailable, or the draft limit was exceeded. No changes staged."
             } else { dialog.dismiss(); refreshed() }
+        }
+    }
+    private fun notifySection(activity: PreferenceActivity, inventory: List<Entry>, drafts: AnDraftSession, section: String, refreshed: () -> Unit) {
+        val roster = AnEditorModel.notifySections[section] ?: return
+        structuredTextSection(activity, inventory, drafts, section, roster, AnDraftSession.FormKind.NOTIFY_SECTION, refreshed)
+    }
+    private fun filterSection(activity: PreferenceActivity, inventory: List<Entry>, drafts: AnDraftSession, family: String, refreshed: () -> Unit) {
+        val roster = AnEditorModel.filterEditors[family]?.text ?: return
+        structuredTextSection(activity, inventory, drafts, family, roster, AnDraftSession.FormKind.FILTER_SECTION, refreshed)
+    }
+    private fun indexedActions(activity: PreferenceActivity, inventory: List<Entry>, drafts: AnDraftSession, refreshed: () -> Unit) {
+        structuredTextSection(activity, inventory, drafts, "Indexed actions", AnEditorModel.indexedActionFields, AnDraftSession.FormKind.INDEXED_ACTIONS, refreshed)
+    }
+    private fun buttonSection(activity: PreferenceActivity, inventory: List<Entry>, drafts: AnDraftSession, refreshed: () -> Unit) {
+        structuredTextSection(activity, inventory, drafts, "Buttons", AnEditorModel.buttonTextFields, AnDraftSession.FormKind.BUTTON_SECTION, refreshed)
+    }
+    private fun dynamicSection(activity: PreferenceActivity, inventory: List<Entry>, drafts: AnDraftSession, family: String, refreshed: () -> Unit) {
+        val resources = AnEditorModel.dynamicEditorResources[family] ?: return
+        val roster = resources.mapNotNull { dynamicText(activity, inventory, it)?.key }.distinct()
+        structuredTextSection(activity, inventory, drafts, family, roster, AnDraftSession.FormKind.DYNAMIC_SECTION, refreshed)
+    }
+    private fun structuredTextSection(activity: PreferenceActivity, inventory: List<Entry>, drafts: AnDraftSession, section: String,
+                                      roster: List<String>, kind: AnDraftSession.FormKind, refreshed: () -> Unit) {
+        val notify = kind == AnDraftSession.FormKind.NOTIFY_SECTION
+        if (drafts.importDraft() != null || drafts.linkedPlan() != null || drafts.scratch() != null || drafts.form()?.let { it.kind != kind || it.scope != section } == true)
+            return message(activity, "Continue or discard the other unfinished draft first.")
+        val fields = roster.mapNotNull { key -> inventory.singleOrNull { it.key == key }?.takeIf { it.preference.javaClass == EditTextPreference::class.java } }
+        if (fields.isEmpty()) return message(activity, "Original text controls unavailable for this section.")
+        val baseline = currentText(activity)
+        val existing = drafts.snapshot().associateBy { it.key }
+        if (fields.any { e -> !baseline.containsKey(e.key) || existing[e.key]?.let { drafts.state(it, baseline) != AnDraftSession.State.PENDING } == true })
+            return message(activity, "Original text fields changed or are ambiguous; review before editing.")
+        val bound = fields.associate { it.key to baseline[it.key] }
+        val effective = fields.associate { it.key to (existing[it.key]?.draft ?: baseline[it.key]) }
+        if ((bound.values + effective.values).any { (it?.length ?: 0) > AnEditorModel.MAX_TEXT }) return message(activity, "Use original fields for oversized values.")
+        val recovered = drafts.form()
+        if (recovered != null && !recovered.matches(kind, bound, effective, section)) return message(activity, "Original fields changed; discard the unfinished form before editing.")
+        val content = column(activity)
+        text(activity, content, "$section · ${fields.size}/${roster.size} original text fields", true)
+        text(activity, content, "Nothing is saved by this form. Native confirmation is required for each staged change. Missing or specialized controls are not invented. Use the original control list for switches and pickers.")
+        val previewTitle = if (notify && section == "Content") text(activity, content, "Simulated collapsed and expanded notification", true) else null
+        val preview = if (previewTitle != null) text(activity, content, "") else null
+        val htmlEnabled = inventory.singleOrNull { it.key == "UseHTML" }?.preference.let { (it as? CheckBoxPreference)?.isChecked == true }
+        if (preview != null) text(activity, content, if (htmlEnabled) "HTML enabled in original setting" else "HTML not enabled in original setting")
+        if (kind == AnDraftSession.FormKind.FILTER_SECTION) text(activity, content, "Native flags and selectors retain their original values. No filter, reply, cancellation, query or action is executed here. Use the separate native flags panel to change flags; use the synthetic sample tool to inspect staged text.")
+        if (kind == AnDraftSession.FormKind.BUTTON_SECTION) text(activity, content, "Original dynamic arrays, separators and Tasker variables remain raw. Preview does not execute commands or load images.")
+        if (kind == AnDraftSession.FormKind.DYNAMIC_SECTION) {
+            val resources = AnEditorModel.dynamicEditorResources.getValue(section)
+            val unavailable = resources.filter { dynamicText(activity, inventory, it) == null }.map { id -> try { activity.getString(id) } catch (_: Exception) { id.toString() } }
+            text(activity, content, if (section == "Channels") "Category IDs take precedence over names. Existing user-controlled importance, sound and vibration cannot be silently overridden. Delete and modify actions remain native-owned." else "The manual tile number overrides the selector. Label, subtitle, icon, state and command are original values; no tile is activated, added or clicked here.")
+            if (unavailable.isNotEmpty()) text(activity, content, "Native-only or unavailable: ${unavailable.joinToString()}. Use original controls.")
+        }
+        val status = text(activity, content, "")
+        val inputs = fields.mapIndexed { i, e ->
+            if (kind == AnDraftSession.FormKind.INDEXED_ACTIONS && AnEditorModel.indexedActionFields.indexOf(e.key) % 3 == 0)
+                text(activity, content, "Button ${AnEditorModel.indexedActionFields.indexOf(e.key) / 3 + 1}", true)
+            val label = text(activity, content, e.label, true)
+            val input = EditText(themed(activity)).apply {
+                setText(recovered?.rows?.singleOrNull()?.getOrNull(i) ?: effective[e.key].orEmpty()); filters = arrayOf(InputFilter.LengthFilter(AnEditorModel.MAX_TEXT))
+                isEnabled = e.preference.isEnabled && e.preference.isSelectable; content.addView(this)
+            }
+            labelInput(label, input)
+            val warning = text(activity, content, "")
+            Triple(e, input, warning)
+        }
+        val missing = roster.filter { key -> fields.none { it.key == key } }
+        if (missing.isNotEmpty()) text(activity, content, "Unavailable exact keys: ${missing.joinToString()}. Use original editor.")
+        fun refresh() {
+            val row = inputs.map { it.second.text.toString() }
+            inputs.forEach { (e,input,warning) -> warning.text = AnEditorModel.warnings(e.key,input.text.toString()).joinToString("; ") }
+            if (preview != null) {
+                val raw = inputs.associate { (e,input,_) -> e.key to input.text.toString() }
+                val sample = android.text.SpannableStringBuilder()
+                val lines = listOf("Collapsed title" to "config_notification_title", "Collapsed body" to "config_notification_text", "Expanded title" to "TitleExpanded", "Expanded body" to "TextExpanded", "Subtext" to "config_notification_subtext")
+                for ((label,key) in lines) {
+                    val value = raw[key] ?: continue
+                    sample.append(label).append(": ")
+                    val display = if (htmlEnabled) AnAuthoringTools.html(value)?.let { Html.fromHtml(it.markup, Html.FROM_HTML_MODE_LEGACY) } ?: value else value
+                    sample.append(display).append("\n")
+                }
+                preview.text = sample
+            }
+            if (row == fields.map { effective[it.key].orEmpty() }) drafts.discardForm(kind)
+            else if (!drafts.keepForm(AnDraftSession.FormDraft(kind, bound, effective, listOf(row), fields.size, scope = section))) status.text = "Unfinished form exceeds draft bounds."
+        }
+        inputs.forEach { (_,input,_) -> input.addTextChangedListener(watcher { refresh() }) }; refresh()
+        val dialog = builder(activity).setTitle(if (notify) "Notify · $section" else if (kind == AnDraftSession.FormKind.FILTER_SECTION) "$section · visual criteria and fields" else section).setView(scroll(activity, content))
+            .setNegativeButton("Discard") { _,_ -> drafts.discardForm(kind); refreshed() }.setPositiveButton("Stage section fields", null).create()
+        preserveOnBack(dialog, refreshed); dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val live = currentText(activity)
+            val liveEntries = entries(activity.preferenceScreen ?: return@setOnClickListener)
+            val changes = inputs.mapNotNull { (e,input,_) -> input.text.toString().takeIf { it != effective[e.key].orEmpty() }?.let { e to it } }
+            val stable = liveDraftOwner(activity, drafts) && unchangedEffective(drafts, effective, baseline) &&
+                (kind != AnDraftSession.FormKind.DYNAMIC_SECTION || AnEditorModel.dynamicEditorResources.getValue(section).mapNotNull { id -> dynamicText(activity, liveEntries.orEmpty(), id)?.key }.distinct() == roster) &&
+                fields.all { e -> live.containsKey(e.key) && live[e.key] == bound[e.key] && liveEntries?.singleOrNull { it.key == e.key }?.preference === e.preference }
+            if (stable && stageBound(activity, drafts, baseline, changes)) { drafts.discardForm(kind); dialog.dismiss(); refreshed() }
+            else status.text = "Original fields changed or draft limit reached; no changes staged."
+        }
+    }
+    /** Draft original appearance fields only. No asset I/O, no notification post, no native setter. */
+    private fun tableStyleDesigner(activity: PreferenceActivity, inventory: List<Entry>, drafts: AnDraftSession, refreshed: () -> Unit) {
+        val kind = AnDraftSession.FormKind.TABLE_STYLE
+        if (drafts.importDraft() != null || drafts.linkedPlan() != null || drafts.scratch() != null || drafts.form()?.kind?.let { it != kind } == true)
+            return message(activity, "Complete or discard the other unfinished draft first.")
+        val fields = AnAuthoringTools.tableStyleFields.mapNotNull { spec -> dynamicText(activity, inventory, spec.id)?.let { spec to it } }
+        if (fields.isEmpty()) return message(activity, "Original Table appearance fields unavailable; use original editor.")
+        val baseline = currentText(activity)
+        val existing = drafts.snapshot().associateBy { it.key }
+        if (fields.map { it.second.key }.toSet().size != fields.size || fields.any { (_, e) -> !baseline.containsKey(e.key) ||
+                existing[e.key]?.let { drafts.state(it, baseline) != AnDraftSession.State.PENDING } == true })
+            return message(activity, "Original appearance fields changed or are ambiguous; review existing drafts.")
+        val bound = fields.associate { (_, e) -> e.key to baseline[e.key] }
+        val effective = fields.associate { (_, e) -> e.key to (existing[e.key]?.draft ?: baseline[e.key]) }
+        if ((bound.values + effective.values).any { (it?.length ?: 0) > AnEditorModel.MAX_TEXT }) return message(activity, "Appearance values exceed editor limits; use original fields.")
+        val recovered = drafts.form()
+        if (recovered != null && !recovered.matches(kind, bound, effective)) return message(activity, "Original or staged appearance fields changed; discard the unfinished form before editing.")
+        val content = column(activity)
+        text(activity, content, "Table appearance · simulated sample", true)
+        text(activity, content, "Original row and column settings stay in native order, including Rows As Columns and native alignment selection. Asset references are not opened. Native settings and previews may differ.")
+        val sample = text(activity, content, "Sample cell · Aa", true)
+        val defaultText = sample.currentTextColor
+        val notes = text(activity, content, "")
+        val inputs = fields.mapIndexed { i, (spec, e) ->
+            val label = text(activity, content, e.label, true)
+            val input = EditText(themed(activity)).apply {
+                setText(recovered?.rows?.singleOrNull()?.getOrNull(i) ?: effective[e.key].orEmpty())
+                filters = arrayOf(InputFilter.LengthFilter(AnEditorModel.MAX_TEXT)); isEnabled = e.preference.isEnabled && e.preference.isSelectable; content.addView(this)
+            }
+            labelInput(label, input)
+            val hint = text(activity, content, "")
+            Triple(spec, input, hint)
+        }
+        val missing = AnAuthoringTools.tableStyleFields.filter { spec -> fields.none { it.first == spec } }
+        if (missing.isNotEmpty()) text(activity, content, "Native-only or unavailable controls: " + missing.joinToString { spec -> try { activity.getString(spec.id) } catch (_: Exception) { spec.id.toString() } } + ". Use original editor; no defaults are invented.")
+        fun refresh() {
+            val raw = inputs.associate { (spec, input, _) -> spec.id to input.text.toString() }
+            inputs.forEach { (spec, input, hint) -> hint.text = AnAuthoringTools.styleWarnings(spec.kind, input.text.toString()) }
+            sample.setBackgroundColor(AnAuthoringTools.styleRgb(raw[2131755839].orEmpty()) ?: 0)
+            sample.setTextColor(AnAuthoringTools.styleRgb(raw[2131755943].orEmpty()) ?: defaultText)
+            sample.textSize = AnAuthoringTools.styleSampleSize(raw[2131755944].orEmpty()) ?: 19f
+            val row = inputs.map { it.second.text.toString() }
+            if (row == fields.map { effective[it.second.key].orEmpty() }) drafts.discardForm(kind)
+            else if (!drafts.keepForm(AnDraftSession.FormDraft(kind, bound, effective, listOf(row), fields.size))) notes.text = "Unfinished form exceeds draft bounds."
+        }
+        inputs.forEach { (_, input, _) -> input.addTextChangedListener(watcher { refresh() }) }
+        refresh()
+        val dialog = builder(activity).setTitle("Table layout, colors and assets").setView(scroll(activity, content))
+            .setNegativeButton("Discard") { _, _ -> drafts.discardForm(kind); refreshed() }.setPositiveButton("Stage appearance fields", null).create()
+        preserveOnBack(dialog, refreshed); dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val live = currentText(activity)
+            val liveEntries = entries(activity.preferenceScreen ?: return@setOnClickListener)
+            val changes = fields.mapIndexedNotNull { i, (_, e) -> inputs[i].second.text.toString().takeIf { it != effective[e.key].orEmpty() }?.let { e to it } }
+            val stable = liveDraftOwner(activity, drafts) && unchangedEffective(drafts, effective, baseline) && fields.all { (_, e) -> live.containsKey(e.key) && live[e.key] == bound[e.key] && liveEntries?.singleOrNull { it.key == e.key }?.preference === e.preference }
+            if (stable && stageBound(activity, drafts, baseline, changes)) { drafts.discardForm(kind); dialog.dismiss(); refreshed() }
+            else notes.text = "Original appearance fields changed or draft limit reached; no changes staged."
+        }
+    }
+    private fun dynamicText(activity: PreferenceActivity, inventory: List<Entry>, id: Int): Entry? {
+        return dynamicEntry(activity, inventory, id)?.takeIf { it.preference.javaClass == EditTextPreference::class.java }
+    }
+    private fun dynamicEntry(activity: PreferenceActivity, inventory: List<Entry>, id: Int): Entry? {
+        val title = try { activity.getString(id) } catch (_: Exception) { return null }
+        val entry = inventory.singleOrNull { it.preference.title?.toString() == title } ?: return null
+        return entry.takeIf { it.key.isNotBlank() && inventory.count { candidate -> candidate.key == it.key } == 1 }
+    }
+    private fun liveDraftOwner(activity: PreferenceActivity, drafts: AnDraftSession) =
+        !activity.isFinishing && !activity.isDestroyed && !AnDraftLifecycle.isNativeEditorRetired(activity) && AnDraftLifecycle.existing(activity) === drafts
+    private fun unchangedEffective(drafts: AnDraftSession, effective: Map<String, String?>, baseline: Map<String, String?>): Boolean {
+        val pending = drafts.snapshot().associateBy { it.key }
+        return effective.all { (key, raw) -> (pending[key]?.draft ?: baseline[key]) == raw }
+    }
+    private fun stageBound(activity: PreferenceActivity, drafts: AnDraftSession, baseline: Map<String, String?>, changes: List<Pair<Entry, String>>): Boolean {
+        if (!liveDraftOwner(activity, drafts)) return false
+        val live = currentText(activity)
+        val inventory = entries(activity.preferenceScreen ?: return false) ?: return false
+        if (changes.any { (e, _) -> !baseline.containsKey(e.key) || !live.containsKey(e.key) || baseline[e.key] != live[e.key] ||
+                inventory.singleOrNull { it.key == e.key }?.preference !== e.preference || !e.preference.isEnabled || !e.preference.isSelectable }) return false
+        return drafts.stageAll(changes.map { (e, raw) -> AnEditorModel.Change(e.key, baseline[e.key], raw) })
+    }
+    /** The Manual Tile Number field overrides the native selector. No tile service is started or added. */
+    private fun tileSelector(activity: PreferenceActivity, inventory: List<Entry>, drafts: AnDraftSession, health: AnHealth, refresh: () -> Unit) {
+        if (drafts.importDraft() != null || drafts.linkedPlan() != null || drafts.scratch() != null || drafts.form() != null)
+            return message(activity, "Resolve unfinished or linked drafts before selecting a tile.")
+        val field = dynamicText(activity, inventory, 2131755952) ?: return message(activity, "Native manual tile field unavailable; use original selector.")
+        val baseline = currentText(activity)
+        val content = column(activity)
+        text(activity, content, "Choose an original service number. This stages the Manual Tile Number override only; label, icon, command, state and other settings remain unchanged. Confirm natively before Save. No tile activation is triggered.")
+        val snap = health.snapshot()
+        val error = text(activity, content, "")
+        lateinit var dialog: AlertDialog
+        for (n in 1..40) {
+            val tile = snap.tiles[n-1]
+            val observed = if (tile?.listening != true) "not listening / unknown" else when (tile.state) { 0 -> "unavailable"; 1 -> "inactive"; 2 -> "active"; else -> "unknown" }
+            button(activity, content, "Tile $n · $observed") {
+                if (drafts.form() == null && drafts.scratch() == null && drafts.importDraft() == null && stageBound(activity, drafts, baseline, listOf(field to n.toString()))) { dialog.dismiss(); refresh() }
+                else error.text = "Field changed or is unavailable; no draft staged."
+            }
+        }
+        dialog = builder(activity).setTitle("Manual Tile Number").setView(scroll(activity, content)).setPositiveButton("Close", null).create(); dialog.show()
+    }
+    /** Local rule authoring: only exact verified fields, advisory overlap, never apply a block or snooze. */
+    private fun ruleDesigner(activity: PreferenceActivity, family: String, inventory: List<Entry>, drafts: AnDraftSession, refresh: () -> Unit) {
+        val kind = AnDraftSession.FormKind.RULE
+        if (drafts.importDraft() != null || drafts.linkedPlan() != null || drafts.scratch() != null || drafts.form()?.kind?.let { it != kind } == true)
+            return message(activity, "Continue or discard the other unfinished draft first.")
+        val fields = if (family == "Block") listOf(2131755842, 2131755850, 2131755848, 2131755844, 2131755845).mapNotNull { dynamicText(activity, inventory, it) }
+            else (listOfNotNull(dynamicText(activity, inventory, 2131755925)) + inventory.filter { it.key in setOf("App", "PackageName", "Title", "Text") && it.preference is EditTextPreference }).distinctBy { it.key }
+        if (fields.isEmpty()) return message(activity, "Native rule fields unavailable; use original editor.")
+        val baseline = currentText(activity)
+        val existing = drafts.snapshot().associateBy { it.key }
+        if (fields.any { !baseline.containsKey(it.key) || existing[it.key]?.let { d -> drafts.state(d, baseline) != AnDraftSession.State.PENDING } == true })
+            return message(activity, "Rule fields changed or are ambiguous; review drafts before editing.")
+        val bound = fields.associate { it.key to baseline[it.key] }
+        val effective = fields.associate { it.key to (existing[it.key]?.draft ?: baseline[it.key]) }
+        if (effective.values.any { (it?.length ?: 0) > AnEditorModel.MAX_TEXT } || bound.values.any { (it?.length ?: 0) > AnEditorModel.MAX_TEXT })
+            return message(activity, "Original rule values exceed enhanced editor limits; use native fields.")
+        val recovered = drafts.form()
+        if (recovered != null && !recovered.matches(kind, bound, effective))
+            return message(activity, "Original or staged rule fields changed; discard the unfinished form before editing.")
+        val content = column(activity)
+        text(activity, content, "$family scope · local draft only. Empty or variable fields may broaden scope. Original flags, duration, query and operation are managed by the native editor; no rule is applied here.")
+        val inputs = fields.mapIndexed { i, e ->
+            val label = text(activity, content, e.label, true)
+            val input = EditText(themed(activity)).apply { setText(recovered?.rows?.singleOrNull()?.getOrNull(i) ?: effective[e.key].orEmpty()); filters = arrayOf(InputFilter.LengthFilter(AnEditorModel.MAX_TEXT)); isEnabled = e.preference.isEnabled && e.preference.isSelectable; content.addView(this) }
+            labelInput(label, input)
+            e to input
+        }
+        val sample = EditText(themed(activity)).apply { hint = "Other rule: literal app name (optional)"; filters = arrayOf(InputFilter.LengthFilter(512)); content.addView(this) }
+        val report = text(activity, content, "")
+        inputs.forEach { (_, input) -> input.addTextChangedListener(watcher {
+            val row = inputs.map { it.second.text.toString() }
+            if (row == fields.map { effective[it.key].orEmpty() }) drafts.discardForm(kind)
+            else if (!drafts.keepForm(AnDraftSession.FormDraft(kind, bound, effective, listOf(row), fields.size)))
+                report.text = "Unfinished rule exceeds draft bounds."
+        }) }
+        button(activity, content, "Inspect possible overlap") {
+            val app = inputs.firstOrNull { it.first.preference === dynamicText(activity, inventory, 2131755842)?.preference || it.first.key == "App" }?.second?.text?.toString()
+            report.text = AnAuthoringTools.scopeOverlap(app, sample.text.toString()).description + " Native regex, inverted, priority, package and other conditions are not evaluated; this does not inspect saved rules."
+        }
+        val dialog = builder(activity).setTitle("$family rule draft").setView(scroll(activity, content)).setNegativeButton("Discard") { _, _ -> drafts.discardForm(kind); refresh() }.setPositiveButton("Stage rule fields", null).create()
+        preserveOnBack(dialog, refresh)
+        dialog.show(); dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val changes = inputs.filter { (e, input) -> input.text.toString() != (existing[e.key]?.draft ?: baseline[e.key].orEmpty()) }.map { (e,input) -> e to input.text.toString() }
+            val live = currentText(activity)
+            val liveEntries = entries(activity.preferenceScreen ?: return@setOnClickListener)
+            // An unchanged member of a composite rule is still part of its scope; do not stage against a stale scope.
+            val stable = liveDraftOwner(activity, drafts) && unchangedEffective(drafts, effective, baseline) && fields.all { live.containsKey(it.key) && live[it.key] == baseline[it.key] && liveEntries?.singleOrNull { e -> e.key == it.key }?.preference === it.preference }
+            if (stable && stageBound(activity, drafts, baseline, changes)) { drafts.discardForm(kind); dialog.dismiss(); refresh() }
+            else report.text = "Original rule fields changed or draft limit reached; no changes staged."
         }
     }
     private fun queryConfig(activity: PreferenceActivity): Pair<String, Boolean>? = try {
@@ -1196,8 +1665,10 @@ internal object AnEnhancedEditor {
         } catch (_: Exception) { null }
         text(activity, content, "Toast accessibility service: ${accessibility ?: "unknown"}. No toast text read; event count is a type observation only.")
         text(activity, content, "Effective channels · original app", true)
-        val requestedKey = if (AnEditorModel.family(activity.javaClass.name) == "Table") "tableChannelId" else "NotificationChannelId"
-        val requested = inventory.singleOrNull { it.key == requestedKey }?.preference?.let(::value)
+        val family = AnEditorModel.family(activity.javaClass.name)
+        val requestedKey = if (family == "Table") "tableChannelId" else "NotificationChannelId"
+        val requestedEntry = if (family == "Channels") dynamicText(activity, inventory, 2131755860) else inventory.singleOrNull { it.key == requestedKey }
+        val requested = requestedEntry?.preference?.let(::value)
         if (!requested.isNullOrEmpty()) {
             val importance = inventory.singleOrNull { it.key == "NotificationChannelImportance" }?.preference?.let(::value)
             val observed = if (AnEditorModel.unresolved(requested)) null else try { manager?.getNotificationChannel(requested) } catch (_: Exception) { null }
@@ -1206,7 +1677,7 @@ internal object AnEnhancedEditor {
         val channels = try { manager?.notificationChannels?.take(128).orEmpty() } catch (_: Exception) { emptyList() }
         if (channels.isEmpty()) text(activity, content, "No channels visible to this process, or unavailable.")
         for (channel in channels) {
-            button(activity, content, "${channel.name} · importance ${channel.importance} · badge ${channel.canShowBadge()}") {
+            button(activity, content, "${channel.name} · importance ${channel.importance} · sound ${channel.sound != null} · vibration ${channel.shouldVibrate()} · badge ${channel.canShowBadge()}") {
                 activity.startActivity(Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName).putExtra(Settings.EXTRA_CHANNEL_ID, channel.id))
             }
         }

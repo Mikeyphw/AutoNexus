@@ -59,7 +59,7 @@ class AnFoundationContract(unittest.TestCase):
     def test_notify_composer_exact_text_roster(self):
         original=json.loads((ROOT/'docs/AN_F0_APK_BASELINE.json').read_text())['default_configuration_preferences']['config_notify']['keys']
         expected={x['key'] for x in original if x['widget']=='EditTextPreference'}
-        model=(AN/'AnEditorModel.kt').read_text().split('val notifySections = linkedMapOf(',1)[1].split('/** Literal validation',1)[0]
+        model=(AN/'AnEditorModel.kt').read_text().split('val notifySections = linkedMapOf(',1)[1].split('    data class NativeControl',1)[0]
         groups=re.findall(r'"([^"]+)" to listOf\((.*?)\)',model,re.S)
         fields=[key for _,group in groups for key in re.findall(r'"([^"]+)"',group)]
         self.assertEqual(len(fields),78)
@@ -194,6 +194,22 @@ class AnFoundationContract(unittest.TestCase):
         self.assertIn('AN_HTML_COMPILE_ONLY_PASS; SIGNED_APK_AND_CALLBACKS_NOT_RUN',source)
         self.assertIn('AN_HTML_ACTUAL_HOOK_FIXTURE_PASS',source)
 
+    def test_specialized_resource_and_companion_boundaries(self):
+        baseline=json.loads((ROOT/'docs/AN_FULL_APK_BASELINE.json').read_text())
+        model=(AN/'AnEditorModel.kt').read_text()
+        resource_map=model.split('val dynamicEditorResources = mapOf(',1)[1].split('fun nativeWidgetClass',1)[0]
+        ids=re.findall(r'\b213175\d{4}\b',resource_map)
+        self.assertEqual(len(ids),13)
+        self.assertTrue(set(ids).issubset(baseline['resource_ids']))
+        ui=(AN/'AnEnhancedEditor.kt').read_text()
+        for guard in ('dynamicEntry(activity, inventory, spec.resourceId)', 'now.preference !== entry.preference', 'liveDraftOwner(activity, drafts)', 'unchangedEffective(drafts, effective, baseline)'):
+            self.assertIn(guard,ui)
+        panel=(AN/'AnPanel.kt').read_text()
+        self.assertIn('Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS',panel)
+        self.assertIn('Settings.ACTION_ACCESSIBILITY_SETTINGS',panel)
+        self.assertIn('authorization and connection not inferred',panel)
+        self.assertNotIn('setNotificationListenerAccessGranted',panel)
+
     def test_foundation_and_diagnostic_hook_roster(self):
         baseline=json.loads((ROOT/'docs/AN_FULL_APK_BASELINE.json').read_text())
         model=(AN/'AnEditorModel.kt').read_text()
@@ -205,8 +221,10 @@ class AnFoundationContract(unittest.TestCase):
         self.assertTrue(set(re.findall(r'method\(\w+, "(\w+)"', hooks)).issuperset({'finishWithTaskerIntent','doForPref','getTaskerIntentFromValues','cancelAndFinish','setResultOkAndFinish','onCreateOptionsMenu','onOptionsItemSelected','onActivityResult'}))
         for name in ('AnNativeTest','AnNativeTransaction'):
             self.assertFalse((AN/(name+'.kt')).exists());self.assertNotIn(name,hooks+ui)
-        for label in ('Native Notify test fixture','Native Table test fixture','Native transaction ownership / review','Table grid designer','Button / action rows'):
+        for label in ('Native Notify test fixture','Native Table test fixture','Native transaction ownership / review'):
             self.assertNotIn(label,ui)
+        for label in ('Table grid designer','Button / action rows','Compose ·','Rule scope / overlap preview','Select original tile','Table layout, colors and assets'):
+            self.assertIn(label,ui)
         for guard in ('method.invoke(entry.preference, entry.screen)','preference.editText.setText(draft)','drafts.linkedReadyForNativeSave(','AnDraftLifecycle.existing(activity)'):
             self.assertIn(guard,ui)
         self.assertNotIn('preference.text =',ui)
