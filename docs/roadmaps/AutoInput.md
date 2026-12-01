@@ -332,3 +332,7 @@ The **key-suppression** and **native-library** rows are newly explicit relative 
 ## Final implementation recommendation
 
 **Deliver AI-F0 for precise runtime evidence, then one complete AI-F1 feature-domain implementation containing the full AutoInput UI/UX redesign and reliable action/query/gesture execution layer, with controlled root opt-in. Add AI-F2 SystemUI adapters only when physically demonstrated to be necessary; finish with AI-F3 acceptance and release. All of this ships inside the ONE shared LSPosed module, never as a second AutoInput LSPosed APK.**
+
+## AI-F0 implementation and acceptance boundary
+
+The exact AutoInput static baseline and read-only diagnostic adapter are implemented in the shared module. See [AI-F0 implementation](../AUTOINPUT_IMPLEMENTATION.md) for the verified method/ABI inventory, runtime boundaries, executable fixtures and physical acceptance procedure. AI-F0 does not modify actions, original editor values, root input, native loading or SystemUI. Android and original Tasker round-trip acceptance are separate from the static/JVM qualification. AI-F1 remains the next full editor/reliability milestone; AI-F2 is evidence-gated.

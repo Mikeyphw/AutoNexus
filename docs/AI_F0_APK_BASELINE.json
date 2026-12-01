@@ -1,0 +1,1560 @@
+{
+  "apk_bytes": 5823894,
+  "apk_sha256": "4f33f46c2a8b4ff7b4e7c54a93b0ae63fdfcc09f5b1654b185e2f6d2e4295b05",
+  "certificate_sha256": "f98e7d194889fdf561efc63db3db22996d0411ec198e1406315602378454c226",
+  "dex_sha256": {
+    "classes.dex": "ab9ae28a3a559a0176abd5e8975709077dc2ab975f55d7a2c25af1bbd8d12e30",
+    "classes2.dex": "bbcfca352a9b5b179d307f7596617ac43c799d2afd376e332941716d335d9de2"
+  },
+  "editor_hierarchies": {
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigActionv2;": [
+      "Lcom/joaomgcd/autoinput/activity/ActivityConfigActionv2;",
+      "LA2/d;",
+      "Lcom/joaomgcd/common/tasker/dynamic/ActivityConfigDynamic;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigGestureEvent;": [
+      "Lcom/joaomgcd/autoinput/activity/ActivityConfigGestureEvent;",
+      "LA2/c;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigGestures;": [
+      "Lcom/joaomgcd/autoinput/activity/ActivityConfigGestures;",
+      "LA2/d;",
+      "Lcom/joaomgcd/common/tasker/dynamic/ActivityConfigDynamic;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigInputActionEvent;": [
+      "Lcom/joaomgcd/autoinput/activity/ActivityConfigInputActionEvent;",
+      "LA2/c;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigIssueCommand;": [
+      "Lcom/joaomgcd/autoinput/activity/ActivityConfigIssueCommand;",
+      "LA2/c;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigKeyEvent;": [
+      "Lcom/joaomgcd/autoinput/activity/ActivityConfigKeyEvent;",
+      "LA2/c;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigKeyguard;": [
+      "Lcom/joaomgcd/autoinput/activity/ActivityConfigKeyguard;",
+      "LA2/c;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigKeyguardAction;": [
+      "Lcom/joaomgcd/autoinput/activity/ActivityConfigKeyguardAction;",
+      "LA2/d;",
+      "Lcom/joaomgcd/common/tasker/dynamic/ActivityConfigDynamic;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigModes;": [
+      "Lcom/joaomgcd/autoinput/activity/ActivityConfigModes;",
+      "LA2/c;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigPerformAction;": [
+      "Lcom/joaomgcd/autoinput/activity/ActivityConfigPerformAction;",
+      "LA2/c;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigPerformGlobalAction;": [
+      "Lcom/joaomgcd/autoinput/activity/ActivityConfigPerformGlobalAction;",
+      "LA2/c;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigScreenCapture;": [
+      "Lcom/joaomgcd/autoinput/activity/ActivityConfigScreenCapture;",
+      "LA2/c;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigSettings;": [
+      "Lcom/joaomgcd/autoinput/activity/ActivityConfigSettings;",
+      "LA2/d;",
+      "Lcom/joaomgcd/common/tasker/dynamic/ActivityConfigDynamic;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigTurnOffScreen;": [
+      "Lcom/joaomgcd/autoinput/activity/ActivityConfigTurnOffScreen;",
+      "LA2/d;",
+      "Lcom/joaomgcd/common/tasker/dynamic/ActivityConfigDynamic;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigUIQuery;": [
+      "Lcom/joaomgcd/autoinput/activity/ActivityConfigUIQuery;",
+      "LA2/s;",
+      "LA2/c;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigUIState;": [
+      "Lcom/joaomgcd/autoinput/activity/ActivityConfigUIState;",
+      "Lcom/joaomgcd/autoinput/activity/ActivityConfigUIUpdateEvent;",
+      "LA2/s;",
+      "LA2/c;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigUIUpdateEvent;": [
+      "Lcom/joaomgcd/autoinput/activity/ActivityConfigUIUpdateEvent;",
+      "LA2/s;",
+      "LA2/c;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ],
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigUnlockScreen;": [
+      "Lcom/joaomgcd/autoinput/activity/ActivityConfigUnlockScreen;",
+      "LA2/c;",
+      "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;",
+      "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;",
+      "Landroid/preference/PreferenceActivity;"
+    ]
+  },
+  "limits": "Static exact APK and declared code-unit hashes; no installed library loading, Tasker bundle equality, UI effect, or device acceptance inferred.",
+  "manifest": [
+    {
+      "kind": "manifest",
+      "package": "com.joaomgcd.autoinput",
+      "versionCode": 104,
+      "versionName": "3.0.12"
+    },
+    {
+      "kind": "uses-sdk",
+      "minSdkVersion": 21,
+      "targetSdkVersion": 36
+    },
+    {
+      "kind": "application",
+      "name": "com.joaomgcd.autoinput.util.AutoInput"
+    },
+    {
+      "exported": true,
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityMain"
+    },
+    {
+      "exported": true,
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityScreenCapture"
+    },
+    {
+      "exported": true,
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityImportActionFromURL"
+    },
+    {
+      "exported": true,
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityConfigIssueCommand"
+    },
+    {
+      "exported": true,
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityConfigPerformAction"
+    },
+    {
+      "exported": true,
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityConfigActionv2"
+    },
+    {
+      "exported": true,
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityConfigSettings"
+    },
+    {
+      "exported": true,
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityConfigPerformGlobalAction"
+    },
+    {
+      "exported": true,
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityConfigUnlockScreen"
+    },
+    {
+      "exported": true,
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityConfigTurnOffScreen"
+    },
+    {
+      "exported": true,
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityConfigScreenCapture"
+    },
+    {
+      "exported": true,
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityConfigModes"
+    },
+    {
+      "exported": true,
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityConfigUIQuery"
+    },
+    {
+      "exported": true,
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityConfigGestures"
+    },
+    {
+      "exported": true,
+      "kind": "receiver",
+      "name": "com.joaomgcd.autoinput.broadcastreceiver.BroadcastReceiverRequestClickedNode",
+      "permission": "com.joaomgcd.permission.CHECK_JOAOMGCD_LICENSE"
+    },
+    {
+      "exported": true,
+      "kind": "receiver",
+      "name": "com.joaomgcd.autoinput.broadcastreceiver.BroadcastReceiverFire"
+    },
+    {
+      "exported": true,
+      "kind": "service",
+      "name": "com.joaomgcd.autoinput.broadcastreceiver.IntentServiceFire"
+    },
+    {
+      "exported": true,
+      "kind": "receiver",
+      "name": "com.joaomgcd.autoinput.broadcastreceiver.BroadcastReceiverQuery"
+    },
+    {
+      "exported": true,
+      "kind": "service",
+      "name": "com.joaomgcd.autoinput.broadcastreceiver.IntentServiceQuery"
+    },
+    {
+      "exported": true,
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityConfigKeyguardAction"
+    },
+    {
+      "exported": true,
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityConfigKeyEvent"
+    },
+    {
+      "exported": true,
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityConfigInputActionEvent"
+    },
+    {
+      "exported": true,
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityConfigUIUpdateEvent"
+    },
+    {
+      "exported": true,
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityConfigKeyguard"
+    },
+    {
+      "exported": true,
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityConfigUIState"
+    },
+    {
+      "exported": true,
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityConfigGestureEvent"
+    },
+    {
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityScreenOff"
+    },
+    {
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityInputs"
+    },
+    {
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityInputActions"
+    },
+    {
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityHandleFieldGrabber"
+    },
+    {
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityHandleScreenGrabber"
+    },
+    {
+      "exported": true,
+      "kind": "service",
+      "name": "com.joaomgcd.autoinput.service.ServiceAccessibilityV2",
+      "permission": "android.permission.BIND_ACCESSIBILITY_SERVICE"
+    },
+    {
+      "kind": "service",
+      "name": "com.joaomgcd.autoinput.service.ServiceScreenCapture"
+    },
+    {
+      "kind": "service",
+      "name": "com.joaomgcd.autoinput.service.ServiceTurnScreenOn"
+    },
+    {
+      "kind": "service",
+      "name": "com.joaomgcd.autoinput.service.ServiceReplayInput"
+    },
+    {
+      "kind": "service",
+      "name": "com.joaomgcd.autoinput.service.ServiceLongRunningTaskerActionAutoInput"
+    },
+    {
+      "kind": "service",
+      "name": "com.joaomgcd.autoinput.service.ServiceHandleFieldGrabber"
+    },
+    {
+      "kind": "service",
+      "name": "com.joaomgcd.autoinput.service.ServiceHandleScreenGrabber"
+    },
+    {
+      "kind": "service",
+      "name": "com.joaomgcd.autoinput.service.ServiceHandleInputGrabber"
+    },
+    {
+      "kind": "service",
+      "name": "com.joaomgcd.autoinput.service.ServiceDismissKeyguard"
+    },
+    {
+      "kind": "service",
+      "name": "com.joaomgcd.autoinput.util.ServiceForegroundMediaProjection"
+    },
+    {
+      "exported": true,
+      "kind": "receiver",
+      "name": "com.joaomgcd.autoinput.service.BroadcastReceiverBootCompleted"
+    },
+    {
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityKeyCodes"
+    },
+    {
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.activity.ActivityTurnScreenOff"
+    },
+    {
+      "kind": "activity",
+      "name": "com.joaomgcd.autoinput.util.ActivityForegroundMediaProjection"
+    }
+  ],
+  "methods": [
+    {
+      "code_sha256": "a1116b741ec0a2f767b82d035df3fd8a224ff2d8e81ec4e15e35345dbb24fa2b",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autoinput/intent/IntentPerformAction;->fire()Lcom/joaomgcd/common/tasker/ActionFireResult;"
+    },
+    {
+      "code_sha256": "1af6b4342258e62bdf3e7a47ae86169cc2c1a506a7e3601f727259bb6501d9c7",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autoinput/intent/IntentUIQuery;->fire()Lcom/joaomgcd/common/tasker/ActionFireResult;"
+    },
+    {
+      "code_sha256": "7a06213b1daece2b457e85330027601f107a635ea1e61707ce0f0c032f0d19b7",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autoinput/service/BroadcastReceiverBootCompleted;->onReceive(Landroid/content/Context;Landroid/content/Intent;)V"
+    },
+    {
+      "code_sha256": "100190b1f8ec9127489101b7bd81047dcbba6dc6dac140e28c816052a582d6f9",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autoinput/service/ServiceAccessibilityV2;->onAccessibilityEvent(Landroid/view/accessibility/AccessibilityEvent;)V"
+    },
+    {
+      "code_sha256": "ffed445bd33e7e29924a90bca88c2ce1f558e60a221c08b201ce576b21ec5583",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autoinput/service/ServiceAccessibilityV2;->onCreate()V"
+    },
+    {
+      "code_sha256": "d448f376ad6d07f51fa3bbe7a91bd6660a1f66b75abe3a9f681e13708e0a7f86",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autoinput/service/ServiceAccessibilityV2;->onDestroy()V"
+    },
+    {
+      "code_sha256": "a8b5453ea9f2fb8c31ed27bf105889ab5328380f70d0af8278cb175543f80520",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autoinput/service/ServiceAccessibilityV2;->onInterrupt()V"
+    },
+    {
+      "code_sha256": "3bf7c897449e386f8fbd0885fd37bcdedb254509cae81d1a8eb4df1032779b22",
+      "dex": "classes.dex",
+      "flags": 4,
+      "method": "Lcom/joaomgcd/autoinput/service/ServiceAccessibilityV2;->onServiceConnected()V"
+    },
+    {
+      "code_sha256": "52490f974fa5ff75230c92490bc1bf88435efd65ad86251958128a8b4e12bf9a",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autoinput/util/extensionsaccessibility/d0$a;->onCancelled(Landroid/accessibilityservice/GestureDescription;)V"
+    },
+    {
+      "code_sha256": "93e30674ec50332ebf5740c9a90376bc2646a7d303367c901063ddf9ee1a6b23",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/autoinput/util/extensionsaccessibility/d0$a;->onCompleted(Landroid/accessibilityservice/GestureDescription;)V"
+    },
+    {
+      "code_sha256": "269b2ef67c6d8ad56adb2f2c36e0c63cb1b6e83f082f3192687caabc0502dc19",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/tasker/BroadcastReceiverFire;->onReceive(Landroid/content/Context;Landroid/content/Intent;)V"
+    },
+    {
+      "code_sha256": "50b0e71c73bfad001ac01540f6dc3190d26a9e23c3ce4afd27c130fa5377e3a4",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/tasker/BroadcastReceiverQuery;->onReceive(Landroid/content/Context;Landroid/content/Intent;)V"
+    },
+    {
+      "code_sha256": "4148a7a5fc4e95d8616365a63465b21bc82365792f297d6b9632cb2f08628751",
+      "dex": "classes.dex",
+      "flags": 4,
+      "method": "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;->cancelAndFinish()V"
+    },
+    {
+      "code_sha256": "cc32b1a65270fa6af631073ccf83305f690ae019dc04d285552932f9ef100c44",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;->finishWithTaskerIntent()Z"
+    },
+    {
+      "code_sha256": "87d556ec52dc6473c74edd7d1e262a8c9079df68941725203734ee8188e533ce",
+      "dex": "classes.dex",
+      "flags": 4,
+      "method": "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;->getTaskerIntentFromValues()Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;"
+    },
+    {
+      "code_sha256": "8851b1875c1f7fdab0bf1acfd5577c3a1adc71de8d7822e9c05493d267b0e30c",
+      "dex": "classes.dex",
+      "flags": 2,
+      "method": "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;->setResultOkAndFinish(Lcom/joaomgcd/common/tasker/IntentTaskerPlugin;)V"
+    },
+    {
+      "code_sha256": "6d1f56432cad1019cdab2efbd91fbcda1b36237b36982407283ae08e1f16c7a3",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/tasker/dynamic/IntentTaskerActionPluginDynamic;->fire()Lcom/joaomgcd/common/tasker/ActionFireResult;"
+    },
+    {
+      "code_sha256": "b98acac6e5e99bd8e2db9bca2e39d3036a2221c477371e210153b0a51030de34",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Ls2/k$a$a;->onCancelled(Landroid/accessibilityservice/GestureDescription;)V"
+    },
+    {
+      "code_sha256": "a28e1b956d2a663440bed7230e78483c928fa281b40d6c3f24409b7e999317a6",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Ls2/k$a$a;->onCompleted(Landroid/accessibilityservice/GestureDescription;)V"
+    },
+    {
+      "code_sha256": "3671bffd11dffdebaaa8b95ac49d702c5040e27d8c42a2234f595f839ae85bcc",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Ls2/k$b$a;->onCancelled(Landroid/accessibilityservice/GestureDescription;)V"
+    },
+    {
+      "code_sha256": "0831821a9785624ecebe232552d56449e42d1dae96be71535918b7a0857650b7",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Ls2/k$b$a;->onCompleted(Landroid/accessibilityservice/GestureDescription;)V"
+    }
+  ],
+  "native_declarations": [
+    {
+      "code_present": false,
+      "dex": "classes.dex",
+      "flags": 266,
+      "kind": "native",
+      "method": "Lcom/joaomgcd/autoinput/activity/ActivityMain;->stringFromJNI()Ljava/lang/String;"
+    },
+    {
+      "code_present": false,
+      "dex": "classes2.dex",
+      "flags": 266,
+      "kind": "native",
+      "method": "Lnet/pocketmagic/android/eventinjector/Events;->OpenDev(I)I"
+    },
+    {
+      "code_present": false,
+      "dex": "classes2.dex",
+      "flags": 266,
+      "kind": "native",
+      "method": "Lnet/pocketmagic/android/eventinjector/Events;->RemoveDev(I)I"
+    },
+    {
+      "code_present": false,
+      "dex": "classes2.dex",
+      "flags": 266,
+      "kind": "native",
+      "method": "Lnet/pocketmagic/android/eventinjector/Events;->ScanFiles()I"
+    },
+    {
+      "code_present": false,
+      "dex": "classes2.dex",
+      "flags": 266,
+      "kind": "native",
+      "method": "Lnet/pocketmagic/android/eventinjector/Events;->getDevName(I)Ljava/lang/String;"
+    },
+    {
+      "code_present": false,
+      "dex": "classes2.dex",
+      "flags": 266,
+      "kind": "native",
+      "method": "Lnet/pocketmagic/android/eventinjector/Events;->getDevPath(I)Ljava/lang/String;"
+    },
+    {
+      "code_present": false,
+      "dex": "classes2.dex",
+      "flags": 266,
+      "kind": "native",
+      "method": "Lnet/pocketmagic/android/eventinjector/Events;->intSendEvents(I[I[I[I[I[J)I"
+    }
+  ],
+  "native_libraries": {
+    "arm64-v8a": {
+      "elf_class": 2,
+      "machine": 183,
+      "sha256": "3e9e96c7cced310453b6b88919b6732cdf5a820cef149e9b78a80dc1fc8b013f",
+      "size": 254616
+    },
+    "armeabi-v7a": {
+      "elf_class": 1,
+      "machine": 40,
+      "sha256": "a7b8364f1e6ed47704c2ec87a2a938c97d1ec166aab298ea38492315553173b1",
+      "size": 148760
+    },
+    "x86": {
+      "elf_class": 1,
+      "machine": 3,
+      "sha256": "833bd9504b7f0cc788e98e508e797df833fdce6922c0416814ac6c920ef0e7a8",
+      "size": 212376
+    },
+    "x86_64": {
+      "elf_class": 2,
+      "machine": 62,
+      "sha256": "2cc17be80649350b6ad2491fcebbecb6c42bebefcdebd366cd49d723add88ab6",
+      "size": 251024
+    }
+  },
+  "preference_xml": {
+    "res/00.xml": {
+      "keys": [
+        {
+          "depth": 2,
+          "key": "GestureType",
+          "key_resource": "0x7f100097",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 2,
+          "key": "Password",
+          "key_resource": "0x7f1000b3",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 2,
+          "key": "EnableDisableAccessibilityService",
+          "key_resource": "0x7f10008f",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 2,
+          "key": "config_InputFields",
+          "key_resource": "0x7f10009b",
+          "widget": "PreferenceCategory"
+        }
+      ],
+      "sha256": "ea717bdfb405f1d3be3295fd1537ace6288d3139df75845448bdbd87eccb6792"
+    },
+    "res/5s.xml": {
+      "keys": [
+        {
+          "depth": 2,
+          "key": "prefsMonitor",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "config_IssueCommandRecord",
+          "key_resource": "0x7f1000a0",
+          "widget": "Preference"
+        },
+        {
+          "depth": 3,
+          "key": "IssueCommandName",
+          "key_resource": "0x7f10009f",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "PlaybackSpeed",
+          "key_resource": "0x7f1000b6",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 2,
+          "key": "prefsMonitor",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "KeyCodePress",
+          "key_resource": "0x7f1000a4",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 2,
+          "key": "prefsMonitor",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "CaptureScreen",
+          "key_resource": "0x7f100084",
+          "widget": "EditTextPreference"
+        }
+      ],
+      "sha256": "12f64fae1d2b1b8fa5d432442494c8fe4e2ba21c57eee26be2514c0b8d9c6a9b"
+    },
+    "res/5y.xml": {
+      "keys": [
+        {
+          "depth": 2,
+          "key": "config_InputFields",
+          "key_resource": "0x7f10009b",
+          "widget": "PreferenceCategory"
+        }
+      ],
+      "sha256": "51f0fe756bd25cb0c714b6a4a5f572f770f85c0b48175312eb56f504de0018d4"
+    },
+    "res/8f.xml": {
+      "keys": [
+        {
+          "depth": 2,
+          "key": "prefsMonitor",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "ActionTypes",
+          "key_resource": "0x7f100080",
+          "widget": "MultiSelectListPreference"
+        },
+        {
+          "depth": 3,
+          "key": "ElementText",
+          "key_resource": "0x7f10008e",
+          "widget": "EditTextPreference"
+        }
+      ],
+      "sha256": "6da22a789f730c8fc679d9023fbd3eb95b1cff53659ecec9e3e3ec024e13b2ba"
+    },
+    "res/8i.xml": {
+      "keys": [
+        {
+          "depth": 2,
+          "key": "prefsMonitor",
+          "widget": "PreferenceCategory"
+        }
+      ],
+      "sha256": "815bae89840286547d5dfa88bfe905f364e202260c3008a7db77631f2766be74"
+    },
+    "res/DZ.xml": {
+      "keys": [
+        {
+          "depth": 2,
+          "key": "liteversioncateogry",
+          "key_resource": "0x7f100134",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "setings_get_full",
+          "key_resource": "0x7f100171",
+          "widget": "Preference"
+        },
+        {
+          "depth": 3,
+          "key": "setings_unlock_day",
+          "key_resource": "0x7f100177",
+          "widget": "Preference"
+        },
+        {
+          "depth": 3,
+          "key": "setings_start_trial",
+          "key_resource": "0x7f100176",
+          "widget": "Preference"
+        },
+        {
+          "depth": 2,
+          "key": "directversioncategory",
+          "key_resource": "0x7f1000eb",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "setings_direct_purchase_insert_key",
+          "key_resource": "0x7f10016e",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "setings_direct_purchase_release_key",
+          "key_resource": "0x7f10016f",
+          "widget": "Preference"
+        },
+        {
+          "depth": 2,
+          "key": "preferencesStandalone",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "preferencesUnlock",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 4,
+          "key": "automaticUnlockEnabled",
+          "widget": "SwitchPreference"
+        },
+        {
+          "depth": 4,
+          "key": "automaticUnlockLowerMargin",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "automaticUnlockTime",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "config_get_accessibility_not_enabled",
+          "key_resource": "0x7f1000d2",
+          "widget": "Preference"
+        },
+        {
+          "depth": 3,
+          "key": "setings_Accessibility_Foreground",
+          "key_resource": "0x7f10016c",
+          "widget": "SwitchPreference"
+        },
+        {
+          "depth": 3,
+          "key": "setings_Accessibility_Enable_When_Needed",
+          "key_resource": "0x7f10016b",
+          "widget": "SwitchPreference"
+        },
+        {
+          "depth": 2,
+          "key": "preferences",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "config_input_actions",
+          "key_resource": "0x7f1000d4",
+          "widget": "Preference"
+        },
+        {
+          "depth": 3,
+          "key": "config_key_intercept_enabled",
+          "key_resource": "0x7f1000d7",
+          "widget": "SwitchPreference"
+        },
+        {
+          "depth": 3,
+          "key": "shouldMonitorKeyguard",
+          "widget": "SwitchPreference"
+        },
+        {
+          "depth": 2,
+          "key": "config_root_settings",
+          "key_resource": "0x7f1000db",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 3,
+          "key": "inputdevices",
+          "key_resource": "0x7f1000d5",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 2,
+          "key": "preferences",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "preferences",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 4,
+          "key": "setings_open_getting_started",
+          "key_resource": "0x7f100173",
+          "widget": "Preference"
+        },
+        {
+          "depth": 4,
+          "key": "setings_open_faq",
+          "key_resource": "0x7f100172",
+          "widget": "Preference"
+        },
+        {
+          "depth": 4,
+          "key": "setings_open_google_plus_community",
+          "key_resource": "0x7f100174",
+          "widget": "Preference"
+        },
+        {
+          "depth": 4,
+          "key": "setings_example_projects_tutorials",
+          "key_resource": "0x7f100170",
+          "widget": "Preference"
+        },
+        {
+          "depth": 4,
+          "key": "settings_ads_consent",
+          "key_resource": "0x7f100179",
+          "widget": "Preference"
+        },
+        {
+          "depth": 4,
+          "key": "prefabout",
+          "widget": "Preference"
+        },
+        {
+          "depth": 3,
+          "key": "preferences",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 4,
+          "key": "logs",
+          "key_resource": "0x7f1000d8",
+          "widget": "Preference"
+        },
+        {
+          "depth": 4,
+          "key": "config_system_logs",
+          "key_resource": "0x7f1000dc",
+          "widget": "SwitchPreference"
+        },
+        {
+          "depth": 4,
+          "key": "config_notify_action_errors",
+          "key_resource": "0x7f1000d9",
+          "widget": "SwitchPreference"
+        },
+        {
+          "depth": 5,
+          "key": "config_google_analytics_enable",
+          "key_resource": "0x7f1000d3",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "config_action_retrier_retry_times",
+          "key_resource": "0x7f1000ce",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "config_protection_password",
+          "key_resource": "0x7f1000da",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "setings_open_tasker",
+          "key_resource": "0x7f100175",
+          "widget": "Preference"
+        }
+      ],
+      "sha256": "bb4d4e4f039175d41058f4b66d474580a5a2ae771a67d55f9440af04f4bebd75"
+    },
+    "res/Dk.xml": {
+      "keys": [
+        {
+          "depth": 2,
+          "key": "prefsMonitor",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "config_UIUpdateCapture",
+          "key_resource": "0x7f1000c5",
+          "widget": "Preference"
+        },
+        {
+          "depth": 3,
+          "key": "UIUpdateFields",
+          "key_resource": "0x7f1000c6",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "AppPackage",
+          "key_resource": "0x7f100081",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "OnlyVisible",
+          "key_resource": "0x7f1000b1",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "OnlyClickable",
+          "key_resource": "0x7f1000b0",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 2,
+          "key": "prefsMonitor",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "UIUpdateText",
+          "key_resource": "0x7f1000c7",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "Regex",
+          "key_resource": "0x7f1000b8",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 2,
+          "key": "prefsMonitor",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "Password",
+          "key_resource": "0x7f1000b3",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "prefsMonitor",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 4,
+          "key": "IsFirstAction",
+          "key_resource": "0x7f10009d",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "EnableDisableAccessibilityService",
+          "key_resource": "0x7f10008f",
+          "widget": "ListPreference"
+        }
+      ],
+      "sha256": "01ae1dd6c94613e5556462df1e09b859c3f43844700d76b85e4c0e03246c3f89"
+    },
+    "res/GI.xml": {
+      "keys": [
+        {
+          "depth": 2,
+          "key": "prefsMonitor",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "KeyguardEvents",
+          "key_resource": "0x7f1000a5",
+          "widget": "MultiSelectListPreference"
+        }
+      ],
+      "sha256": "4b27e22c7e585317779f1d4c4315d97762cffca99114d2d826b1eafc3bbbc45c"
+    },
+    "res/JH.xml": {
+      "keys": [
+        {
+          "depth": 2,
+          "key": "CaptureMode",
+          "key_resource": "0x7f100083",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 2,
+          "key": "prefsMonitor",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "CatpureScreenshot",
+          "key_resource": "0x7f100086",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "Crop",
+          "key_resource": "0x7f10008c",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "PixelColor",
+          "key_resource": "0x7f1000b5",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "Palette",
+          "key_resource": "0x7f1000b2",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "CompareTo",
+          "key_resource": "0x7f10008b",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 2,
+          "key": "prefsMonitor",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "File",
+          "key_resource": "0x7f100095",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "CatpureAudio",
+          "key_resource": "0x7f100085",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "Resolution",
+          "key_resource": "0x7f1000bb",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 3,
+          "key": "Duration",
+          "key_resource": "0x7f10008d",
+          "widget": "EditTextPreference"
+        }
+      ],
+      "sha256": "baa98ce2daee741f0fab8eb8fffb964b22c07e397b6f104294441441ce8b91a2"
+    },
+    "res/PI.xml": {
+      "keys": [
+        {
+          "depth": 2,
+          "key": "prefsMonitor",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "Gesture",
+          "key_resource": "0x7f100096",
+          "widget": "MultiSelectListPreference"
+        }
+      ],
+      "sha256": "4c13897d07afd02da5623a809cb3ea29a0b8ed70f956ef4084a3b6addfb8e84c"
+    },
+    "res/Ph.xml": {
+      "keys": [
+        {
+          "depth": 2,
+          "key": "config_UIUpdateCapture",
+          "key_resource": "0x7f1000c5",
+          "widget": "Preference"
+        },
+        {
+          "depth": 2,
+          "key": "prefsMonitor",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "UIUpdateApps",
+          "key_resource": "0x7f1000c4",
+          "widget": "MultiSelectListPreference"
+        },
+        {
+          "depth": 3,
+          "key": "UIUpdateText",
+          "key_resource": "0x7f1000c7",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "OnlyVisible",
+          "key_resource": "0x7f1000b1",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "OnlyClickable",
+          "key_resource": "0x7f1000b0",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "UIUpdateFields",
+          "key_resource": "0x7f1000c6",
+          "widget": "EditTextPreference"
+        }
+      ],
+      "sha256": "c33b5326a38e0e00b1cc987a9580928adbe830348099b69213916595406db38f"
+    },
+    "res/Wd.xml": {
+      "keys": [
+        {
+          "depth": 2,
+          "key": "prefsMonitor",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "RecentFieldIds",
+          "key_resource": "0x7f1000b7",
+          "widget": "Preference"
+        },
+        {
+          "depth": 2,
+          "key": "prefsMonitor",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "ActionType",
+          "key_resource": "0x7f10007f",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 3,
+          "key": "FieldSelectionType",
+          "key_resource": "0x7f100092",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 3,
+          "key": "ActionId",
+          "key_resource": "0x7f10007d",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "TextToWrite",
+          "key_resource": "0x7f1000bf",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "NearbyText",
+          "key_resource": "0x7f1000ac",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 2,
+          "key": "prefsMonitor",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "StoredAction",
+          "key_resource": "0x7f1000be",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 2,
+          "key": "prefsMonitor",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "prefsMonitor",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 4,
+          "key": "Password",
+          "key_resource": "0x7f1000b3",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 4,
+          "key": "IsTaskerAction",
+          "key_resource": "0x7f10009e",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "IsFirstAction",
+          "key_resource": "0x7f10009d",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 4,
+          "key": "EnableDisableAccessibilityService",
+          "key_resource": "0x7f10008f",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 4,
+          "key": "prefsMonitor",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 5,
+          "key": "RepeatTimes",
+          "key_resource": "0x7f1000ba",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 5,
+          "key": "RepeatInterval",
+          "key_resource": "0x7f1000b9",
+          "widget": "EditTextPreference"
+        }
+      ],
+      "sha256": "389f7d33c21177fe48760e183648148dd6c6baf79dba74995c36d2e683ef8dc0"
+    },
+    "res/X5.xml": {
+      "keys": [
+        {
+          "depth": 2,
+          "key": "prefsMonitor",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "GlobalAction",
+          "key_resource": "0x7f100099",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 3,
+          "key": "Password",
+          "key_resource": "0x7f1000b3",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "EnableDisableAccessibilityService",
+          "key_resource": "0x7f10008f",
+          "widget": "ListPreference"
+        }
+      ],
+      "sha256": "02620be96c27c8d2e33b5d431792fac3c6f32fef62096bce315b678a593aa017"
+    },
+    "res/bH.xml": {
+      "keys": [
+        {
+          "depth": 2,
+          "key": "prefsMonitor",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "MacroId",
+          "key_resource": "0x7f1000a9",
+          "widget": "ListPreference"
+        }
+      ],
+      "sha256": "ab5b93a542eadec1c5ab201e81861da1404ce26869f87006cd2c028f9cce8b8d"
+    },
+    "res/d3.xml": {
+      "keys": [
+        {
+          "depth": 2,
+          "key": "prefs",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "Command",
+          "key_resource": "0x7f100087",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "CommandCaseInsensitive",
+          "key_resource": "0x7f100088",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "CommandExact",
+          "key_resource": "0x7f100089",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "CommandRegex",
+          "key_resource": "0x7f10008a",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "VariableNames",
+          "key_resource": "0x7f1000cc",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "VariableArray",
+          "key_resource": "0x7f1000cb",
+          "widget": "CheckBoxPreference"
+        }
+      ],
+      "sha256": "4b4eff14fdc40a3c87582c58466ac968d06a4564f9f2721d655a6353c8ebc6d3"
+    },
+    "res/ir.xml": {
+      "keys": [
+        {
+          "depth": 2,
+          "key": "prefsMonitor",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "StartStop",
+          "key_resource": "0x7f1000bc",
+          "widget": "CheckBoxPreference"
+        }
+      ],
+      "sha256": "5ec2db4dd71c497cb63f7ac36ae728ff2ccb8e9af46a492d8e1ea40824f941bd"
+    },
+    "res/mE.xml": {
+      "keys": [
+        {
+          "depth": 2,
+          "key": "continuous",
+          "key_resource": "0x7f1000cf",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 2,
+          "key": "preferences",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "PersistentNotification",
+          "key_resource": "0x7f1000b4",
+          "widget": "CheckBoxPreference"
+        },
+        {
+          "depth": 3,
+          "key": "NotificationTitle",
+          "key_resource": "0x7f1000af",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "NotificationText",
+          "key_resource": "0x7f1000ae",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "NotificationIcon",
+          "key_resource": "0x7f1000ad",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "LedColor",
+          "key_resource": "0x7f1000a6",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 3,
+          "key": "LedOn",
+          "key_resource": "0x7f1000a8",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "LedOff",
+          "key_resource": "0x7f1000a7",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 2,
+          "key": "preferences",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "preferences",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 4,
+          "key": "UseWakelock",
+          "key_resource": "0x7f1000c9",
+          "widget": "CheckBoxPreference"
+        }
+      ],
+      "sha256": "f3940f8348d32aabebd1cabd0ce0c7d578b8e11c87ad4392c93ce5a4147aaf95"
+    },
+    "res/mR.xml": {
+      "keys": [
+        {
+          "depth": 2,
+          "key": "prefsMonitor",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "KeyCode",
+          "key_resource": "0x7f1000a3",
+          "widget": "MultiSelectListPreference"
+        },
+        {
+          "depth": 3,
+          "key": "KeyAction",
+          "key_resource": "0x7f1000a2",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 3,
+          "key": "ManualKeyCode",
+          "key_resource": "0x7f1000aa",
+          "widget": "EditTextPreference"
+        }
+      ],
+      "sha256": "192acc47467c10f1861d2bc861be73e6a3e395ade3544665432622e3fe555c42"
+    },
+    "res/qk.xml": {
+      "keys": [
+        {
+          "depth": 2,
+          "key": "prefsMonitor",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 3,
+          "key": "EnableGestureMode",
+          "key_resource": "0x7f100090",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 3,
+          "key": "EnableKeySurpressMode",
+          "key_resource": "0x7f100091",
+          "widget": "ListPreference"
+        },
+        {
+          "depth": 3,
+          "key": "KeyCode",
+          "key_resource": "0x7f1000a3",
+          "widget": "MultiSelectListPreference"
+        },
+        {
+          "depth": 3,
+          "key": "ManualKeyCodes",
+          "key_resource": "0x7f1000ab",
+          "widget": "EditTextPreference"
+        }
+      ],
+      "sha256": "b346c2f4afa685b0b305f2df77f01989bb9322ba38cb0a21acfa46c94777005f"
+    },
+    "res/w4.xml": {
+      "keys": [
+        {
+          "depth": 2,
+          "key": "config_InputFields",
+          "key_resource": "0x7f10009b",
+          "widget": "PreferenceCategory"
+        },
+        {
+          "depth": 2,
+          "key": "config_InputFields",
+          "key_resource": "0x7f10009b",
+          "widget": "PreferenceScreen"
+        },
+        {
+          "depth": 3,
+          "key": "Password",
+          "key_resource": "0x7f1000b3",
+          "widget": "EditTextPreference"
+        },
+        {
+          "depth": 3,
+          "key": "EnableDisableAccessibilityService",
+          "key_resource": "0x7f10008f",
+          "widget": "ListPreference"
+        }
+      ],
+      "sha256": "633c48f05fab70bf31f0102905ac7fe3fc0bd44e3ef27a4c16c2ae9675a08338"
+    }
+  },
+  "result_fields": [
+    {
+      "dex": "classes.dex",
+      "flags": 1,
+      "kind": "field",
+      "name": "cancelled",
+      "owner": "Lcom/joaomgcd/common/tasker/ActionFireResult;",
+      "type": "Z"
+    },
+    {
+      "dex": "classes.dex",
+      "flags": 1,
+      "kind": "field",
+      "name": "success",
+      "owner": "Lcom/joaomgcd/common/tasker/ActionFireResult;",
+      "type": "Z"
+    }
+  ],
+  "schema": "autonexus.ai-f0.apk-baseline.v1"
+}

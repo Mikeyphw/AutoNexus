@@ -56,6 +56,7 @@ import io.github.mikeyphw.autonexus.settings.DomainSettingsStore
 import kotlinx.coroutines.launch
 import io.github.mikeyphw.autonexus.termuxtasker.TermuxTaskerPanel
 import io.github.mikeyphw.autonexus.autonotification.AnPanel
+import io.github.mikeyphw.autonexus.autoinput.AiPanel
 
 /** A dashboard for explicit future intent and read-only checks, not a hook switch. */
 class MainActivity : ComponentActivity() {
@@ -189,6 +190,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     }
+                    AiPanel()
                     ValidationSteps()
                 } else if (selectedTab == 3) {
                     AnPanel()
