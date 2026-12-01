@@ -1,6 +1,8 @@
 package io.github.mikeyphw.autonexus.autonotification
 
 import android.content.Context
+import android.content.Intent
+import android.provider.Settings
 import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -34,6 +36,7 @@ fun AnPanel() {
     var importStatus by remember { mutableStateOf("No trace imported. Runtime formatting and listener state UNKNOWN.") }
     var restore by remember { mutableStateOf<Boolean?>(null) }
     var editor by remember { mutableStateOf<Boolean?>(null) }
+    var navigationStatus by remember { mutableStateOf("") }
     var editorStatus by remember { mutableStateOf("Checking local editor policy…") }
     var restoreStatus by remember { mutableStateOf("Checking local policy…") }
     LaunchedEffect(Unit) {
@@ -83,7 +86,7 @@ fun AnPanel() {
                     busy = false
                 }
             }) { Text("Verify installed AutoNotification") }
-            Text("Enhanced original editors · Foundation", style = MaterialTheme.typography.titleMedium)
+            Text("Enhanced original editors · Specialized tools", style = MaterialTheme.typography.titleMedium)
             Text(editorStatus)
             Switch(checked = editor == true, enabled = editor != null && !busy, onCheckedChange = { enabled ->
                 busy = true
@@ -97,6 +100,28 @@ fun AnPanel() {
                 }
             })
             Text("Independent of HTML restoration. After enabling, open an original Tasker configuration and choose AutoNexus · Enhanced editor. Original fields, drafts, presets and native result verification. No automatic restart, action execution or notification data export.")
+            Text("Original Tasker action editors", style = MaterialTheme.typography.titleMedium)
+            for ((label, detail) in listOf(
+                "Notify / HTML" to "Grouped content, appearance, behavior and conversation fields; bounded simulated previews.",
+                "Intercept / Query / Actions" to "Visual criteria and original selectors, with observed native diagnostics separate from sample estimates.",
+                "Buttons / Tables" to "Indexed actions, array editing and linked grid drafts; preserve original separators and callbacks.",
+                "Channels / Rules" to "Original selectors, requested versus observed channel state, and rule scope preview.",
+                "Tiles / Toast" to "Original tile number and command fields, observed listening state, and accessibility criteria.")) {
+                Text(label, style = MaterialTheme.typography.titleSmall)
+                Text(detail, style = MaterialTheme.typography.bodySmall)
+            }
+            Text("Open the relevant original Tasker action to access its editor. The companion does not create or save Tasker actions. Native state is unknown until observed in the original process.")
+            for ((label, action) in listOf(
+                "Notification listener settings" to Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS,
+                "Accessibility settings" to Settings.ACTION_ACCESSIBILITY_SETTINGS)) {
+                OutlinedButton(enabled = !busy, onClick = {
+                    navigationStatus = try {
+                        context.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        "Opened Android settings; authorization and connection not inferred."
+                    } catch (_: Exception) { "Android settings unavailable; open them manually." }
+                }) { Text(label) }
+            }
+            if (navigationStatus.isNotEmpty()) Text(navigationStatus)
             AnPresetPanel()
             Text("Optional AxionOS HTML restoration", style = MaterialTheme.typography.titleMedium)
             Text(restoreStatus)

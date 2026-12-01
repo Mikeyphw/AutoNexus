@@ -66,7 +66,7 @@ internal object AnEditorModel {
             "MessagingTexts", "MessagingImages", "MessagingOwnName", "MessagingOwnIcon",
             "MessagingSeparator"))
     /** Exact non-text roster from config_notify. All operations remain owned by native controls. */
-    data class NativeControl(val key: String, val widget: String)
+    data class NativeControl(val key: String, val widget: String, val resourceId: Int? = null)
     private fun controls(widget: String, vararg keys: String) = keys.map { NativeControl(it, widget) }
     val notifyNativeSections = linkedMapOf(
         "Content" to controls("CheckBoxPreference", "UpdateNotification", "AppendTexts", "UseHTML"),
@@ -121,6 +121,10 @@ internal object AnEditorModel {
         controls("ListPreference", "Align", "GroupAlertBehaviour", "config_notification_priority") +
         controls("CheckBoxPreference", "SingleRowCollapsed", "config_notification_persistent") + controls("RingtonePreference", "notificaitionsound")
     val indexedActionFields = (1..5).flatMap { i -> listOf("config_notification_action_label$i", "config_notification_action_button$i", "ActionIconString$i") }
+    /** Resource identity, not guessed serialized keys, for dynamic native action fields. */
+    val dynamicEditorResources = mapOf(
+        "Channels" to listOf(2131755856, 2131755858, 2131755860, 2131755862, 2131755864),
+        "Quick Settings" to listOf(2131755950, 2131755952, 2131755954, 2131755956, 2131755959, 2131755961, 2131755963, 2131755965))
     fun nativeWidgetClass(widget: String) = if ('.' in widget) widget else "android.preference.$widget"
     const val IMPORT_HEADER = "AutoNexus Notify text v1"
     val notifyPresets = linkedMapOf(
@@ -336,7 +340,7 @@ internal class AnDraftSession {
     }
     fun scratch() = unfinished
     /** Raw structured input is retained even when it cannot yet be serialized (e.g. a cell contains a separator). */
-    enum class FormKind { TABLE, RULE, TABLE_STYLE, NOTIFY_SECTION, FILTER_SECTION, INDEXED_ACTIONS, BUTTON_SECTION }
+    enum class FormKind { TABLE, RULE, TABLE_STYLE, NOTIFY_SECTION, FILTER_SECTION, INDEXED_ACTIONS, BUTTON_SECTION, DYNAMIC_SECTION }
     data class FormDraft(val kind: FormKind, val native: Map<String, String?>, val effective: Map<String, String?>,
                          val rows: List<List<String>>, val columns: Int, val commandRows: List<List<String>>? = null, val scope: String? = null) {
         fun matches(kind: FormKind, native: Map<String, String?>, effective: Map<String, String?>, scope: String? = null) =
@@ -382,6 +386,11 @@ internal class AnDraftSession {
             if (value.scope != "Indexed actions" || value.native.keys.any { it !in AnEditorModel.indexedActionFields }) return false
         } else if (value.kind == FormKind.BUTTON_SECTION) {
             if (value.scope != "Buttons" || value.native.keys.any { it !in AnEditorModel.buttonTextFields }) return false
+        } else if (value.kind == FormKind.DYNAMIC_SECTION) {
+            val roster = AnEditorModel.dynamicEditorResources[value.scope] ?: return false
+            if (value.native.size > roster.size) return false
+            // Dynamic keys are checked against the current APK-pinned titles and widget identities
+            // before the form is reopened or staged. A restored key alone never grants access.
         } else if (value.scope != null) return false
         val limit = if (value.kind == FormKind.TABLE) 1024 else AnEditorModel.MAX_TEXT
         if (value.columns !in 1..40 || value.rows.isEmpty() || value.rows.size > 128 ||
