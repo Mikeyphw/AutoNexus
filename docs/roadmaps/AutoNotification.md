@@ -280,3 +280,29 @@ The recommendations from `AutoNotification_HTML_Restoration_LSPosed_Roadmap.md`,
 6. AutoNotification HTML regression developer discussion — https://tasker.helprace.com/i1871-html-formatting-broken-in-autonotification-with-android-15
 
 **Final status:** Roadmap and technical source review complete; no LSPosed APK, root helper, Git overlay, PR, hosted CI or real-device implementation delivered by this document.
+
+
+## 12. Owner-authorized AN-F1 delivery split
+
+The original integrated product acceptance remains mandatory. The owner approved
+separate, independently qualified source overlays to avoid delaying the completed
+foundation. This split is not an additional Android module or removal of promises.
+
+| Overlay | Scope | State |
+|---|---|---|
+| AN-F1A + HF01 | Enhanced generic editor, native save fence, drafts and presets | PR #6 merged; PR and main Android source gate passed |
+| AN-F1B | Native match/selection/result/dispatch observations, stored rule diagnostics, bounded Query source and JSON witnesses, branch-aware cache/view attribution, explicit metadata/timeline export | Implemented; local fixtures, signed APK ABI and separate native delivery qualification required |
+| AN-F1C | Specialized Notify/HTML/Buttons/Table/Channels/Tiles/Toast and dashboard editors | Deferred; retained R22 source |
+| AN-F1D | Advanced native typed transactions, disposable fixtures and owned cleanup | Deferred; retained R22 source |
+
+AN-F1B observes existing calls; it never posts or cancels notifications or
+launches or retries Tasker actions. Rule samples are literal estimates, not
+native decisions. Native success is not receiving-app acknowledgement. Query
+selector isolation is configuration-specific, not Tasker-internal task identity;
+use a unique disposable action, save and run manually. The original successful
+result must carry the selector. Redacted export omits raw content and arbitrary
+keys. Branch evidence is conditional on the exact selected wrapper, native
+getter execution, source object identity and serializer result. Pre-existing
+cache population, transformed objects and unobserved paths remain unknown.
+Actual Android rendering, lifecycle, responsiveness and release acceptance are
+not proved by host doubles. No AN-F2/AN-F3 expansion.

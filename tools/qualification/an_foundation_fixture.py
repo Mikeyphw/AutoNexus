@@ -226,12 +226,16 @@ for name in ('IntentInterceptNotification', 'IntentNotificationInterceptActions'
     context_interface = ', F2.h' if name == 'IntentInterceptNotification' else ''
     JAVA[f'com/joaomgcd/autonotification/intent/{name}.java'] = f'package com.joaomgcd.autonotification.intent;public class {name} implements F2.g{context_interface} {{public boolean matchesNotificationType(com.joaomgcd.autonotification.InterceptedNotification n){{return true;}} public Boolean getInvertPackage(){{return false;}} public Boolean getInvertApp(){{return false;}} public Boolean getInvertText(){{return false;}} public Boolean getInvertCategoryName(){{return false;}} public Boolean getInvertTitle(){{return false;}} public String getId(){{return null;}} public Boolean getHasMediaSession(){{return false;}} public Boolean getIgnoreGroupSummary(){{return false;}} public Boolean getIsGroupSummary(){{return false;}} public java.util.ArrayList getCategoryImportanceInt(){{return new java.util.ArrayList();}} public Boolean getHasReplyAction(){{return false;}} public java.util.ArrayList getInterceptApps(){{return null;}} public Integer getPriority(){{return null;}}}}'
 
+# Retain the full 20-activity foundation roster from the attested manifest.
+for suffix in ('NotifyPublicVersionNotification','Channels','MediaInfo','HideNotificationIcons','ReplaceGmailNotifications','ConditionTasker','ConditionTaskerEvent'):
+    name = 'ActivityConfig' + suffix
+    JAVA[f'com/joaomgcd/autonotification/activity/{name}.java'] = f'package com.joaomgcd.autonotification.activity;public class {name} extends com.joaomgcd.common.billing.PreferenceActivitySingleInAppFullVersion {{}}'
 
-# The menu fixture covers every manifest-pinned Activity class. Missing subclasses here
-# are synthetic UI doubles only; the exact APK inventory independently verifies hierarchy.
-for _name in ('NotifyPublicVersionNotification','Channels','MediaInfo','HideNotificationIcons','ReplaceGmailNotifications','ConditionTasker','ConditionTaskerEvent'):
-    _cls='ActivityConfig'+_name
-    JAVA['com/joaomgcd/autonotification/activity/'+_cls+'.java']='package com.joaomgcd.autonotification.activity;public class '+_cls+' extends com.joaomgcd.common.billing.PreferenceActivitySingleInAppFullVersion {}'
+# Exact branch observers: reflection shape only, no original application code.
+JAVA['android/view/View.java'] = JAVA['android/view/View.java'].rstrip()[:-1] + ' public View findViewById(int id){return null;} }'
+JAVA['android/view/ViewGroup.java'] = 'package android.view; public class ViewGroup extends View {}'
+JAVA[ANP+'InterceptedNotification.java'] = JAVA[ANP+'InterceptedNotification.java'][:-1] + ' private String N; String a,q; String[] n; private android.view.ViewGroup G(){return null;} public void fixtureCache(String text,String title){N=text;q=title;} }'
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -243,10 +247,10 @@ def main():
     inspect(args.apk)
     root = Path(__file__).resolve().parents[2]
     src = root / 'app/src/main/java/io/github/mikeyphw/autonexus'
-    names = ('AnIdentity', 'AnSystemIdentity', 'AnEditorPolicy', 'AnRestoreSettings', 'AnEditorModel', 'AnDraftRecovery', 'AnDraftKeys', 'AnDraftLifecycle', 'AnAuthoringTools', 'AnEnhancedEditor', 'AnFullHooks', 'AnPresetCatalog', 'AnPresetStore', 'AnPresetTransfer')
+    names = ('AnIdentity', 'AnSystemIdentity', 'AnEditorPolicy', 'AnRestoreSettings', 'AnEditorModel', 'AnDraftRecovery', 'AnDraftKeys', 'AnDraftLifecycle', 'AnListenerInspection', 'AnAuthoringTools', 'AnEnhancedEditor', 'AnFullHooks', 'AnHealth', 'AnPresetCatalog', 'AnPresetStore', 'AnBlockRuleInspection', 'AnPresetTransfer', 'AnQueryFieldTrace', 'AnDiagnosticsModel')
     sources = [src/'autonotification'/(n+'.kt') for n in names]
     sources += [src/'termuxtasker'/(n+'.kt') for n in ('PinnedTargets','ScopedRuntimeTrace','TraceProtocol','ResultLengthObservation')]
-    sources += [Path(__file__).with_name('AnFoundationUiQualification.kt'), Path(__file__).with_name('AnFoundationQualification.kt')]
+    sources += [Path(__file__).with_name(n+'.kt') for n in ('AnFoundationQualification','AnFoundationUiQualification','AnDiagnosticsQualification','AnDiagnosticsUiQualification')]
     with tempfile.TemporaryDirectory(prefix='an-full-ui-') as td:
         tmp = Path(td)
         java = []
@@ -258,10 +262,13 @@ def main():
             p = tmp/name; p.write_text(content); sources.append(p)
         der = tmp/'cert.der'; der.write_bytes(certificate(args.apk))
         subprocess.run(['kotlinc',*map(str,sources),'-classpath',str(classes),'-jvm-target','17','-include-runtime','-d',str(args.output)],check=True,timeout=240)
-        subprocess.run(['java','-cp',f'{args.output}:{classes}','io.github.mikeyphw.autonexus.autonotification.AnFoundationQualificationKt'],check=True,timeout=60)
+        for model in ('AnFoundationQualification','AnDiagnosticsQualification'):
+            subprocess.run(['java','-cp',f'{args.output}:{classes}',f'io.github.mikeyphw.autonexus.autonotification.{model}Kt'],check=True,timeout=60)
         for mode in ('ui','policy-disabled','wrong-version',*(f'editor-rollback-{n}' for n in range(2,9)),'preset-rollback','supported'):
             subprocess.run(['java','-cp',f'{args.output}:{classes}','io.github.mikeyphw.autonexus.autonotification.AnFoundationUiQualificationKt',str(args.apk),str(der),mode],check=True,timeout=60)
-    print('AN_FOUNDATION_UI_BOUNDARY_FIXTURE_PASS; ANDROID_DEVICE_NOT_TESTED')
+        for mode in ('ui','policy-disabled','wrong-version','rollback','comparison-rollback','action-rollback','query-provenance-rollback','preset-rollback','action-correlation-rollback','query-source-rollback','filter-gate-rollback','rule-observer-rollback','r18-selection-rollback','r18-dispatch-rollback','r18-mapping-rollback','r18-origin-rollback','r19-field-rollback','r22-nested-rollback','branch-rollback','supported'):
+            subprocess.run(['java','-cp',f'{args.output}:{classes}','io.github.mikeyphw.autonexus.autonotification.AnDiagnosticsUiQualificationKt',str(args.apk),str(der),mode],check=True,timeout=60)
+    print('AN_FOUNDATION_UI_BOUNDARY_FIXTURE_PASS; AN_F1B_DIAGNOSTICS_BOUNDARY_FIXTURE_PASS; ANDROID_DEVICE_NOT_TESTED')
 
 if __name__ == '__main__':
     main()

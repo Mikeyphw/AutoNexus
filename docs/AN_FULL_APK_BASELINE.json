@@ -482,6 +482,44 @@
       "Landroid/service/quicksettings/TileService;"
     ]
   },
+  "f1b_branch_fields": [
+    {
+      "dex": "classes.dex",
+      "field": "N",
+      "flags": 2,
+      "owner": "Lcom/joaomgcd/autonotification/InterceptedNotification;",
+      "type": "Ljava/lang/String;"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "a",
+      "flags": 0,
+      "owner": "Lcom/joaomgcd/autonotification/InterceptedNotification;",
+      "type": "Ljava/lang/String;"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "n",
+      "flags": 0,
+      "owner": "Lcom/joaomgcd/autonotification/InterceptedNotification;",
+      "type": "[Ljava/lang/String;"
+    },
+    {
+      "dex": "classes.dex",
+      "field": "q",
+      "flags": 0,
+      "owner": "Lcom/joaomgcd/autonotification/InterceptedNotification;",
+      "type": "Ljava/lang/String;"
+    }
+  ],
+  "f1b_branch_methods": [
+    {
+      "code_sha256": "13b8c51885f352892c9bbc6964fd31ac0574078b0802d968e4814addb7fa3e07",
+      "dex": "classes.dex",
+      "flags": 2,
+      "method": "Lcom/joaomgcd/autonotification/InterceptedNotification;->G()Landroid/view/ViewGroup;"
+    }
+  ],
   "filter_gate_methods": [
     {
       "code_sha256": "ef1f97dd58e7a11197eacc3cc5c455d16c9e815ca6c2177ff11a069988fcc770",
