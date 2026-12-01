@@ -112,6 +112,11 @@ internal object AnEnhancedEditor {
         if (live.none { it.preference === entry.preference && it.screen === entry.screen } || !entry.preference.isEnabled || !entry.preference.isSelectable) {
             message(activity, "The original field changed or is disabled. Reopen the enhanced editor."); return
         }
+        val transaction = AnDraftLifecycle.existing(activity)?.nativeTransaction()
+        if (transaction != null && (!AnDraftLifecycle.isResumed(activity) || !transaction.begin(entry.key, nativeTransactionSnapshot(activity)))) {
+            message(activity,"Native transaction ownership unavailable for this control. Review the pending field or restore the original transaction; no native click was dispatched.")
+            return
+        }
         // Native specialized controls and original-dialog entry can change the effective result
         // without staging text. Retire any deferred result before dispatch, even on cancellation.
         AnDraftLifecycle.invalidateNativeResult(activity)
@@ -152,6 +157,12 @@ internal object AnEnhancedEditor {
                 .setMessage("An encrypted draft was restored, not applied. Review the original values and staged fields before returning to original Save.")
                 .setNegativeButton("Close",null).setPositiveButton("Review recovered draft") { _,_ -> open(activity) }.show() } catch (_: Exception) { }
             return true
+        }
+        drafts.nativeTransaction()?.let { transaction ->
+            if (!transaction.readySave(nativeTransactionSnapshot(activity))) {
+                message(activity,"Native transaction is pending, restoring, or no longer matches the reviewed values. Reopen Enhanced editor and review native transaction before Save.")
+                return true
+            }
         }
         if (!drafts.hasChanges()) {
             val plan = drafts.confirmedPlan() ?: return false
@@ -207,6 +218,49 @@ internal object AnEnhancedEditor {
         drafts.reconcile(current)
         return !drafts.hasChanges() || linkedReady(activity, drafts, current)
     }
+    /** Observe only the six exact native serializer control classes; absence is distinct
+     * from a present empty value, false or empty set. Opaque native picker widgets are
+     * storage-only. No extra settings are read or written by this transaction. */
+    internal fun nativeTransactionSnapshot(activity: PreferenceActivity): Map<String, AnNativeTransaction.Field>? = try {
+        val inventory = entries(activity.preferenceScreen ?: error("missing native hierarchy")) ?: error("invalid hierarchy")
+        val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
+        val result = linkedMapOf<String, AnNativeTransaction.Field>()
+        fun string(value: String?) = value?.let { AnNativeTransaction.Value.Text(it) } ?: AnNativeTransaction.Value.Absent
+        for (entry in inventory) {
+            val p = entry.preference
+            val kind = when (serializedType(p)) {
+                SerializedType.STRING -> AnNativeTransaction.Kind.STRING
+                SerializedType.BOOLEAN -> AnNativeTransaction.Kind.BOOLEAN
+                SerializedType.SET -> AnNativeTransaction.Kind.SET
+                null -> continue
+            }
+            check(inventory.count { it.key == entry.key } == 1 && entry.key.isNotBlank())
+            val stored = if (!prefs.contains(entry.key)) AnNativeTransaction.Value.Absent else when(kind) {
+                AnNativeTransaction.Kind.STRING -> AnNativeTransaction.Value.Text(requireNotNull(prefs.getString(entry.key,null)))
+                AnNativeTransaction.Kind.BOOLEAN -> AnNativeTransaction.Value.Flag(prefs.getBoolean(entry.key,false))
+                AnNativeTransaction.Kind.SET -> AnNativeTransaction.Value.Items(requireNotNull(prefs.getStringSet(entry.key,emptySet())).toSet())
+            }
+            val widget = when(p.javaClass) {
+                EditTextPreference::class.java -> string((p as EditTextPreference).text)
+                ListPreference::class.java -> string((p as ListPreference).value)
+                CheckBoxPreference::class.java -> AnNativeTransaction.Value.Flag((p as CheckBoxPreference).isChecked)
+                MultiSelectListPreference::class.java -> AnNativeTransaction.Value.Items(requireNotNull((p as MultiSelectListPreference).values).toSet())
+                else -> null
+            }
+            result[entry.key] = AnNativeTransaction.Field(kind,stored,widget)
+        }
+        result.takeIf { AnNativeTransaction.valid(it) }
+    } catch (_: Exception) { null }
+    fun guardNativeCancel(activity: PreferenceActivity): Boolean {
+        val transaction = AnDraftLifecycle.existing(activity)?.nativeTransaction() ?: return false
+        if (AnDraftLifecycle.recoveryReviewRequired(activity)) {
+            try { message(activity, "Recovered native transaction requires review before cancellation.") } catch (_: Exception) { }
+            return true
+        }
+        if (transaction.readyDiscard(nativeTransactionSnapshot(activity))) return false
+        try { message(activity,"Native Cancel does not roll back stored values. Restore the reviewed native transaction first, or explicitly leave without rollback in Enhanced editor.") } catch (_: Exception) { }
+        return true
+    }
     /** Compare native widget and exact serializer input values before/after serialization and at
      * result handoff. Bounded length-framed UTF-16 preserves even unpaired code units. No preference
      * values, digest, native result contents or unrelated default-preference keys are exported. */
@@ -240,7 +294,7 @@ internal object AnEnhancedEditor {
                 MultiSelectListPreference::class.java -> "set"
                 else -> if (p.javaClass.name == "com.joaomgcd.systemicons.SystemIconPreference") "string" else continue
             }
-            if (entry.key.isBlank() || !valueKeys.add(entry.key) || !add(kind)) return null
+            if (entry.key.isBlank() || !valueKeys.add(entry.key) || !add(kind) || !add(prefs.contains(entry.key).toString())) return null
             when (p.javaClass) {
                 EditTextPreference::class.java -> if (!add((p as EditTextPreference).text)) return null
                 ListPreference::class.java -> if (!add((p as ListPreference).value)) return null
@@ -273,7 +327,11 @@ internal object AnEnhancedEditor {
         val inventory = entries(activity.preferenceScreen ?: error("missing hierarchy")) ?: error("invalid hierarchy")
         val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
         val bundle = (result as? Intent)?.getBundleExtra("com.twofortyfouram.locale.intent.extra.BUNDLE") ?: error("missing result bundle")
-        val linked = AnDraftLifecycle.existing(activity)?.linkedPlan()
+        val draft = AnDraftLifecycle.existing(activity)
+        val linked = draft?.linkedPlan()
+        draft?.nativeTransaction()?.let { transaction ->
+            check(transaction.readySave(nativeTransactionSnapshot(activity)) && transaction.changedKeys().all(roster::containsKey))
+        }
         check(linked == null || (linked.changes.map { it.key } + linked.witnesses.keys).all(roster::containsKey))
         val digest = java.security.MessageDigest.getInstance("SHA-256")
         var size = 0L
@@ -317,7 +375,7 @@ internal object AnEnhancedEditor {
      * the native lazy bundle creator, inspect unrelated output keys, or rewrite the result. */
     fun nativeResultMatchesPlan(activity: PreferenceActivity, result: Any?): Boolean {
         val drafts = AnDraftLifecycle.existing(activity) ?: return true
-        if (!drafts.transactionConsistent()) return false
+        if (!drafts.transactionConsistent() || drafts.nativeTransaction()?.readySave(nativeTransactionSnapshot(activity)) == false) return false
         val plan = drafts.transactionPlan() ?: return true
         return try {
             val bundle = (result as? Intent)?.getBundleExtra("com.twofortyfouram.locale.intent.extra.BUNDLE") ?: return false
@@ -407,6 +465,79 @@ internal object AnEnhancedEditor {
             dialog.dismiss()
             originalClick(click, activity, entry, draft)
         }
+        button(activity, content, "Native transaction ownership / review") {
+            if (!liveDraftOwner(activity, drafts) || !AnDraftLifecycle.isResumed(activity) || !dialog.isShowing)
+                return@button message(activity, "Original editor changed. Reopen the enhanced editor.")
+            val active = drafts.nativeTransaction()
+            if (active == null) {
+                builder(activity).setTitle("Review all typed native preferences?")
+                    .setMessage("Capture the current typed native settings and track one original control at a time. Confirm each change in the review. Original Save will be guarded until the full reviewed state agrees. Restoration uses native dialogs; shared scratch storage has no exclusive transaction or compare-and-swap. Start before changing fields. No configuration will be written here.")
+                    .setNegativeButton("Cancel",null).setPositiveButton("Start transaction") { _,_ ->
+                        if (!liveDraftOwner(activity, drafts) || !AnDraftLifecycle.isResumed(activity) || !dialog.isShowing)
+                            return@setPositiveButton message(activity, "Original editor changed. Nothing was started.")
+                        val snapshot=nativeTransactionSnapshot(activity)
+                        if(snapshot==null || !drafts.startNativeTransaction(snapshot)) message(activity,"Complete existing drafts or resolve unavailable/ambiguous native fields first.")
+                        else { AnDraftLifecycle.invalidateNativeResult(activity); dialog.dismiss(); open(activity,health) }
+                    }.show()
+            } else {
+                val panel=column(activity)
+                val current=nativeTransactionSnapshot(activity)
+                val pending=active.pendingKey()
+                text(activity,panel,"${active.changedKeys().size} reviewed changes · ${if(active.restoring()) "Restoring" else if(active.readySave(current)) "Ready for original Save" else "Review required"}",true)
+                text(activity,panel,"Original native dialogs remain the sole writers. Unset differs from empty, false and an empty set. External or unsupported changes are not automatically adopted or overwritten.")
+                lateinit var review: AlertDialog
+                fun reviewOwner() = liveDraftOwner(activity, drafts) && AnDraftLifecycle.isResumed(activity) &&
+                    drafts.nativeTransaction() === active && review.isShowing && dialog.isShowing
+                fun reopen() { review.dismiss(); dialog.dismiss(); open(activity,health) }
+                if(pending!=null) {
+                    text(activity,panel,"Pending native control: ${inventory.singleOrNull { it.key==pending }?.label ?: "unavailable"}")
+                    button(activity,panel,"Confirm reviewed native change") reviewAction@ {
+                        if (!reviewOwner()) return@reviewAction message(activity, "Transaction review expired. Reopen the editor.")
+                        if(active.confirm(nativeTransactionSnapshot(activity))) { AnDraftLifecycle.invalidateNativeResult(activity); reopen() }
+                        else message(activity,"Other fields changed, the native value is unavailable, or restoration did not reproduce its original value. No change adopted.")
+                    }
+                }
+                if(!active.restoring() && pending==null) button(activity,panel,"Begin original-value restoration") reviewAction@ {
+                    if (!reviewOwner()) return@reviewAction message(activity, "Transaction review expired. Reopen the editor.")
+                    if(active.beginRestore(nativeTransactionSnapshot(activity))) { AnDraftLifecycle.invalidateNativeResult(activity); reopen() }
+                    else message(activity,"Current native values differ from the reviewed transaction. Restore them manually before continuing; no overwrite attempted.")
+                }
+                if(active.restoring()) for(key in active.changedKeys()) {
+                    val entry=inventory.singleOrNull { it.key==key } ?: continue
+                    val original=active.original(key) ?: continue
+                    val label=when(val stored=original.stored) {
+                        AnNativeTransaction.Value.Absent -> "(unset)"
+                        is AnNativeTransaction.Value.Text -> stored.text.take(160)
+                        is AnNativeTransaction.Value.Flag -> stored.value.toString()
+                        is AnNativeTransaction.Value.Items -> stored.values.joinToString(", ").take(160)
+                    }
+                    text(activity,panel,"${entry.label} · original: $label")
+                    button(activity,panel,"Restore ${entry.label} in native control") reviewAction@ {
+                        if (!reviewOwner()) return@reviewAction message(activity, "Transaction review expired. Reopen the editor.")
+                        review.dismiss(); native(entry,(original.stored as? AnNativeTransaction.Value.Text)?.text.takeIf { entry.preference.javaClass==EditTextPreference::class.java })
+                    }
+                }
+                button(activity,panel,"Verify all original values restored") reviewAction@ {
+                    if (!reviewOwner()) return@reviewAction message(activity, "Transaction review expired. Reopen the editor.")
+                    if(active.confirmRestored(nativeTransactionSnapshot(activity))) { AnDraftLifecycle.invalidateNativeResult(activity); reopen() }
+                    else message(activity,"The complete typed baseline is not restored. No storage was modified.")
+                }
+                if(active.readyDiscard(current)) button(activity,panel,"Finish verified native restoration") reviewAction@ {
+                    if (!reviewOwner()) return@reviewAction message(activity, "Transaction review expired. Reopen the editor.")
+                    if(active.readyDiscard(nativeTransactionSnapshot(activity))) { drafts.clearNativeTransaction(); AnDraftLifecycle.invalidateNativeResult(activity); reopen() }
+                    else message(activity,"Original values changed again.")
+                }
+                button(activity,panel,"Leave transaction without rollback") reviewAction@ {
+                    if (!reviewOwner()) return@reviewAction message(activity, "Transaction review expired. Reopen the editor.")
+                    builder(activity).setTitle("Leave without restoration?").setMessage("Native changes may remain in shared scratch storage. This is NOT Discard or rollback. You can review original values manually. No values are changed by this operation.")
+                        .setNegativeButton("Keep review",null).setPositiveButton("Leave without rollback") { _,_ ->
+                            if (reviewOwner()) { drafts.clearNativeTransaction(); AnDraftLifecycle.invalidateNativeResult(activity); reopen() }
+                            else message(activity, "Transaction review expired. Nothing was abandoned.")
+                        }.show()
+                }
+                review=builder(activity).setTitle("Native transaction review").setView(scroll(activity,panel)).setPositiveButton("Close",null).create(); review.show()
+            }
+        }
         var renderLater: (() -> Unit)? = null
         fun stage(entry: Entry, raw: String): Boolean {
             val current = liveText()
@@ -421,6 +552,7 @@ internal object AnEnhancedEditor {
             if (drafts.form() != null || drafts.importDraft() != null) return message(activity, "Continue or discard the unfinished form or import first.")
             if (entry.key.isNotBlank() && inventory.count { it.key == entry.key } == 1) drafts.visitField(entry.key)
 
+            if (drafts.nativeTransaction() != null) { native(entry); return }
             if (pref is EditTextPreference && liveText().containsKey(entry.key) && value(pref).orEmpty().length <= AnEditorModel.MAX_TEXT) {
                 val saved = drafts.snapshot().singleOrNull { it.key == entry.key }
                 if (saved != null && drafts.state(saved, liveText()) != AnDraftSession.State.PENDING) {
@@ -655,6 +787,9 @@ internal object AnEnhancedEditor {
             }
             text(activity, content, "Native controls use original switches, selectors and pickers. Confirm or discard text drafts first. Preview is simulated; Save remains original.")
             if (drafts.importDraft() != null) text(activity, content, "Unfinished Notify import recovered in memory. Review or discard it before saving.")
+            if (AnNativeTest.available) button(activity, content, "Native Notify test fixture") {
+                nativeTestPanel(activity, drafts) { raw -> notifyImport(activity, drafts, raw) { dialog.dismiss(); open(activity, health) } }
+            }
             button(activity, content, "Notify text presets / import") {
                 notifyImport(activity, drafts) { dialog.dismiss(); open(activity, health) }
             }
@@ -687,6 +822,9 @@ internal object AnEnhancedEditor {
             }
         }
         if (family == "Table") {
+            if(AnNativeTest.tableAvailable) button(activity,content,"Native Table test fixture") {
+                nativeTableTestPanel(activity,inventory,drafts) { dialog.dismiss();open(activity,health) }
+            }
             button(activity, content, "Table grid designer") { tableDesigner(activity, inventory, drafts) { render() } }
             button(activity, content, "Table layout, colors and assets") { tableStyleDesigner(activity, inventory, drafts) { render() } }
             button(activity, content, "Open original Table asset and channel controls") {
@@ -749,6 +887,7 @@ internal object AnEnhancedEditor {
             }
             confirmation.setPositiveButton("Cancel configuration") { _, _ ->
                     if (!activity.isFinishing && !activity.isDestroyed && !AnDraftLifecycle.isNativeEditorRetired(activity)) {
+                        if (guardNativeCancel(activity)) return@setPositiveButton
                         // Preserve fail-closed result fencing before calling the original cancellation entry.
                         // Do not rewrite shared preferences or manufacture a Tasker result.
                         AnDraftLifecycle.invalidateNativeResult(activity)
@@ -1029,6 +1168,101 @@ internal object AnEnhancedEditor {
         }
         panel = builder(activity).setTitle("Native · $section").setView(scroll(activity, content)).setPositiveButton("Close", null).create()
         panel.show()
+    }
+    private fun fixtureOwner(activity: PreferenceActivity, drafts: AnDraftSession) =
+        liveDraftOwner(activity, drafts) && AnDraftLifecycle.isResumed(activity) && !drafts.hasRecoveryState()
+    private val fixtureNotifyKeys = listOf("notificaitionid", "config_notification_title", "config_notification_text")
+    private fun blankNotifyFixture(activity: PreferenceActivity): Boolean {
+        val inventory = entries(activity.preferenceScreen ?: return false) ?: return false
+        val snapshot = nativeTransactionSnapshot(activity) ?: return false
+        return fixtureNotifyKeys.all { key ->
+            val entry = inventory.singleOrNull { it.key == key } ?: return@all false
+            val field = snapshot[key] ?: return@all false
+            entry.preference.javaClass == EditTextPreference::class.java && entry.preference.isEnabled && entry.preference.isSelectable &&
+                (field.stored == AnNativeTransaction.Value.Absent || field.stored == AnNativeTransaction.Value.Text(""))
+        }
+    }
+    private fun nativeTestPanel(activity: PreferenceActivity, drafts: AnDraftSession, review: (String) -> Unit) {
+        val content = column(activity)
+        text(activity, content, "User-run native Notify test", true)
+        text(activity, content, "Use a newly created disposable Tasker AutoNotification Notify action only. This prepares three text fields for original native dialogs; it never runs a Tasker task or modifies permissions. Review every original control before saving. If the exact timeout-free native post is isolated by a fresh module tag and its active post identity is verified, cleanup is requested after 90 seconds. Otherwise dismiss manually. Observation expires after 15 minutes or process restart.")
+        val e = AnNativeTest.snapshot()
+        lateinit var panel: AlertDialog
+        if (e != null) {
+            text(activity, content, "${e.fixture.kind} fixture: ${e.fixture.title}\nOriginal post attempts ${e.attempts}; returned ${e.returned}; exceptions ${e.threw}; result unavailable ${e.unknown}. Listener callbacks with matching synthetic ID and title: posted ${e.posted}, removed ${e.removed}. Isolated tags ${e.tagged}; cleanup requested ${e.cleanupRequested}, unavailable ${e.cleanupRefused}. A return is not proof of shade visibility. Zero is not proof of failure.")
+            if(e.fixture.kind==AnNativeTest.Kind.NOTIFY) button(activity, content, "Review active fixture fields") {
+                if (AnNativeTest.snapshot()?.fixture !== e.fixture) return@button message(activity, "Fixture expired or changed; reopen this panel.")
+                if (!panel.isShowing || !fixtureOwner(activity, drafts) || !AnNativeTest.canStage(e.fixture, drafts) || !blankNotifyFixture(activity))
+                    return@button message(activity, "Use the original blank disposable Notify action with no outstanding drafts. Existing fields are not overwritten.")
+                panel.dismiss(); review(e.fixture.document)
+            }
+            button(activity, content, "Stop observing fixture") { if (AnNativeTest.snapshot()?.fixture === e.fixture) AnNativeTest.stop(); panel.dismiss() }
+        } else button(activity, content, "Prepare new disposable fixture") {
+            if (!panel.isShowing || !fixtureOwner(activity, drafts) || !blankNotifyFixture(activity))
+                return@button message(activity, "Use a blank disposable Notify action with no outstanding drafts.")
+            val live = currentText(activity)
+            val baseline = nativeSaveFingerprint(activity) ?: return@button message(activity,"Cannot verify the original field roster and stored values.")
+            builder(activity).setMessage("Prepare a synthetic test in this disposable action? Nothing will run until you save and manually run the original Tasker action. Permit cleanup after 90 seconds only for a proven isolated fixture tag; otherwise dismiss manually.")
+                .setNegativeButton("Cancel", null).setPositiveButton("Prepare fixture") { _, _ ->
+                    if (!panel.isShowing || !fixtureOwner(activity, drafts) || !blankNotifyFixture(activity) || currentText(activity) != live || nativeSaveFingerprint(activity) != baseline)
+                        return@setPositiveButton message(activity, "Original configuration changed. Nothing was prepared.")
+                    val active = try { activity.getSystemService(NotificationManager::class.java)?.activeNotifications } catch (_: Exception) { null }
+                    val fixture = if (active != null && active.size <= 256) AnNativeTest.arm(active.map { it.id }.toSet(), isolate = true, owner = drafts) else null
+                    if (fixture == null) message(activity, "Fixture unavailable: existing session or active notification ID check unavailable.")
+                    else { panel.dismiss(); review(fixture.document) }
+                }.show()
+        }
+        text(activity, content, "Listener delivery may be unavailable or redacted. Reopen this panel after running the test to see the current observations. Only verified tagged fixtures are eligible for automatic cleanup; stopping observation, process restart, missing evidence or changed identity require manual dismissal.")
+        panel = builder(activity).setTitle("Native Notify test").setView(scroll(activity, content)).setPositiveButton("Close", null).create(); panel.show()
+    }
+    /** Exact dynamic Table fields; the original Tasker action remains the only execution path. */
+    private fun nativeTableTestPanel(activity:PreferenceActivity, inventory:List<Entry>, drafts:AnDraftSession, refreshed:()->Unit) {
+        val content=column(activity)
+        text(activity,content,"User-run native Table test. Start with a newly created disposable Table action. The module stages a synthetic ID/title and a two-cell grid, never posts or executes the task. Review all original flags, actions, channel and assets before native Save. Run it manually. Only verified isolated, timeout-free fixture posts are eligible for cleanup after 90 seconds.")
+        val snap=AnNativeTest.snapshot()
+        lateinit var panel:AlertDialog
+        if(snap!=null) {
+            text(activity,content,"${snap.fixture.kind} fixture: ${snap.fixture.title} · exact Table builder returns ${snap.tableBuilds} · original post attempts ${snap.attempts} · returned ${snap.returned} · exceptions ${snap.threw} · unknown ${snap.unknown} · listener posts ${snap.posted} · removals ${snap.removed} · isolated tags ${snap.tagged} · cleanup requested ${snap.cleanupRequested} · unavailable ${snap.cleanupRefused}.")
+            button(activity,content,"Stop observing fixture") { if(AnNativeTest.snapshot()?.fixture===snap.fixture) AnNativeTest.stop();panel.dismiss() }
+        } else button(activity,content,"Prepare disposable Table fixture") {
+            if (!panel.isShowing || !fixtureOwner(activity, drafts)) return@button message(activity,"Confirm or discard outstanding drafts first.")
+            // DEX TaskerInput Name annotations on getTableId/getTitle/getTableTexts;
+            // rest use the previously pinned Table dynamic controls.
+            val ids=listOf(2131755528,2131755349,2131755941,2131755948,2131755932,2131755946,2131755873,2131755969,2131755869)
+            val fields=ids.mapNotNull { dynamicText(activity,inventory,it) }
+            if(fields.size!=ids.size || fields.map { it.key }.toSet().size!=ids.size) return@button message(activity,"Original Table controls unavailable or ambiguous.")
+            val live=currentText(activity)
+            val typed = nativeTransactionSnapshot(activity) ?: return@button message(activity, "Native field values are not consistent with storage.")
+            if(fields.any { typed[it.key]?.kind != AnNativeTransaction.Kind.STRING || !live.containsKey(it.key) || !it.preference.isEnabled || !it.preference.isSelectable } ||
+                listOf(0,1,2,5,6,7,8).any { !live[fields[it].key].isNullOrEmpty() } ||
+                live[fields[3].key]?.let { it.isNotEmpty() && it!="," }==true ||
+                live[fields[4].key]?.let { it.isNotEmpty() && it!="5" && it!="2" }==true)
+                return@button message(activity,"A blank disposable Table action with default separators and no commands or updates is required.")
+            val baseline=nativeSaveFingerprint(activity) ?: return@button message(activity,"Cannot verify the original field roster and stored values.")
+            builder(activity).setMessage("Prepare only the synthetic Table ID, title, literal test cells, comma separator and two columns? Review the native action and run it yourself. Permit cleanup after 90 seconds only for a proven isolated fixture tag.")
+                .setNegativeButton("Cancel",null).setPositiveButton("Prepare fixture") { _,_ ->
+                    if (!panel.isShowing || !fixtureOwner(activity, drafts) || currentText(activity)!=live || nativeSaveFingerprint(activity)!=baseline)
+                        return@setPositiveButton message(activity, "Original configuration changed. Nothing was prepared.")
+                    val active=try { activity.getSystemService(NotificationManager::class.java)?.activeNotifications } catch (_:Exception) { null }
+                    val f=if(active!=null && active.size<=256) AnNativeTest.arm(active.map { it.id }.toSet(),AnNativeTest.Kind.TABLE,isolate=true,owner=drafts) else null
+                    if(f==null) return@setPositiveButton message(activity,"Fixture unavailable or active ID inventory unavailable.")
+                    val changes=fields.take(5).zip(listOf(f.id,f.title,"<b>Bold</b>,Plain",",","2"))
+                    // Confirm the same original controls including unchanged command/update guards.
+                    val currentEntries=activity.preferenceScreen?.let(::entries)
+                    if(currentEntries == null || fields.any { entry -> currentEntries.singleOrNull { it.key==entry.key }?.preference!==entry.preference }) {
+                        AnNativeTest.stop();return@setPositiveButton message(activity,"Original Table controls changed; nothing staged.")
+                    }
+                    if (fixtureOwner(activity, drafts) && AnNativeTest.canStage(f, drafts) && currentText(activity) == live &&
+                        nativeSaveFingerprint(activity) == baseline && drafts.stageLinked(
+                            changes.map { (e, raw) -> AnEditorModel.Change(e.key, live[e.key], raw) }.filter { it.original != it.draft },
+                            fields.filter { e -> changes.none { (changed, raw) -> changed.key == e.key && live[e.key] != raw } }.associate { it.key to live[it.key] }, live)) {
+                        AnDraftLifecycle.invalidateNativeResult(activity); panel.dismiss();refreshed()
+                    }
+                    else { AnNativeTest.stop();message(activity,"Original Table fields changed; nothing staged.") }
+                }.show()
+        }
+        text(activity,content,"A builder return and posting callback are not shade-rendering acceptance. Only a verified isolated tag can be cancelled; stopping observation or unverified posts require manual dismissal. No automatic retry is performed.")
+        panel=builder(activity).setTitle("Native Table test").setView(scroll(activity,content)).setPositiveButton("Close",null).create();panel.show()
     }
     private fun notifyImport(activity: PreferenceActivity, drafts: AnDraftSession, selected: String? = null, refreshed: () -> Unit) {
         val recovered = drafts.importDraft()

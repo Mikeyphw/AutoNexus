@@ -292,8 +292,8 @@ foundation. This split is not an additional Android module or removal of promise
 |---|---|---|
 | AN-F1A + HF01 | Enhanced generic editor, native save fence, drafts and presets | PR #6 merged; PR and main Android source gate passed |
 | AN-F1B | Native match/selection/result/dispatch observations, stored rule diagnostics, bounded Query source and JSON witnesses, branch-aware cache/view attribution, explicit metadata/timeline export | PR #7 merged; exact PR head Android source gate passed (46649759139) |
-| AN-F1C | Specialized Notify/HTML/Buttons/Table/Channels/Tiles/Toast and dashboard editors | Integrated on merged AN-F1B; hosted Android and physical acceptance tracked separately |
-| AN-F1D | Advanced native typed transactions, disposable fixtures and owned cleanup | Deferred; retained R22 source |
+| AN-F1C | Specialized Notify/HTML/Buttons/Table/Channels/Tiles/Toast and dashboard editors | PR #8 merged; exact PR and main Android source gates passed (46661925815, 46667176832); physical acceptance pending |
+| AN-F1D | Advanced native typed transactions, disposable fixtures and owned cleanup | Integrated on merged AN-F1C; hosted Android and physical acceptance tracked separately |
 
 AN-F1B observes existing calls; it never posts or cancels notifications or
 launches or retries Tasker actions. Rule samples are literal estimates, not
@@ -312,5 +312,23 @@ Notify, button and Table drafts use the existing bounded review/save contract;
 channel and tile fields resolve by signed-APK resource title and exact live widget
 identity, refusing ambiguous or stale bindings. Observed channel, tile and toast
 state stays distinct from requested settings and simulated previews. Companion
-settings links never grant permissions. Advanced transaction ownership, disposable
-notification fixtures and their cleanup remain AN-F1D.
+settings links never grant permissions.
+
+AN-F1D adds an explicit typed journal of the six supported original serializer
+controls, distinguishing absent storage from present empty, false and empty-set
+values. One pending original-control edit must be reviewed before another;
+conflicts refuse Save/Cancel until restored or explicitly abandoned. This is an
+observed snapshot consistency fence, not proof of exclusive preference writers.
+Optional encrypted draft recovery preserves the journal; original callbacks own
+all mutations and Tasker handoff. No direct preference writes or fabricated output.
+
+Notify and Table test panels prepare synthetic drafts only in a blank disposable
+original configuration. The user reviews, saves and manually runs Tasker.
+NotificationInfo post and Table builder witnesses are scoped to the synthetic ID
+and title; builder identity is consumed once. Optional cleanup after 90 seconds
+uses a fresh invocation-scoped tag only on an admitted timeout-free post with
+matching active identity and postTime. Missing, ambiguous, removed or replaced
+evidence, stopped observation and process restart leave manual dismissal. No
+untagged cancellation, automatic Tasker execution or retry. Observed return and
+listener callbacks do not establish actual shade rendering or receiving-app
+acceptance. Host fixture evidence does not establish Android device acceptance.

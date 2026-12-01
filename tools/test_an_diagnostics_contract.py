@@ -172,5 +172,5 @@ class AnFullContract(unittest.TestCase):
         self.assertIn('CACHE_ORIGIN_UNKNOWN',trace)
         self.assertIn('receiver===g.view',trace)
         self.assertIn('receiver!==g.bundle',trace)
-        self.assertNotIn('AnNativeTest',hooks)
-        self.assertNotIn('nativeTransactionSnapshot',(AN/'AnEnhancedEditor.kt').read_text())
+        self.assertNotIn('AnNativeTest',hooks.split('private fun installGetterBranches',1)[1].split('private fun ',1)[0])
+        self.assertIn('nativeTransactionSnapshot',(AN/'AnEnhancedEditor.kt').read_text())

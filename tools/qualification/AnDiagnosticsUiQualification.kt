@@ -295,6 +295,9 @@ fun main(args: Array<String>) {
     if (args[2] == "r19-field-rollback") XposedBridge.failAt = 112
     if (args[2] == "r22-nested-rollback") XposedBridge.failAt = 123
     if (args[2] == "branch-rollback") XposedBridge.failAt = 126
+    if (args[2] == "f1d-post-rollback") XposedBridge.failAt = 135
+    if (args[2] == "f1d-table-rollback") XposedBridge.failAt = 136
+    if (args[2] == "f1d-tag-rollback") XposedBridge.failAt = 137
     XposedBridge.hooks.getValue(Application::class.java.getDeclaredMethod("attach", Context::class.java)).afterHookedMethod(XC_MethodHook.MethodHookParam(app, arrayOf(context)))
     if (args[2] in setOf("wrong-version", "policy-disabled")) { Thread.sleep(300); check(XposedBridge.hooks.size == 1 && app.callbacks==null); println(if (args[2] == "wrong-version") "AN_WRONG_IDENTITY_REFUSED" else "AN_POLICY_DISABLED_REFUSED"); return }
     // Fixture worker is asynchronous, wait for both independent registrations.
@@ -304,14 +307,15 @@ fun main(args: Array<String>) {
         ((1..5).map { "getNotificationButton${it}Action" } + listOf("getNotificationContentAction","getNotificationDismissAction","getNotificationReply")).map { "com.joaomgcd.autonotification.InterceptedNotification#$it" }
     fun isR18(m: java.lang.reflect.Method) = "${m.declaringClass.name}#${m.name}" in r18Keys || m.name == "addArrayVariable" && m.parameterCount == 3
     fun isR19(m: java.lang.reflect.Method) = m.declaringClass.name in setOf("com.joaomgcd.common.tasker.TaskerVariableClass", "com.joaomgcd.common.tasker.IntentTaskerPluginHelper$"+"Companion", "com.joaomgcd.common.tasker.IntentTaskerPluginKt", "F2.z0", "F2.A0") || m.name in setOf("getLocalVarAndValues","w1")
-    if (args[2] == "supported" || args[2].startsWith("r18-") || args[2].startsWith("r19-") || args[2].startsWith("r20-") || args[2].startsWith("r21-") || args[2].startsWith("r22-")) repeat(100) { if (XposedBridge.registrations.get() < 124) Thread.sleep(25) }
+    if (args[2] == "supported" || args[2].startsWith("r18-") || args[2].startsWith("r19-") || args[2].startsWith("r20-") || args[2].startsWith("r21-") || args[2].startsWith("r22-") || args[2].startsWith("f1d-")) repeat(100) { if (XposedBridge.registrations.get() < 137) Thread.sleep(25) }
     val allHooks = XposedBridge.hooks.toMap()
+    val postHooks=allHooks.filterKeys { it.declaringClass.name=="com.joaomgcd.common8.NotificationInfo" && it.name=="K" }
     val tableHooks=allHooks.filterKeys { it.declaringClass.name=="com.joaomgcd.common8.NotificationInfoTable" }
     val tagHooks=allHooks.filterKeys { it.declaringClass.name=="com.joaomgcd.common8.NotificationInfo" && it.name=="getTag" }
     val nestedHooks=allHooks.filterKeys { it.declaringClass.name+"#"+it.name in setOf("android.os.BaseBundle#get","com.joaomgcd.autonotification.InterceptedNotification#K","com.joaomgcd.common.i1#Y0","com.joaomgcd.common.Q0#b") }
     val branchNames=setOf("getNotificationTEXT","getNotificationTEXT_LINES","getNotificationTitle","getNotificationText","getNotificationTITLE_BIG","getNotificationTITLE","getNotificationTickerText","G","findViewById","getText")
     val branchHooks=allHooks.filterKeys { it.name in branchNames }
-    val hooks = allHooks.filterKeys { !isR18(it) && !isR19(it) && it !in tableHooks && it !in tagHooks && it !in nestedHooks && it !in branchHooks }
+    val hooks = allHooks.filterKeys { !isR18(it) && !isR19(it) && it !in postHooks && it !in tableHooks && it !in tagHooks && it !in nestedHooks && it !in branchHooks }
     val newHooks = allHooks.filterKeys { isR18(it) }
     check(hooks.keys.any { it.name == "onListenerConnected" })
     val registered = hooks.keys.filter { it.name in setOf("onCreateOptionsMenu", "onOptionsItemSelected", "finishWithTaskerIntent", "getTaskerIntentFromValues", "setResultOkAndFinish", "doForPref", "cancelAndFinish") }
@@ -387,7 +391,15 @@ fun main(args: Array<String>) {
     check(nestedHooks.size==4) { "nested hooks $nestedHooks" }
     if(args[2]=="branch-rollback") { check(branchHooks.isEmpty());println("AN_F1B_BRANCH_ROLLBACK_PASS");return }
     check(branchHooks.size==10) { "branch hooks $branchHooks" }
-    check(AnPresetTransfer.available && tableHooks.isEmpty() && tagHooks.isEmpty())
+    if (args[2].startsWith("f1d-")) {
+        val postFailed=args[2]=="f1d-post-rollback"
+        check(postHooks.size==if(postFailed) 0 else 1)
+        check(tableHooks.size==if(postFailed || args[2]=="f1d-table-rollback") 0 else 1)
+        check(tagHooks.size==if(postFailed || args[2]=="f1d-tag-rollback") 0 else 1)
+        check(AnPresetTransfer.available && AnFullHooks.health.snapshot().ruleObserverReady)
+        println("AN_F1D_INDEPENDENT_HOOK_ROLLBACK_PASS ${args[2]}");return
+    }
+    check(AnPresetTransfer.available && postHooks.size==1 && tableHooks.size==1 && tagHooks.size==1)
     check(AnFullHooks.health.snapshot().ruleObserverReady)
     val block = hooks.entries.single { it.key.name == "j0" }.value
     val snooze = hooks.entries.single { it.key.declaringClass.name == "N2.c" }.value
@@ -442,6 +454,28 @@ fun main(args: Array<String>) {
         finishHook.afterHookedMethod(f);return result
     }
     // Actual native Save and Cancel hooks enforce the typed journal, including output roster.
+    run {
+        val typedOwner=ActivityConfigNotify();configure(typedOwner)
+        val typedFlag=android.preference.CheckBoxPreference(typedOwner).apply { key="fixture_owned_flag";isChecked=false }
+        typedOwner.preferenceScreen.addPreference(typedFlag)
+        val typedSession=AnDraftLifecycle.session(typedOwner)!!
+        val typedBaseline=AnEnhancedEditor.nativeTransactionSnapshot(typedOwner)!!
+        check(typedSession.startNativeTransaction(typedBaseline));val typedTxn=typedSession.nativeTransaction()!!
+        check(typedTxn.begin(typedFlag.key,typedBaseline));typedFlag.isChecked=true
+        val pendingSave=XC_MethodHook.MethodHookParam(typedOwner,emptyArray());finishHook.beforeHookedMethod(pendingSave);check(pendingSave.returnEarly);finishHook.afterHookedMethod(pendingSave)
+        val typedCancel=hooks.entries.single { it.key.name=="cancelAndFinish" }.value
+        val pendingCancel=XC_MethodHook.MethodHookParam(typedOwner,emptyArray());typedCancel.beforeHookedMethod(pendingCancel);check(pendingCancel.returnEarly)
+        check(typedTxn.confirm(AnEnhancedEditor.nativeTransactionSnapshot(typedOwner)))
+        val wrongTyped=beginResult(typedOwner,output={it.putBoolean(typedFlag.key,false)})
+        check(XC_MethodHook.MethodHookParam(typedOwner,arrayOf(wrongTyped)).also(finalHook::beforeHookedMethod).returnEarly)
+        val goodTyped=beginResult(typedOwner)
+        check(!XC_MethodHook.MethodHookParam(typedOwner,arrayOf(goodTyped)).also(finalHook::beforeHookedMethod).returnEarly)
+        check(typedTxn.beginRestore(AnEnhancedEditor.nativeTransactionSnapshot(typedOwner)))
+        check(typedTxn.begin(typedFlag.key,AnEnhancedEditor.nativeTransactionSnapshot(typedOwner)));typedFlag.isChecked=false
+        check(typedTxn.confirm(AnEnhancedEditor.nativeTransactionSnapshot(typedOwner)))
+        check(!XC_MethodHook.MethodHookParam(typedOwner,emptyArray()).also(typedCancel::beforeHookedMethod).returnEarly)
+        println("AN_R22_TYPED_NATIVE_SAVE_CANCEL_PASS")
+    }
     val refused=finishParam();finishHook.beforeHookedMethod(refused);check(refused.returnEarly && refused.result==true);finishHook.afterHookedMethod(refused)
     check(finishResult(com.joaomgcd.common.tasker.IntentTaskerPlugin()).returnEarly)
     saveTitle.text="new";val firstResult=beginResult()
@@ -598,6 +632,132 @@ fun main(args: Array<String>) {
     app.callbacks.onActivityDestroyed(documentOwner)
     check(AnPresetTransfer.state(documentOwner) == null)
     println("AN_PRESET_DOCUMENT_BOUNDARY_PASS")
+    run {
+        val fixture = AnNativeTest.arm(emptySet())!!
+        check(AnEditorModel.parseNotifyImport(fixture.document)?.keys == setOf("notificaitionid","config_notification_title","config_notification_text"))
+        check(AnNativeTest.arm(emptySet()) == null)
+        val postHook = postHooks.values.single()
+        val n = Notification().apply { extras.putString(Notification.EXTRA_TITLE, fixture.title) }
+        val nativeInfo = com.joaomgcd.common8.NotificationInfo().apply { id = fixture.id }
+        val fixtureSbn = StatusBarNotification().apply { id = fixture.androidId; pkg = target.pkg; notification = n }
+        AnNativeTest.listener(fixtureSbn,false); check(AnNativeTest.snapshot()?.posted == 0)
+        val skip = XC_MethodHook.MethodHookParam(nativeInfo, arrayOf(fixture.androidId,n,true))
+        postHook.beforeHookedMethod(skip); postHook.afterHookedMethod(skip); check(AnNativeTest.snapshot()?.attempts == 0)
+        val wrongId = XC_MethodHook.MethodHookParam(nativeInfo, arrayOf(fixture.androidId+1,n,false))
+        postHook.beforeHookedMethod(wrongId); postHook.afterHookedMethod(wrongId); check(AnNativeTest.snapshot()?.attempts == 0)
+        val wrongTitle = XC_MethodHook.MethodHookParam(nativeInfo,arrayOf(fixture.androidId,Notification(),false))
+        postHook.beforeHookedMethod(wrongTitle); postHook.afterHookedMethod(wrongTitle); check(AnNativeTest.snapshot()?.attempts == 0)
+        val pTest = XC_MethodHook.MethodHookParam(nativeInfo, arrayOf(fixture.androidId,n,false))
+        postHook.beforeHookedMethod(pTest)
+        check(AnNativeTest.snapshot()?.attempts == 1 && !pTest.returnEarly)
+        pTest.result = n; postHook.afterHookedMethod(pTest); postHook.afterHookedMethod(pTest)
+        check(AnNativeTest.snapshot()?.returned == 1)
+        AnNativeTest.listener(StatusBarNotification().apply { id=fixture.androidId; notification=n }, false)
+        check(AnNativeTest.snapshot()?.posted == 0)
+        val postedHook = hooks.entries.single { it.key.name == "onNotificationPosted" }.value
+        postedHook.afterHookedMethod(XC_MethodHook.MethodHookParam(ServiceNotificationIntercept(),arrayOf(fixtureSbn)))
+        check(AnNativeTest.snapshot()?.posted == 1)
+        AnNativeTest.listener(fixtureSbn,true); check(AnNativeTest.snapshot()?.removed == 1)
+        val beforeExpiry=android.os.SystemClock.time
+        android.os.SystemClock.time += 15*60_000L+1
+        check(AnNativeTest.snapshot()==null)
+        android.os.SystemClock.time=beforeExpiry
+        AnNativeTest.stop(); postHook.afterHookedMethod(pTest); check(AnNativeTest.snapshot() == null)
+        val tableFixture=AnNativeTest.arm(emptySet(),AnNativeTest.Kind.TABLE)!!
+        val tableInfo=com.joaomgcd.common8.NotificationInfo().apply { id=tableFixture.id }
+        val tableNote=Notification().apply { extras.putString(Notification.EXTRA_TITLE,tableFixture.title) }
+        fun tablePost(owner:Any) { val p=XC_MethodHook.MethodHookParam(owner,arrayOf(tableFixture.androidId,tableNote,false));postHook.beforeHookedMethod(p);p.result=tableNote;postHook.afterHookedMethod(p) }
+        tablePost(tableInfo);check(AnNativeTest.snapshot()?.attempts==0)
+        val tableHook=tableHooks.values.single()
+        val tableBuild=XC_MethodHook.MethodHookParam(null,arrayOf(com.joaomgcd.common8.NotificationInfoTable.b(),2,arrayOf("Bold","Plain"),emptyArray<String>(),false))
+        tableBuild.result=tableInfo;tableHook.afterHookedMethod(tableBuild);check(AnNativeTest.snapshot()?.tableBuilds==1)
+        tablePost(com.joaomgcd.common8.NotificationInfo().apply { id=tableFixture.id });check(AnNativeTest.snapshot()?.attempts==0)
+        tablePost(tableInfo);tablePost(tableInfo);check(AnNativeTest.snapshot()?.let { it.attempts==1 && it.returned==1 }==true)
+        AnNativeTest.stop();println("AN_R20_TABLE_NATIVE_BOUNDARY_PASS")
+        // Isolated tag use is invocation-local; cleanup requires the actual tagged active post.
+        val tagHook=tagHooks.values.single()
+        fun getTag(owner:Any, original:String?=null):Any? {
+            val call=XC_MethodHook.MethodHookParam(owner,emptyArray());call.result=original;tagHook.afterHookedMethod(call);return call.result
+        }
+        fun runTagged(change: (StatusBarNotification)->Unit, expect:Boolean, delayed:Boolean=false, callback:Boolean=true) {
+            android.app.NotificationManager.active=emptyArray()
+            android.os.Handler.fixtureCleanup=null
+            val before=android.app.NotificationManager.cancelCalls
+            val f=AnNativeTest.arm(emptySet(),isolate=true)!!
+            val owner=com.joaomgcd.common8.NotificationInfo().apply { id=f.id }
+            val note=Notification().apply { extras.putString(Notification.EXTRA_TITLE,f.title) }
+            val call=XC_MethodHook.MethodHookParam(owner,arrayOf(f.androidId,note,false));postHook.beforeHookedMethod(call)
+            check(getTag(Any())==null)
+            val nested=XC_MethodHook.MethodHookParam(Any(),arrayOf(f.androidId+1,note,false));postHook.beforeHookedMethod(nested)
+            check(getTag(owner)==null);postHook.afterHookedMethod(nested)
+            val tag=getTag(owner) as String
+            check(tag.startsWith("io.github.mikeyphw.autonexus.fixture.") && owner.tag==null)
+            val active=StatusBarNotification().apply { id=f.androidId;pkg=target.pkg;notification=note;this.tag=tag;postTime=10 }
+            if(!delayed) android.app.NotificationManager.active=arrayOf(active)
+            call.result=note;postHook.afterHookedMethod(call)
+            check(getTag(owner)==null && android.os.Handler.fixtureCleanup!=null)
+            if(delayed) {
+                android.app.NotificationManager.active=arrayOf(active)
+                if(callback) AnNativeTest.listener(active,false)
+            }
+            change(active);android.os.Handler.fixtureCleanup.run();android.os.Handler.fixtureCleanup.run()
+            check(android.app.NotificationManager.cancelCalls==before+(if(expect) 1 else 0))
+            if(expect) check(android.app.NotificationManager.cancelledTag==tag && android.app.NotificationManager.cancelledId==f.androidId)
+            check(AnNativeTest.snapshot()?.let{ it.tagged==1 && it.cleanupRequested==(if(expect) 1 else 0) && it.cleanupRefused==(if(expect) 0 else 1) }==true)
+            AnNativeTest.stop()
+        }
+        runTagged({},true)
+        runTagged({},true,delayed=true)
+        runTagged({},false,delayed=true,callback=false)
+        runTagged({ AnNativeTest.listener(it,true) },false)
+        runTagged({it.postTime=11; AnNativeTest.listener(it,false);it.postTime=10},false)
+        runTagged({it.postTime=11},false)
+        runTagged({it.tag="other"},false)
+        runTagged({it.pkg="other.app"},false)
+        runTagged({it.notification=Notification()},false)
+        runTagged({android.app.NotificationManager.active=arrayOf(it,StatusBarNotification().apply { id=it.id;pkg=it.pkg;tag=it.tag;postTime=it.postTime })},false)
+        android.app.NotificationManager.active=emptyArray();android.os.Handler.fixtureCleanup=null
+        val timeoutFixture=AnNativeTest.arm(emptySet(),isolate=true)!!
+        val timeoutOwner=com.joaomgcd.common8.NotificationInfo().apply { id=timeoutFixture.id;timeout=1L }
+        val timeoutNote=Notification().apply { extras.putString(Notification.EXTRA_TITLE,timeoutFixture.title) }
+        val timeoutCall=XC_MethodHook.MethodHookParam(timeoutOwner,arrayOf(timeoutFixture.androidId,timeoutNote,false))
+        postHook.beforeHookedMethod(timeoutCall);check(getTag(timeoutOwner)==null);timeoutCall.result=timeoutNote;postHook.afterHookedMethod(timeoutCall)
+        check(android.os.Handler.fixtureCleanup==null && AnNativeTest.snapshot()?.tagged==0);AnNativeTest.stop()
+        fun refuseTag(existing:String?, duplicate:Boolean) {
+            val f=AnNativeTest.arm(emptySet(),isolate=true)!!
+            val owner=com.joaomgcd.common8.NotificationInfo().apply { id=f.id; tag=existing }
+            val note=Notification().apply { extras.putString(Notification.EXTRA_TITLE,f.title) }
+            val call=XC_MethodHook.MethodHookParam(owner,arrayOf(f.androidId,note,false));postHook.beforeHookedMethod(call)
+            val first=getTag(owner,existing)
+            if(existing!=null) check(first==existing) else check(first is String)
+            if(duplicate) check(getTag(owner)==null)
+            call.result=note;postHook.afterHookedMethod(call)
+            check(android.os.Handler.fixtureCleanup==null);AnNativeTest.stop()
+        }
+        refuseTag("original-tag",false);refuseTag(null,true)
+        val stopped=AnNativeTest.arm(emptySet(),isolate=true)!!
+        val stoppedOwner=com.joaomgcd.common8.NotificationInfo().apply{id=stopped.id}
+        val stoppedNote=Notification().apply{extras.putString(Notification.EXTRA_TITLE,stopped.title)}
+        val stoppedCall=XC_MethodHook.MethodHookParam(stoppedOwner,arrayOf(stopped.androidId,stoppedNote,false))
+        postHook.beforeHookedMethod(stoppedCall);val stoppedTag=getTag(stoppedOwner) as String
+        android.app.NotificationManager.active=arrayOf(StatusBarNotification().apply{id=stopped.androidId;pkg=target.pkg;tag=stoppedTag;notification=stoppedNote;postTime=20})
+        stoppedCall.result=stoppedNote;postHook.afterHookedMethod(stoppedCall)
+        val stoppedTask=android.os.Handler.fixtureCleanup;val beforeStop=android.app.NotificationManager.cancelCalls
+        AnNativeTest.stop();stoppedTask.run();check(android.app.NotificationManager.cancelCalls==beforeStop)
+        runTagged({android.app.NotificationManager.failRead=true},false)
+        android.app.NotificationManager.failRead=false
+        runTagged({android.app.NotificationManager.failCancel=true},false)
+        android.app.NotificationManager.failCancel=false
+        println("AN_R21_ISOLATED_FIXTURE_CLEANUP_PASS")
+
+        println("AN_USER_RUN_NATIVE_TEST_OBSERVATION_BOUNDARY_PASS")
+        val ownerDraft=AnDraftSession()
+        val owned=AnNativeTest.arm(emptySet(),owner=ownerDraft)!!
+        check(AnNativeTest.canStage(owned,ownerDraft))
+        check(!AnNativeTest.canStage(owned,AnDraftSession()))
+        AnNativeTest.stop();check(!AnNativeTest.canStage(owned,ownerDraft))
+        println("AN_F1D_FIXTURE_DRAFT_OWNER_PASS")
+    }
     val a = ActivityConfigNotify(); configure(a); val menu = Menu()
     val created = hooks.entries.single { it.key.name == "onCreateOptionsMenu" }.value
     created.afterHookedMethod(XC_MethodHook.MethodHookParam(a, arrayOf(menu)).apply { result = true })

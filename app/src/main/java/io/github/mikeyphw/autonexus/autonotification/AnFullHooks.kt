@@ -28,6 +28,11 @@ internal object AnFullHooks {
     private val started = AtomicBoolean(false)
     private val editorHooks = ScopedHookSet()
     private val presetTransferHooks = ScopedHookSet()
+    private val testHooks = ScopedHookSet()
+    private val tableTestHooks = ScopedHookSet()
+    private val testTagHooks = ScopedHookSet()
+    private const val TEST_TAG_FRAME = "autonexus.an.native.test.tag.v1"
+    private const val TEST_TICKET = "autonexus.an.native.test.v1"
     private val healthHooks = ScopedHookSet()
     private val toastHooks = ScopedHookSet()
     private val tileHooks = ScopedHookSet()
@@ -138,6 +143,9 @@ internal object AnFullHooks {
                                         try { installQueryFields(load.classLoader) } catch (_: Throwable) { }
                                         try { installNestedExtras(load.classLoader) } catch (_: Throwable) { }
                                         try { installGetterBranches(load.classLoader) } catch (_: Throwable) { }
+                                        try { if (editorHooks.active.get() && healthHooks.active.get()) installTest(load.classLoader) } catch (_: Throwable) { }
+                                        try { if(testHooks.active.get()) installTableTest(load.classLoader) } catch (_: Throwable) { }
+                                        try { if(testHooks.active.get()) installTestTag(load.classLoader) } catch (_: Throwable) { }
                                     } } catch (_: Throwable) { }
                                 } else android.os.Handler(android.os.Looper.getMainLooper()).post { AnDraftLifecycle.refuseStartup(application) }
                             } catch (_: Throwable) { try { android.os.Handler(android.os.Looper.getMainLooper()).post { AnDraftLifecycle.refuseStartup(application) } } catch (_: Throwable) { } }
@@ -222,6 +230,9 @@ internal object AnFullHooks {
                 override fun beforeHookedMethod(param: MethodHookParam) {
                     if (!editorHooks.active.get()) return
                     val a = param.thisObject as? PreferenceActivity ?: return
+                    if (AnEditorModel.family(a.javaClass.name) != null && AnEnhancedEditor.guardNativeCancel(a)) {
+                        AnDraftLifecycle.invalidateNativeResult(a); param.result = null; return
+                    }
                     if (AnEditorModel.family(a.javaClass.name) != null && AnDraftLifecycle.needsResultFence(a))
                         AnDraftLifecycle.invalidateNativeResult(a)
                 }
@@ -311,6 +322,76 @@ internal object AnFullHooks {
         if (presetTransferHooks.active.get()) AnPresetTransfer.enable()
     }
 
+    private fun installTest(loader: ClassLoader) {
+        val owner = Class.forName("com.joaomgcd.common8.NotificationInfo", false, loader)
+        val notification = android.app.Notification::class.java
+        val id = method(owner, "getId", String::class.java)
+        testHooks.install(listOf(method(owner, "K", notification, Int::class.javaPrimitiveType!!, notification, Boolean::class.javaPrimitiveType!!) to object : XC_MethodHook() {
+            override fun beforeHookedMethod(param: MethodHookParam) {
+                if (!testHooks.active.get()) return
+                try {
+                    if(testTagHooks.active.get()) AnNativeTest.enterPost(param.thisObject)?.let { param.setObjectExtra(TEST_TAG_FRAME, it) }
+                    if (param.args.getOrNull(2) != false) return
+                    val candidate = AnNativeTest.candidate(param.args.getOrNull(0) as? Int ?: return) ?: return
+                    val ticket = AnNativeTest.begin(candidate, id.invoke(param.thisObject), param.args.getOrNull(1) as? android.app.Notification, param.args.getOrNull(2),param.thisObject) ?: return
+                    param.setObjectExtra(TEST_TICKET, ticket)
+                    val frame = param.getObjectExtra(TEST_TAG_FRAME) as? AnNativeTest.TagFrame ?: return
+                    if (!ticket.fixture.isolate) return
+                    val binding = testTagBinding ?: return
+                    if (param.thisObject?.javaClass !== binding.first.declaringClass) return
+                    val context = binding.first.invoke(param.thisObject) as? Context ?: return
+                    if (context.packageName != AnIdentity.target.pkg) return
+                    AnNativeTest.attachTag(frame, ticket, context.getSystemService(android.app.NotificationManager::class.java),
+                        param.args.getOrNull(1) as? android.app.Notification, binding.second.invoke(param.thisObject))
+                } catch (_: Throwable) { }
+            }
+            override fun afterHookedMethod(param: MethodHookParam) {
+                // Always unwind the exact invocation, even when no fixture was admitted or K threw.
+                (param.getObjectExtra(TEST_TAG_FRAME) as? AnNativeTest.TagFrame)?.let { frame ->
+                    try { AnNativeTest.leavePost(frame, param.result, param.hasThrowable()) } catch (_: Throwable) { }
+                }
+                val ticket = param.getObjectExtra(TEST_TICKET) as? AnNativeTest.Ticket ?: return
+                if (testHooks.active.get()) try { AnNativeTest.finish(ticket, param.hasThrowable(), param.result is android.app.Notification) } catch (_: Throwable) { }
+            }
+        }))
+        if (testHooks.active.get()) AnNativeTest.enable()
+    }
+
+    @Volatile private var testTagBinding: Pair<Method, Method>? = null
+    private fun installTestTag(loader: ClassLoader) {
+        val owner = Class.forName("com.joaomgcd.common8.NotificationInfo", false, loader)
+        val context = method(owner, "getContext", Context::class.java)
+        val timeout = method(owner, "getTimeout", java.lang.Long::class.java)
+        val tag = method(owner, "getTag", String::class.java)
+        testTagHooks.install(listOf(tag to object : XC_MethodHook() {
+            override fun afterHookedMethod(param: MethodHookParam) {
+                if (!testTagHooks.active.get() || param.hasThrowable()) return
+                try { AnNativeTest.tagFor(param.thisObject, param.result)?.let { param.result = it } } catch (_: Throwable) { }
+            }
+        }))
+        if (testTagHooks.active.get()) { testTagBinding = context to timeout; AnNativeTest.enableTag() }
+    }
+
+    private fun installTableTest(loader: ClassLoader) {
+        val owner=Class.forName("com.joaomgcd.common8.NotificationInfo",false,loader)
+        val table=Class.forName("com.joaomgcd.common8.NotificationInfoTable",false,loader)
+        val builder=Class.forName("com.joaomgcd.common8.NotificationInfoTable$"+"b",false,loader)
+        val id=method(owner,"getId",String::class.java)
+        val create=table.getDeclaredMethod("getForTable",builder,Int::class.javaPrimitiveType!!,Array<String>::class.java,Array<String>::class.java,java.lang.Boolean::class.java)
+        check(create.returnType==owner && Modifier.isStatic(create.modifiers) && Modifier.isPublic(create.modifiers))
+        tableTestHooks.install(listOf(create to object: XC_MethodHook() {
+            override fun afterHookedMethod(param:MethodHookParam) {
+                if(!tableTestHooks.active.get() || param.hasThrowable()) return
+                try {
+                    val result=param.result ?: return
+                    if(result.javaClass==owner && AnNativeTest.snapshot()?.fixture?.kind==AnNativeTest.Kind.TABLE)
+                        AnNativeTest.tableBuilt(result,id.invoke(result))
+                } catch (_:Throwable) { }
+            }
+        }))
+        if(tableTestHooks.active.get()) AnNativeTest.enableTable()
+    }
+
     private fun installHealth(loader: ClassLoader) {
         fun cls(name: String) = Class.forName(name, false, loader)
         fun observe(group: ScopedHookSet, action: (XC_MethodHook.MethodHookParam) -> Unit) = object : XC_MethodHook() {
@@ -327,8 +408,8 @@ internal object AnFullHooks {
                 method(listener, "onListenerConnected", Void.TYPE) to observe(healthHooks) { p -> (p.thisObject as? NotificationListenerService)?.let(AnListenerInspection::connected); health.connection(AnHealth.Connection.CONNECTED) },
                 method(listener, "onListenerDisconnected", Void.TYPE) to observe(healthHooks) { p -> (p.thisObject as? NotificationListenerService)?.let(AnListenerInspection::disconnected); health.connection(AnHealth.Connection.DISCONNECTED) },
                 method(listener, "onDestroy", Void.TYPE) to observe(healthHooks) { p -> (p.thisObject as? NotificationListenerService)?.let(AnListenerInspection::disconnected); health.connection(AnHealth.Connection.DESTROYED) },
-                method(listener, "onNotificationPosted", Void.TYPE, sbn) to observe(healthHooks) { health.post() },
-                method(listener, "onNotificationRemoved", Void.TYPE, sbn, NotificationListenerService.RankingMap::class.java, Int::class.javaPrimitiveType!!) to observe(healthHooks) { health.remove() }
+                method(listener, "onNotificationPosted", Void.TYPE, sbn) to observe(healthHooks) { p -> health.post(); AnNativeTest.listener(p.args.getOrNull(0) as? StatusBarNotification, false) },
+                method(listener, "onNotificationRemoved", Void.TYPE, sbn, NotificationListenerService.RankingMap::class.java, Int::class.javaPrimitiveType!!) to observe(healthHooks) { p -> health.remove(); AnNativeTest.listener(p.args.getOrNull(0) as? StatusBarNotification, true) }
             ))
         } catch (_: Throwable) { }
         try {

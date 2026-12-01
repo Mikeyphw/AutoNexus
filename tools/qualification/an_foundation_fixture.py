@@ -247,7 +247,7 @@ def main():
     inspect(args.apk)
     root = Path(__file__).resolve().parents[2]
     src = root / 'app/src/main/java/io/github/mikeyphw/autonexus'
-    names = ('AnIdentity', 'AnSystemIdentity', 'AnEditorPolicy', 'AnRestoreSettings', 'AnEditorModel', 'AnDraftRecovery', 'AnDraftKeys', 'AnDraftLifecycle', 'AnListenerInspection', 'AnAuthoringTools', 'AnEnhancedEditor', 'AnFullHooks', 'AnHealth', 'AnPresetCatalog', 'AnPresetStore', 'AnBlockRuleInspection', 'AnPresetTransfer', 'AnQueryFieldTrace', 'AnDiagnosticsModel')
+    names = ('AnIdentity', 'AnSystemIdentity', 'AnEditorPolicy', 'AnRestoreSettings', 'AnEditorModel', 'AnDraftRecovery', 'AnDraftKeys', 'AnDraftLifecycle', 'AnListenerInspection', 'AnAuthoringTools', 'AnEnhancedEditor', 'AnFullHooks', 'AnHealth', 'AnPresetCatalog', 'AnPresetStore', 'AnBlockRuleInspection', 'AnPresetTransfer', 'AnQueryFieldTrace', 'AnDiagnosticsModel', 'AnNativeTest')
     sources = [src/'autonotification'/(n+'.kt') for n in names]
     sources += [src/'termuxtasker'/(n+'.kt') for n in ('PinnedTargets','ScopedRuntimeTrace','TraceProtocol','ResultLengthObservation')]
     sources += [Path(__file__).with_name(n+'.kt') for n in ('AnFoundationQualification','AnFoundationUiQualification','AnDiagnosticsQualification','AnDiagnosticsUiQualification')]
@@ -266,7 +266,7 @@ def main():
             subprocess.run(['java','-cp',f'{args.output}:{classes}',f'io.github.mikeyphw.autonexus.autonotification.{model}Kt'],check=True,timeout=60)
         for mode in ('ui','policy-disabled','wrong-version',*(f'editor-rollback-{n}' for n in range(2,9)),'preset-rollback','supported'):
             subprocess.run(['java','-cp',f'{args.output}:{classes}','io.github.mikeyphw.autonexus.autonotification.AnFoundationUiQualificationKt',str(args.apk),str(der),mode],check=True,timeout=60)
-        for mode in ('ui','policy-disabled','wrong-version','rollback','comparison-rollback','action-rollback','query-provenance-rollback','preset-rollback','action-correlation-rollback','query-source-rollback','filter-gate-rollback','rule-observer-rollback','r18-selection-rollback','r18-dispatch-rollback','r18-mapping-rollback','r18-origin-rollback','r19-field-rollback','r22-nested-rollback','branch-rollback','supported'):
+        for mode in ('ui','policy-disabled','wrong-version','rollback','comparison-rollback','action-rollback','query-provenance-rollback','preset-rollback','action-correlation-rollback','query-source-rollback','filter-gate-rollback','rule-observer-rollback','r18-selection-rollback','r18-dispatch-rollback','r18-mapping-rollback','r18-origin-rollback','r19-field-rollback','r22-nested-rollback','branch-rollback','f1d-post-rollback','f1d-table-rollback','f1d-tag-rollback','supported'):
             subprocess.run(['java','-cp',f'{args.output}:{classes}','io.github.mikeyphw.autonexus.autonotification.AnDiagnosticsUiQualificationKt',str(args.apk),str(der),mode],check=True,timeout=60)
     print('AN_FOUNDATION_UI_BOUNDARY_FIXTURE_PASS; AN_F1B_DIAGNOSTICS_BOUNDARY_FIXTURE_PASS; ANDROID_DEVICE_NOT_TESTED')
 

@@ -212,7 +212,15 @@ internal class AnDraftSession {
     private var restoring = false
     fun linkedPlan() = linked
     fun confirmedPlan() = confirmed
-    fun hasRecoveryState() = hasChanges() || confirmed != null
+    private var nativeTransaction: AnNativeTransaction? = null
+    fun nativeTransaction() = nativeTransaction
+    fun startNativeTransaction(snapshot: Map<String, AnNativeTransaction.Field>): Boolean {
+        if (nativeTransaction != null || hasChanges() || confirmed != null) return false
+        nativeTransaction = AnNativeTransaction.start(snapshot) ?: return false
+        edited = true; return true
+    }
+    fun clearNativeTransaction() { nativeTransaction = null }
+    fun hasRecoveryState() = hasChanges() || confirmed != null || nativeTransaction != null
     private fun boundedPlan(plan: LinkedPlan): Boolean =
         plan.changes.size + plan.witnesses.size <= AnEditorModel.MAX_FIELDS &&
             plan.changes.map { it.key }.toSet().size == plan.changes.size &&
@@ -353,7 +361,7 @@ internal class AnDraftSession {
     fun importDraft() = imported
     fun hasChanges() = drafts.isNotEmpty() || unfinished != null || form != null || linked != null || imported != null
     fun keepImport(raw: String, baseline: Map<String, String?>): Boolean {
-        if (drafts.isNotEmpty() || unfinished != null || form != null || linked != null || imported?.baseline?.let { it != baseline } == true ||
+        if (nativeTransaction != null || drafts.isNotEmpty() || unfinished != null || form != null || linked != null || imported?.baseline?.let { it != baseline } == true ||
             raw.length > AnEditorModel.MAX_DRAFT_CHARS || baseline.isEmpty() || baseline.keys.any { it !in AnEditorModel.notifySections.values.flatten() } ||
             baseline.values.any { (it?.length ?: 0) > AnEditorModel.MAX_TEXT } ||
             baseline.entries.sumOf { it.key.length.toLong() + (it.value?.length ?: 0) } + raw.length > AnEditorModel.MAX_DRAFT_CHARS) return false
@@ -372,7 +380,7 @@ internal class AnDraftSession {
         return true
     }
     fun keepForm(value: FormDraft): Boolean {
-        if (imported != null || linked != null || unfinished != null || form?.let { !it.matches(value.kind, value.native, value.effective, value.scope) } == true) return false
+        if (nativeTransaction != null || imported != null || linked != null || unfinished != null || form?.let { !it.matches(value.kind, value.native, value.effective, value.scope) } == true) return false
         if (value.native.isEmpty() || value.native.size > (when (value.kind) { FormKind.TABLE_STYLE -> 12; FormKind.NOTIFY_SECTION -> 32; FormKind.FILTER_SECTION -> 16; FormKind.INDEXED_ACTIONS -> 15; FormKind.BUTTON_SECTION -> 21; else -> 8 }) || value.native.keys != value.effective.keys ||
             value.native.keys.any { it.isBlank() || it.length > 512 } ||
             (value.native.values + value.effective.values).any { (it?.length ?: 0) > AnEditorModel.MAX_TEXT }) return false
@@ -406,7 +414,7 @@ internal class AnDraftSession {
     }
     fun discardForm(kind: FormKind) { if (form?.kind == kind) form = null }
     fun keepScratch(change: AnEditorModel.Change): Boolean {
-        if (imported != null || form != null || linked != null || change.key.isBlank() || change.key.length > 512 || (change.original?.length ?: 0) > AnEditorModel.MAX_TEXT || change.draft.length > AnEditorModel.MAX_TEXT || unfinished?.key?.let { it != change.key } == true) return false
+        if (nativeTransaction != null || imported != null || form != null || linked != null || change.key.isBlank() || change.key.length > 512 || (change.original?.length ?: 0) > AnEditorModel.MAX_TEXT || change.draft.length > AnEditorModel.MAX_TEXT || unfinished?.key?.let { it != change.key } == true) return false
         // Single bounded unfinished field in addition to staged group; nothing persisted.
         edited = true
         unfinished = change
@@ -417,7 +425,7 @@ internal class AnDraftSession {
     fun stage(key: String, original: String?, draft: String): Boolean = stageAll(listOf(AnEditorModel.Change(key, original, draft)))
     /** All-or-nothing draft update, not a change to native preferences. */
     private fun prepareStage(changes: List<AnEditorModel.Change>): MutableMap<String,AnEditorModel.Change>? {
-        if (imported != null || linked != null || changes.map { it.key }.toSet().size != changes.size) return null
+        if (nativeTransaction != null || imported != null || linked != null || changes.map { it.key }.toSet().size != changes.size) return null
         val next = drafts.toMutableMap()
         for (change in changes) {
             val (key, original, draft) = change
@@ -462,9 +470,10 @@ internal class AnDraftSession {
     /** Immutable opt-in recovery payload. Never include native intents, dialogs, search or diagnostic history. */
     data class Recovery(val changes: List<AnEditorModel.Change>, val witnesses: Map<String, String?>?,
         val restoring: Boolean, val scratch: AnEditorModel.Change?, val form: FormDraft?, val imported: ImportDraft?,
-        val section: String?, val page: Int, val confirmed: LinkedPlan? = null)
+        val section: String?, val page: Int, val confirmed: LinkedPlan? = null,
+        val native: AnNativeTransaction.Recovery? = null)
     fun recovery(): Recovery = Recovery(linked?.changes?.toList() ?: snapshot(), linked?.witnesses?.toMap(), restoring,
-        unfinished, form, imported, browseSection, browsePage, confirmed)
+        unfinished, form, imported, browseSection, browsePage, confirmed, nativeTransaction?.recovery())
     companion object {
         /** Reconstruct only through the original bounded draft model. No native preference is written. */
         fun recover(value: Recovery): AnDraftSession? {
@@ -493,6 +502,11 @@ internal class AnDraftSession {
             if (value.scratch != null && !result.keepScratch(value.scratch)) return null
             if (value.form != null && !result.keepForm(value.form)) return null
             if (value.imported != null && (!result.keepImport(value.imported.raw, value.imported.baseline) || result.importDraft() == null)) return null
+            if (value.native != null) {
+                if (result.hasRecoveryState()) return null
+                result.nativeTransaction = AnNativeTransaction.recover(value.native) ?: return null
+                result.edited = true
+            }
             result.navigate(value.section, value.page)
             return result.takeIf { it.hasRecoveryState() && it.transactionConsistent() && it.recovery() == value }
         }
@@ -500,5 +514,81 @@ internal class AnDraftSession {
     fun clear(current: Map<String, String?>? = null): Boolean {
         if (linked?.let { current == null || !it.unchanged(current) } == true) return false
         drafts.clear(); unfinished = null; form = null; linked = null; imported = null; restoring = false; return true
+    }
+}
+
+
+/** Explicitly reviewed native scratch transaction. The editor is the sole owner of the
+ * review, not the sole writer of shared preferences. All mutation remains with the native
+ * widget and its confirmation callback. Values are volatile or opt-in encrypted only.
+ * A change outside the one admitted control is a conflict, never adopted implicitly. */
+internal class AnNativeTransaction private constructor(private val baseline: Map<String, Field>,
+    private var expected: Map<String, Field>, private var pending: String? = null,
+    private var restoring: Boolean = false) {
+    enum class Kind { STRING, BOOLEAN, SET }
+    sealed class Value {
+        object Absent : Value()
+        data class Text(val text: String) : Value()
+        data class Flag(val value: Boolean) : Value()
+        data class Items(val values: Set<String>) : Value()
+    }
+    data class Field(val kind: Kind, val stored: Value, val widget: Value?)
+    data class Recovery(val baseline: Map<String, Field>, val expected: Map<String, Field>, val pending: String?, val restoring: Boolean)
+    fun recovery() = Recovery(copy(baseline),copy(expected),pending,restoring)
+    fun pendingKey() = pending
+    fun restoring() = restoring
+    fun original(key: String) = baseline[key]
+    fun changedKeys(): Set<String> = baseline.keys.filterTo(linkedSetOf()) { baseline[it] != expected[it] }
+    fun readySave(current: Map<String, Field>?) = !restoring && pending == null && current == expected
+    fun readyDiscard(current: Map<String, Field>?) = current == baseline && pending == null
+    fun beginRestore(current: Map<String, Field>?): Boolean {
+        if (pending != null || current != expected) return false
+        restoring = true; return true
+    }
+    private fun sameOther(current: Map<String, Field>?, key: String): Boolean = current != null && valid(current) &&
+        current.keys == expected.keys && current[key]?.kind == expected[key]?.kind &&
+        current[key]?.widget?.let { true } == expected[key]?.widget?.let { true } &&
+        current.all { (k,v) -> k == key || v == expected[k] }
+    fun begin(key: String, current: Map<String, Field>?): Boolean {
+        if (key !in expected || (restoring && key !in changedKeys())) return false
+        if (pending == key) return sameOther(current,key)
+        if (pending != null || current != expected) return false
+        pending = key; return true
+    }
+    /** Explicit user review of one original control. Equality is a consistency check, not
+     * proof of exclusive storage writer ownership. No setters or storage writes here. */
+    fun confirm(current: Map<String, Field>?): Boolean {
+        val key = pending ?: return false
+        if (!sameOther(current,key) || current == null) return false
+        if (restoring && current[key] != baseline[key]) return false
+        expected = copy(current); pending = null; return true
+    }
+    // A conflicted transaction can only be reconciled by restoring the full original
+    // snapshot in the native UI, never by treating external changes as ours.
+    fun confirmRestored(current: Map<String, Field>?): Boolean {
+        if (current != baseline) return false
+        expected = copy(baseline); pending = null; restoring = true; return true
+    }
+    companion object {
+        private fun copyValue(v: Value?): Value? = if (v is Value.Items) Value.Items(v.values.toSet()) else v
+        private fun copy(s: Map<String, Field>): Map<String, Field> = s.mapValues { (_,f) -> Field(f.kind,copyValue(f.stored)!!,copyValue(f.widget)) }
+        private fun default(kind: Kind): Value = when(kind) { Kind.STRING -> Value.Absent; Kind.BOOLEAN -> Value.Flag(false); Kind.SET -> Value.Items(emptySet()) }
+        private fun typed(kind: Kind, value: Value): Boolean = value === Value.Absent || when(kind) {
+            Kind.STRING -> value is Value.Text && value.text.length <= AnEditorModel.MAX_TEXT
+            Kind.BOOLEAN -> value is Value.Flag
+            Kind.SET -> value is Value.Items && value.values.size <= 256 && value.values.all { it.length <= AnEditorModel.MAX_TEXT }
+        }
+        private fun weight(v: Value?): Long = when(v) { is Value.Text -> v.text.length.toLong()+1; is Value.Items -> v.values.sumOf { it.length.toLong()+1 }; else -> 1 }
+        fun valid(s: Map<String, Field>): Boolean = s.isNotEmpty() && s.size <= AnEditorModel.MAX_FIELDS &&
+            s.all { (k,f) -> k.isNotBlank() && k.length <= 512 && typed(f.kind,f.stored) &&
+                (f.widget == null || (typed(f.kind,f.widget) && f.widget == if(f.stored === Value.Absent) default(f.kind) else f.stored)) } &&
+            s.entries.sumOf { (k,f) -> k.length.toLong()+weight(f.stored)+weight(f.widget) } <= AnEditorModel.MAX_DRAFT_CHARS
+        fun start(s: Map<String,Field>): AnNativeTransaction? = if(valid(s)) AnNativeTransaction(copy(s),copy(s)) else null
+        fun recover(r: Recovery): AnNativeTransaction? {
+            if(!valid(r.baseline) || !valid(r.expected) || r.baseline.keys != r.expected.keys ||
+                r.baseline.any { (k,f) -> f.kind != r.expected[k]?.kind || (f.widget == null) != (r.expected[k]?.widget == null) } ||
+                (r.pending != null && (r.pending !in r.baseline || (r.restoring && r.baseline[r.pending] == r.expected[r.pending])))) return null
+            return AnNativeTransaction(copy(r.baseline),copy(r.expected),r.pending,r.restoring)
+        }
     }
 }

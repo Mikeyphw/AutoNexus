@@ -56,6 +56,39 @@ class AnFoundationContract(unittest.TestCase):
         self.assertIn('if (AnPresetTransfer.result(a, request, result,',hooks)
         self.assertIn('presetTransferHooks.install',hooks)
         self.assertIn('AnPresetTransfer.discard(activity)',(AN/'AnDraftLifecycle.kt').read_text())
+    def test_user_run_fixture_observation_not_dispatch(self):
+        source=(AN/'AnNativeTest.kt').read_text()
+        for guard in ('skipPost != false','nativeId != f.id','!exactTitle(notification,f)','e.attempts >= LIMIT',
+                      'e.attempts == 0','sbn.packageName != AnIdentity.target.pkg','sbn.id != e.fixture.androidId',
+                      'e.fixture !== ticket.fixture','ticket.done','TTL = 15 * 60_000L'):
+            self.assertIn(guard,source)
+        for forbidden in ('PendingIntent','fire(', 'notify(', 'EXTRA_TEXT', 'XposedBridge.log'):
+            self.assertNotIn(forbidden,source)
+        baseline=json.loads((ROOT/'docs/AN_FULL_APK_BASELINE.json').read_text())
+        self.assertEqual(baseline['native_test_id_helper']['method'],'Lcom/joaomgcd/common8/NotificationInfo;->getIdInt(Ljava/lang/String;)Ljava/lang/Integer;')
+        self.assertEqual(baseline['native_test_id_helper']['flags'],9)
+        hooks=(AN/'AnFullHooks.kt').read_text().split('private fun installTest(',1)[1].split('private fun installHealth(',1)[0]
+        self.assertIn('testHooks.install',hooks)
+        observer=hooks.split('private fun installTestTag(',1)[0]
+        self.assertNotIn('param.result =',observer)
+        self.assertNotIn('param.args[',hooks)
+        self.assertEqual(re.findall(r'\.cancel\(([^)]*)\)',source),['lease.tag, lease.fixture.androidId'])
+        self.assertIn('current.postTime != postTime',source)
+        self.assertIn('frame.owner !== owner',source)
+        self.assertIn('timeout != null',source)
+        self.assertIn('result !== lease.notification.get()',source)
+        self.assertEqual(len(baseline['r21_tag_methods']),3)
+    def test_typed_native_and_fixture_ownership_fences(self):
+        ui=(AN/'AnEnhancedEditor.kt').read_text()
+        native=(AN/'AnNativeTest.kt').read_text()
+        recovery=(AN/'AnDraftRecovery.kt').read_text()
+        for token in ('transaction.readySave(nativeTransactionSnapshot(activity))', 'transaction.changedKeys().all(roster::containsKey)', 'guardNativeCancel', 'AnNativeTest.canStage', 'fixtureOwner(activity, drafts)', 'nativeSaveFingerprint(activity)!=baseline', 'drafts.stageLinked('):
+            self.assertIn(token,ui)
+        self.assertIn('stagingOwner?.get() === owner',native)
+        self.assertIn('tableResult?.get() !== owner',native)
+        self.assertIn('MAGIC_NATIVE',recovery)
+        self.assertNotIn('getSharedPreferences',native)
+
     def test_notify_composer_exact_text_roster(self):
         original=json.loads((ROOT/'docs/AN_F0_APK_BASELINE.json').read_text())['default_configuration_preferences']['config_notify']['keys']
         expected={x['key'] for x in original if x['widget']=='EditTextPreference'}
@@ -219,10 +252,10 @@ class AnFoundationContract(unittest.TestCase):
         self.assertEqual(baseline['apk_sha256'],json.loads((ROOT/'docs/AN_F0_APK_BASELINE.json').read_text())['apk_sha256'])
         hooks=(AN/'AnFullHooks.kt').read_text();ui=(AN/'AnEnhancedEditor.kt').read_text()
         self.assertTrue(set(re.findall(r'method\(\w+, "(\w+)"', hooks)).issuperset({'finishWithTaskerIntent','doForPref','getTaskerIntentFromValues','cancelAndFinish','setResultOkAndFinish','onCreateOptionsMenu','onOptionsItemSelected','onActivityResult'}))
-        for name in ('AnNativeTest','AnNativeTransaction'):
-            self.assertFalse((AN/(name+'.kt')).exists());self.assertNotIn(name,hooks+ui)
+        self.assertTrue((AN/'AnNativeTest.kt').exists())
+        self.assertIn('AnNativeTransaction',(AN/'AnEditorModel.kt').read_text())
         for label in ('Native Notify test fixture','Native Table test fixture','Native transaction ownership / review'):
-            self.assertNotIn(label,ui)
+            self.assertIn(label,ui)
         for label in ('Table grid designer','Button / action rows','Compose ·','Rule scope / overlap preview','Select original tile','Table layout, colors and assets'):
             self.assertIn(label,ui)
         for guard in ('method.invoke(entry.preference, entry.screen)','preference.editText.setText(draft)','drafts.linkedReadyForNativeSave(','AnDraftLifecycle.existing(activity)'):
