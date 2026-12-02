@@ -1,0 +1,442 @@
+{
+  "apk_sha256": "4f33f46c2a8b4ff7b4e7c54a93b0ae63fdfcc09f5b1654b185e2f6d2e4295b05",
+  "editor_classes": [
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigActionv2;",
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigGestureEvent;",
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigGestures;",
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigInputActionEvent;",
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigIssueCommand;",
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigKeyEvent;",
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigKeyguard;",
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigKeyguardAction;",
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigModes;",
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigPerformAction;",
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigPerformGlobalAction;",
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigScreenCapture;",
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigSettings;",
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigTurnOffScreen;",
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigUIQuery;",
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigUIState;",
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigUIUpdateEvent;",
+    "Lcom/joaomgcd/autoinput/activity/ActivityConfigUnlockScreen;"
+  ],
+  "fields": [
+    {
+      "compiled_xml": [
+        "res/Wd.xml"
+      ],
+      "key": "ActionId",
+      "section": "Action and target",
+      "widget": "EditTextPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/Wd.xml"
+      ],
+      "key": "ActionType",
+      "section": "Action and target",
+      "widget": "ListPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/8f.xml"
+      ],
+      "key": "ActionTypes",
+      "section": "Action and target",
+      "widget": "MultiSelectListPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/8f.xml"
+      ],
+      "key": "ElementText",
+      "section": "Action and target",
+      "widget": "EditTextPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/Wd.xml"
+      ],
+      "key": "FieldSelectionType",
+      "section": "Action and target",
+      "widget": "ListPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/Wd.xml"
+      ],
+      "key": "NearbyText",
+      "section": "Action and target",
+      "widget": "EditTextPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/Wd.xml"
+      ],
+      "key": "StoredAction",
+      "section": "Action and target",
+      "widget": "ListPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/Wd.xml"
+      ],
+      "key": "TextToWrite",
+      "section": "Action and target",
+      "widget": "EditTextPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/X5.xml"
+      ],
+      "key": "GlobalAction",
+      "section": "Action and target",
+      "widget": "ListPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/bH.xml"
+      ],
+      "key": "MacroId",
+      "section": "Action and target",
+      "widget": "ListPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/Wd.xml"
+      ],
+      "key": "RepeatInterval",
+      "section": "Timing and execution",
+      "widget": "EditTextPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/Wd.xml"
+      ],
+      "key": "RepeatTimes",
+      "section": "Timing and execution",
+      "widget": "EditTextPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/Dk.xml",
+        "res/Wd.xml"
+      ],
+      "key": "IsFirstAction",
+      "section": "Timing and execution",
+      "widget": "CheckBoxPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/Wd.xml"
+      ],
+      "key": "IsTaskerAction",
+      "section": "Timing and execution",
+      "widget": "CheckBoxPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/JH.xml"
+      ],
+      "key": "Duration",
+      "section": "Timing and execution",
+      "widget": "EditTextPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/mE.xml"
+      ],
+      "key": "continuous",
+      "section": "Timing and execution",
+      "widget": "CheckBoxPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/DZ.xml"
+      ],
+      "key": "config_action_retrier_retry_times",
+      "section": "Timing and execution",
+      "widget": "EditTextPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/Dk.xml"
+      ],
+      "key": "AppPackage",
+      "section": "Query and events",
+      "widget": "EditTextPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/Dk.xml",
+        "res/Ph.xml"
+      ],
+      "key": "OnlyVisible",
+      "section": "Query and events",
+      "widget": "CheckBoxPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/Dk.xml",
+        "res/Ph.xml"
+      ],
+      "key": "OnlyClickable",
+      "section": "Query and events",
+      "widget": "CheckBoxPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/Dk.xml"
+      ],
+      "key": "Regex",
+      "section": "Query and events",
+      "widget": "CheckBoxPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/Ph.xml"
+      ],
+      "key": "UIUpdateApps",
+      "section": "Query and events",
+      "widget": "MultiSelectListPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/Dk.xml",
+        "res/Ph.xml"
+      ],
+      "key": "UIUpdateFields",
+      "section": "Query and events",
+      "widget": "EditTextPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/Dk.xml",
+        "res/Ph.xml"
+      ],
+      "key": "UIUpdateText",
+      "section": "Query and events",
+      "widget": "EditTextPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/PI.xml"
+      ],
+      "key": "Gesture",
+      "section": "Query and events",
+      "widget": "MultiSelectListPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/00.xml"
+      ],
+      "key": "GestureType",
+      "section": "Query and events",
+      "widget": "ListPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/mR.xml"
+      ],
+      "key": "KeyAction",
+      "section": "Query and events",
+      "widget": "ListPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/GI.xml"
+      ],
+      "key": "KeyguardEvents",
+      "section": "Query and events",
+      "widget": "MultiSelectListPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/JH.xml"
+      ],
+      "key": "CaptureMode",
+      "section": "Capture configuration",
+      "widget": "ListPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/JH.xml"
+      ],
+      "key": "CatpureScreenshot",
+      "section": "Capture configuration",
+      "widget": "EditTextPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/JH.xml"
+      ],
+      "key": "Crop",
+      "section": "Capture configuration",
+      "widget": "EditTextPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/JH.xml"
+      ],
+      "key": "PixelColor",
+      "section": "Capture configuration",
+      "widget": "EditTextPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/JH.xml"
+      ],
+      "key": "Palette",
+      "section": "Capture configuration",
+      "widget": "CheckBoxPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/JH.xml"
+      ],
+      "key": "CompareTo",
+      "section": "Capture configuration",
+      "widget": "EditTextPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/JH.xml"
+      ],
+      "key": "File",
+      "section": "Capture configuration",
+      "widget": "EditTextPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/JH.xml"
+      ],
+      "key": "Resolution",
+      "section": "Capture configuration",
+      "widget": "ListPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/d3.xml"
+      ],
+      "key": "Command",
+      "section": "Commands and outputs",
+      "widget": "EditTextPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/d3.xml"
+      ],
+      "key": "CommandCaseInsensitive",
+      "section": "Commands and outputs",
+      "widget": "CheckBoxPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/d3.xml"
+      ],
+      "key": "CommandExact",
+      "section": "Commands and outputs",
+      "widget": "CheckBoxPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/d3.xml"
+      ],
+      "key": "CommandRegex",
+      "section": "Commands and outputs",
+      "widget": "CheckBoxPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/d3.xml"
+      ],
+      "key": "VariableNames",
+      "section": "Commands and outputs",
+      "widget": "EditTextPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/d3.xml"
+      ],
+      "key": "VariableArray",
+      "section": "Commands and outputs",
+      "widget": "CheckBoxPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/5s.xml"
+      ],
+      "key": "IssueCommandName",
+      "section": "Commands and outputs",
+      "widget": "EditTextPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/mE.xml"
+      ],
+      "key": "NotificationTitle",
+      "section": "Display and notification",
+      "widget": "EditTextPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/mE.xml"
+      ],
+      "key": "NotificationText",
+      "section": "Display and notification",
+      "widget": "EditTextPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/mE.xml"
+      ],
+      "key": "NotificationIcon",
+      "section": "Display and notification",
+      "widget": "EditTextPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/mE.xml"
+      ],
+      "key": "PersistentNotification",
+      "section": "Display and notification",
+      "widget": "CheckBoxPreference"
+    },
+    {
+      "compiled_xml": [
+        "res/mE.xml"
+      ],
+      "key": "LedColor",
+      "section": "Display and notification",
+      "widget": "ListPreference"
+    }
+  ],
+  "limits": "Exact declared ABI and resource keys only. Runtime preference availability and original Save/Cancel behavior require device acceptance.",
+  "methods": [
+    {
+      "code_sha256": "4fb0c88027cf44167c34bab00a2f10712a70d0e6bfcef8ebff3aa7c70db960f8",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;->onCreateOptionsMenu(Landroid/view/Menu;)Z"
+    },
+    {
+      "code_sha256": "be3dbbe55c4bf0c5b10c3b2bb75d7f730c17dc168f3eb80e44a52b8b77a701df",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/billing/PreferenceActivitySingleInAppFullVersion;->onOptionsItemSelected(Landroid/view/MenuItem;)Z"
+    },
+    {
+      "code_sha256": "cd69be3f590323a6b8e9de41bbdaf1f87995d17e90c6bad13fe52bf0a5b100fb",
+      "dex": "classes.dex",
+      "flags": 4,
+      "method": "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;->onPause()V"
+    },
+    {
+      "code_sha256": "4f9ecb0602e5dd239bb6b63f4df0c4042ce2bd0f5eb9738ca9225f768382d5e3",
+      "dex": "classes.dex",
+      "flags": 4,
+      "method": "Lcom/joaomgcd/common/tasker/PreferenceActivitySingle;->onResume()V"
+    }
+  ],
+  "schema": "autonexus.ai-f1a.editor-baseline.v1"
+}

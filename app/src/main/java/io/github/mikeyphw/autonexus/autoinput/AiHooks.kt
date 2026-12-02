@@ -52,6 +52,7 @@ internal object AiHooks {
                         emit(Stage.ATTEST,Outcome.VERIFIED)
                         observeNative()
                         install(load.classLoader)
+                        emit(Stage.EDITOR_UI_HOOKS, if (AiEditorHooks.install(load.classLoader)) Outcome.READY else Outcome.UNAVAILABLE)
                     }
                 }
             })

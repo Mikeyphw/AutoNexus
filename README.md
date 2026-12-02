@@ -64,3 +64,5 @@ bounded in-root symlink navigation. No Tasker host IPC or script execution chang
 ### AN-F0 and the existing Termux:Tasker baseline
 
 See [AutoNotification AN-F0](docs/AUTONOTIFICATION_IMPLEMENTATION.md). TT-F0/F1 and the test-only CI repair were merged in PR #1; the owner reported successful editor/runtime tests and resolved startup non-response with the opt-in host extension. This is user-reported device feedback, not completed formal acceptance. AN-F0 leaves all Termux:Tasker runtime source unchanged. Owner Vector export preserved spans through posting, but visual rendering was plain. AN-F1-HTML tests delivered extras vs bound text and restores only missing reviewed spans onto exactly matching private shade text.
+
+AutoInput AI-F1A adds an exact-APK, in-place native preference browser. Use **AutoNexus · Enhanced editor** from supported original Tasker configuration activities. See [implementation and limits](docs/AUTOINPUT_IMPLEMENTATION.md).

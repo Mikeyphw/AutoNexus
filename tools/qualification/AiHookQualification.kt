@@ -92,7 +92,7 @@ fun main(args:Array<String>) {
     }
     val pkg=if(mode=="foreign")"foreign.pkg" else target.pkg
     val load=XC_LoadPackage.LoadPackageParam(pkg,if(mode=="secondary")target.pkg+":other" else pkg,AiIdentity::class.java.classLoader!!)
-    XposedBridge.failAt=when(mode){"rollback-service"->5;"rollback-action"->10;"rollback-gesture"->15;"rollback-editor"->21;else->0}
+    XposedBridge.failAt=when(mode){"rollback-service"->5;"rollback-action"->10;"rollback-gesture"->15;"rollback-editor"->21;"rollback-editor-ui"->25;else->0}
     AiHooks.arm(load);AiHooks.arm(load)
     if(mode in setOf("foreign","secondary")){check(XposedBridge.hooks.isEmpty() && events().isEmpty());println("AI_F0_SCOPE_REFUSAL_PASS $mode");return}
     check(XposedBridge.hooks.size==1)
@@ -102,14 +102,14 @@ fun main(args:Array<String>) {
         waitFor{events().any{it.stage==Stage.ATTEST && it.outcome==Outcome.REFUSED}}
         check(XposedBridge.hooks.size==1 && events().count{it.stage==Stage.ATTEST}==1);println("AI_F0_IDENTITY_REFUSAL_PASS $mode");return
     }
-    waitFor{events().count{it.stage in setOf(Stage.BOOT_HOOKS,Stage.SERVICE_HOOKS,Stage.ACTION_HOOKS,Stage.GESTURE_HOOKS,Stage.EDITOR_HOOKS)}==5}
-    val bad=when(mode){"rollback-service"->Stage.SERVICE_HOOKS;"rollback-action","bad-abi"->Stage.ACTION_HOOKS;"rollback-gesture"->Stage.GESTURE_HOOKS;"rollback-editor"->Stage.EDITOR_HOOKS;else->null}
+    waitFor{events().count{it.stage in setOf(Stage.BOOT_HOOKS,Stage.SERVICE_HOOKS,Stage.ACTION_HOOKS,Stage.GESTURE_HOOKS,Stage.EDITOR_HOOKS,Stage.EDITOR_UI_HOOKS)}==6}
+    val bad=when(mode){"rollback-service"->Stage.SERVICE_HOOKS;"rollback-action","bad-abi"->Stage.ACTION_HOOKS;"rollback-gesture"->Stage.GESTURE_HOOKS;"rollback-editor"->Stage.EDITOR_HOOKS;"rollback-editor-ui"->Stage.EDITOR_UI_HOOKS;else->null}
     if(bad!=null){
-        val count=when(bad){Stage.SERVICE_HOOKS,Stage.ACTION_HOOKS->5;Stage.GESTURE_HOOKS->6;Stage.EDITOR_HOOKS->4;else->error("unexpected")}
-        check(XposedBridge.hooks.size==22-count && events().single{it.stage==bad}.outcome==Outcome.UNAVAILABLE)
-        check(events().count{it.outcome==Outcome.READY}==4);println("AI_F0_INDEPENDENT_HOOK_REFUSAL_PASS $mode");return
+        val count=when(bad){Stage.SERVICE_HOOKS,Stage.ACTION_HOOKS->5;Stage.GESTURE_HOOKS->6;Stage.EDITOR_HOOKS,Stage.EDITOR_UI_HOOKS->4;else->error("unexpected")}
+        check(XposedBridge.hooks.size==26-count && events().single{it.stage==bad}.outcome==Outcome.UNAVAILABLE)
+        check(events().count{it.outcome==Outcome.READY}==5);println("AI_F0_INDEPENDENT_HOOK_REFUSAL_PASS $mode");return
     }
-    check(XposedBridge.hooks.size==22 && events().count{it.outcome==Outcome.READY}==5)
+    check(XposedBridge.hooks.size==26 && events().count{it.outcome==Outcome.READY}==6)
     val native=AI+"service.ServiceAccessibilityV2";val service=obj(native)
     for(n in listOf("onCreate","onServiceConnected","onInterrupt","onDestroy")) call(method(native,n),service)
     // Drain the single off-thread native mapping resample before testing precise counts.
@@ -144,6 +144,7 @@ fun main(args:Array<String>) {
         check(call(serial,a).result===value);call(save,a,arrayOf(value));check(call(method(editor,"finishWithTaskerIntent"),a).result==true);call(method(editor,"cancelAndFinish"),a)
     }
     val old=events().size;call(serial,obj(editor));check(events().size==old)
+    runAiEditorQualification()
     repeat(300){call(dynamic,obj(AI+"intent.IntentActionv2"))}
     check(events().size==AiTrace.MAX_EVENTS+1 && events().last().stage==Stage.LIMIT)
     check(synchronized(XposedBridge.logs){XposedBridge.logs.all { AiTrace.parse(it)!=null && "SECRET_NOT_LOGGED" !in it }})
