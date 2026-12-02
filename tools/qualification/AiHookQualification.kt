@@ -145,6 +145,7 @@ fun main(args:Array<String>) {
     }
     val old=events().size;call(serial,obj(editor));check(events().size==old)
     runAiEditorQualification()
+    runAiActionStudioQualification()
     repeat(300){call(dynamic,obj(AI+"intent.IntentActionv2"))}
     check(events().size==AiTrace.MAX_EVENTS+1 && events().last().stage==Stage.LIMIT)
     check(synchronized(XposedBridge.logs){XposedBridge.logs.all { AiTrace.parse(it)!=null && "SECRET_NOT_LOGGED" !in it }})

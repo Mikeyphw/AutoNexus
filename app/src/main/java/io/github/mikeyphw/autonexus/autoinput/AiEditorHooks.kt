@@ -37,6 +37,7 @@ internal object AiEditorHooks {
     private const val OWNER = "com.joaomgcd.common.billing.PreferenceActivitySingleInAppFullVersion"
     private val group = ScopedHookSet()
     private var reviewed: Set<Class<*>> = emptySet()
+    private var studio: AiActionStudio? = null
     private class State {
         var resumed = false
         var menu: WeakReference<Menu>? = null
@@ -67,6 +68,7 @@ internal object AiEditorHooks {
             }
             val bool = Boolean::class.javaPrimitiveType!!
             reviewed = types
+            studio = AiActionStudio.resolve(loader)
             group.install(listOf(
                 method(base, "onResume", Void.TYPE, Modifier.PROTECTED) to object : XC_MethodHook() {
                     override fun afterHookedMethod(param: MethodHookParam) {
@@ -133,6 +135,7 @@ internal object AiEditorHooks {
         } catch (_: Throwable) {
             // Atomic registration removes partial hooks. Native editor remains available.
             reviewed = emptySet()
+            studio = null
             return false
         }
     }
@@ -173,7 +176,14 @@ internal object AiEditorHooks {
     private fun open(a: PreferenceActivity, state: State, click: Method) {
         val root = a.preferenceScreen ?: return
         val family = AiEditorCatalog.family(a.javaClass.name) ?: return
-        val original = entries(root, family)
+        fun currentEntries(): List<Entry>? {
+            val base = entries(root, family) ?: return null
+            val dynamic = studio?.options(a, root).orEmpty().map { option ->
+                Entry(option.preference, option.screen, AiEditorCatalog.Field(option.key, option.widget, option.section))
+            }
+            return base + dynamic
+        }
+        val original = currentEntries()
         val column = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
         val query = EditText(a).apply {
             id = View.generateViewId()
@@ -213,9 +223,21 @@ internal object AiEditorHooks {
                     try { if (version == generation && stillOpen()) action() } catch (_: Throwable) { dialog.dismiss() }
                 } })
             }
+            val actionStudio = studio
+            if (actionStudio != null && actionStudio.available(a)) addButton("Action Studio") {
+                dialog.dismiss()
+                actionStudio.open(a, { current ->
+                    live(a, state) && state.dialog?.get() === current &&
+                        state.item?.get()?.let { state.menu?.get()?.findItem(MENU_ID) === it } == true
+                }, { current ->
+                    state.dialog = WeakReference(current)
+                    current.show()
+                    current.setCanceledOnTouchOutside(false)
+                })
+            }
             for (entry in candidates.drop(page * AiEditorCatalog.PAGE_SIZE).take(AiEditorCatalog.PAGE_SIZE)) {
                 addButton("${entry.field.section} · ${entry.field.key}") {
-                    val current = if (a.preferenceScreen === root) entries(root, family) else null
+                    val current = if (a.preferenceScreen === root) currentEntries() else null
                     val verified = current?.any { it.preference === entry.preference && it.screen === entry.screen && it.field == entry.field } == true
                     if (!verified) {
                         rows.removeAllViews()

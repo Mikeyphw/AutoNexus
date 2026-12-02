@@ -1,0 +1,73 @@
+{
+  "apk_sha256": "4f33f46c2a8b4ff7b4e7c54a93b0ae63fdfcc09f5b1654b185e2f6d2e4295b05",
+  "limits": "Static exact original APK declarations and code digests; no executed original action or device effect.",
+  "methods": [
+    {
+      "code_sha256": "8ebc48fe9a3ae323a7f9ca3b5b1e216d00c83af3f4514edf3f2854525f976c5d",
+      "dex": "classes.dex",
+      "flags": 17,
+      "method": "Lcom/joaomgcd/autoinput/activity/ActivityConfigActionv2;->z()Landroid/preference/EditTextPreference;"
+    },
+    {
+      "code_sha256": null,
+      "dex": "classes.dex",
+      "flags": 1025,
+      "method": "Lcom/joaomgcd/autoinput/util/extensionsaccessibility/e0;->a()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "b2622fedf8447bd58655f67b2eaac2a0c9eebacbbcd4f18ab9a308520a711011",
+      "dex": "classes.dex",
+      "flags": 25,
+      "method": "Lcom/joaomgcd/autoinput/util/extensionsaccessibility/r;->d()Lcom/joaomgcd/autoinput/util/extensionsaccessibility/L0;"
+    },
+    {
+      "code_sha256": "58ff4e2153ac1745b7b8f724570172f8f04ecee3896061fefd29ce74e1b27b7d",
+      "dex": "classes.dex",
+      "flags": 25,
+      "method": "Lcom/joaomgcd/autoinput/util/extensionsaccessibility/r;->e()Lcom/joaomgcd/autoinput/util/extensionsaccessibility/e1;"
+    },
+    {
+      "code_sha256": null,
+      "dex": "classes.dex",
+      "flags": 1025,
+      "method": "Lcom/joaomgcd/autoinput/util/extensionsaccessibility/s;->b()Lcom/joaomgcd/autoinput/util/extensionsaccessibility/f0;"
+    },
+    {
+      "code_sha256": null,
+      "dex": "classes.dex",
+      "flags": 1025,
+      "method": "Lcom/joaomgcd/autoinput/util/extensionsaccessibility/s;->j()I"
+    },
+    {
+      "code_sha256": "98d174228f31f29b470b83c625eb166e87eb4f0e846501e7edaab79faeca79bf",
+      "dex": "classes.dex",
+      "flags": 17,
+      "method": "Lcom/joaomgcd/common/A;->h()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "3990d403f2e9dfeb187c8a8b7d020afb4950145d51125bb9ffc95d77b7a73af8",
+      "dex": "classes.dex",
+      "flags": 17,
+      "method": "Lcom/joaomgcd/common/A;->i()Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "3c90d9c738cbfea334e1f761738e2a308c123b2ab2a74732032aaeca5960528a",
+      "dex": "classes.dex",
+      "flags": 17,
+      "method": "Lcom/joaomgcd/common/A;->j()[Ljava/lang/String;"
+    },
+    {
+      "code_sha256": "a5c3e181e9290cf296cb65c9952bf0dc9dbd113a88e456856b3e06a71a455111",
+      "dex": "classes.dex",
+      "flags": 25,
+      "method": "Lcom/joaomgcd/common/D;->i(Ljava/lang/String;)Ljava/util/List;"
+    },
+    {
+      "code_sha256": "893f4c10da4df849f7300457f642ad646d676f25fd57bd88c932e0ffeff7fe93",
+      "dex": "classes.dex",
+      "flags": 1,
+      "method": "Lcom/joaomgcd/common/tasker/dynamic/ActivityConfigDynamic;->getInputPreference(Ljava/lang/String;Ljava/lang/Class;)Landroid/preference/Preference;"
+    }
+  ],
+  "schema": "autonexus.ai-f1b.action-baseline.v1"
+}

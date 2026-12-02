@@ -340,3 +340,7 @@ The exact AutoInput static baseline and read-only diagnostic adapter are impleme
 ### AI-F1 phased implementation
 
 AI-F1A provides the shared exact-APK native editor foundation (18 configuration entry points and 48 reviewed field definitions). Native dialogs, toggles and the original Save/Cancel paths remain authoritative; unsupported and sensitive controls stay in the original editor. AI-F1B covers the multi-step Action Studio; AI-F1C covers visual query, gestures, capture and events; AI-F1D covers accessibility recovery, execution reliability and versioned settings. Device-dependent root and SystemUI behavior remains conditional. These are cohesive submilestones, not a claim that all AI-F1 acceptance is complete. See the implementation record for scope and physical acceptance.
+
+### AI-F1B implementation boundary
+
+Actions v2 gains the reviewed native-parser-backed Action Studio (step cards, local draft operations, native kind/target choice, explicit review and original preference callback) and native timing/condition/output controls where present. Unsupported forms retain the original editor. Drafts are local to the active dialog; no persistent cross-task recovery, actual action replay, live target resolution or claim of device acceptance. Full visual editors and execution reliability remain subsequent AI-F1C/D milestones; see [implementation evidence](../AUTOINPUT_IMPLEMENTATION.md).
