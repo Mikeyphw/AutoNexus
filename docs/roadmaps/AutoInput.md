@@ -336,3 +336,7 @@ The **key-suppression** and **native-library** rows are newly explicit relative 
 ## AI-F0 implementation and acceptance boundary
 
 The exact AutoInput static baseline and read-only diagnostic adapter are implemented in the shared module. See [AI-F0 implementation](../AUTOINPUT_IMPLEMENTATION.md) for the verified method/ABI inventory, runtime boundaries, executable fixtures and physical acceptance procedure. AI-F0 does not modify actions, original editor values, root input, native loading or SystemUI. Android and original Tasker round-trip acceptance are separate from the static/JVM qualification. AI-F1 remains the next full editor/reliability milestone; AI-F2 is evidence-gated.
+
+### AI-F1 phased implementation
+
+AI-F1A provides the shared exact-APK native editor foundation (18 configuration entry points and 48 reviewed field definitions). Native dialogs, toggles and the original Save/Cancel paths remain authoritative; unsupported and sensitive controls stay in the original editor. AI-F1B covers the multi-step Action Studio; AI-F1C covers visual query, gestures, capture and events; AI-F1D covers accessibility recovery, execution reliability and versioned settings. Device-dependent root and SystemUI behavior remains conditional. These are cohesive submilestones, not a claim that all AI-F1 acceptance is complete. See the implementation record for scope and physical acceptance.
